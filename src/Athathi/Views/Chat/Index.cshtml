@@ -1,0 +1,53 @@
+@model IReadOnlyList<Athathi.Models.Entities.Communication.Conversation>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = T["Messages"].Value;
+    var me = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+}
+<section class="page-head">
+    <h1>@T["Messages"]</h1>
+    <p>@T["Your conversations with the vendors and the customers."]</p>
+</section>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="muted">@T["No conversation yet. Open a product and choose \"Message the vendor\"."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th>@T["With"]</th><th>@T["About"]</th><th>@T["Last message"]</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var conversation in Model)
+                    {
+                        var with = conversation.CustomerId == me
+                            ? conversation.VendorProfile.StoreName
+                            : conversation.Customer.FullName;
+                        var last = conversation.Messages.OrderByDescending(m => m.SentAt).FirstOrDefault();
+                        var about = conversation.Product?.Name ?? conversation.CustomRequest?.Title ?? "-";
+                        <tr>
+                            <td><strong>@with</strong></td>
+                            <td class="muted">@about</td>
+                            <td>
+                                @if (last is not null)
+                                {
+                                    <div>@(last.Content.Length > 60 ? last.Content[..60] + "..." : last.Content)</div>
+                                    <small class="muted">@last.SentAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</small>
+                                }
+                                else
+                                {
+                                    <span class="muted">@T["No message yet."]</span>
+                                }
+                            </td>
+                            <td><a class="btn btn-ghost" asp-action="Conversation" asp-route-id="@conversation.Id">@T["Open"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

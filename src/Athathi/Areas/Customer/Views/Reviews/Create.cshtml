@@ -1,0 +1,50 @@
+@model Athathi.Models.Entities.ReviewsReports.Review
+@{
+    var product = ViewBag.Product as Athathi.Models.Entities.Catalog.Product;
+    ViewData["Title"] = T["Write a review"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+<section class="page-head">
+    <p><a asp-action="Index">&larr; @T["My reviews"]</a></p>
+    <h1>@T["Write a review"]</h1>
+    <p class="muted">@product?.Name</p>
+</section>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-error">
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<div class="card" style="max-width:640px">
+    <form method="post" enctype="multipart/form-data" asp-action="Create" asp-route-productId="@Model.ProductId">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="productId" value="@Model.ProductId" />
+
+        <div class="field">
+            <label for="rating">@T["Rating"]</label>
+            <select id="rating" name="rating">
+                @for (var i = 5; i >= 1; i--)
+                {
+                    <option value="@i">@i / 5</option>
+                }
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="comment">@T["Comment"]</label>
+            <textarea id="comment" name="comment" rows="5" placeholder="@T["What did you like or dislike?"]"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="images">@T["Photos (optional)"]</label>
+            <input type="file" id="images" name="images" accept="image/*" multiple />
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-brass" type="submit">@T["Send for approval"]</button>
+            <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
+        </div>
+    </form>
+</div>

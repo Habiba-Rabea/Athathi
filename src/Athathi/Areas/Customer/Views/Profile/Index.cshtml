@@ -1,0 +1,58 @@
+@model Athathi.Models.ViewModels.Account.CustomerProfileViewModel
+@{
+    ViewData["Title"] = T["Profile"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Profile"]</h1>
+    <p>@T["Edit name, phone number and profile picture."]</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-error"><div asp-validation-summary="All"></div></div>
+}
+
+<div class="card" style="max-width:640px">
+    <form method="post" enctype="multipart/form-data" asp-action="Index">
+        @Html.AntiForgeryToken()
+
+        <div class="actions" style="margin-bottom:14px">
+            @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+            {
+                <img class="thumb-small" src="@Model.AvatarUrl" alt="@Model.FullName" />
+            }
+            else
+            {
+                <div class="thumb-small" style="display:flex;align-items:center;justify-content:center">@T["No photo"]</div>
+            }
+        </div>
+
+        <div class="field">
+            <label for="fullName">@T["Full name"]</label>
+            <input id="fullName" name="fullName" value="@Model.FullName" required maxlength="100" />
+        </div>
+
+        <div class="field">
+            <label>@T["Email"]</label>
+            <input value="@Model.Email" disabled />
+            <small class="muted">@T["The email is used to sign in and cannot be changed here."]</small>
+        </div>
+
+        <div class="field">
+            <label for="phoneNumber">@T["Phone number"]</label>
+            <input id="phoneNumber" name="phoneNumber" type="tel" value="@Model.PhoneNumber" maxlength="20" />
+        </div>
+
+        <div class="field">
+            <label for="avatar">@T["Profile picture"]</label>
+            <input id="avatar" name="avatar" type="file" accept="image/*" />
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-brass" type="submit">@T["Save"]</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,38 @@
+@*
+  Top navigation of the public site.
+  Logic: signed-in visitors see their name and a Log out button, others see Log in / Create account.
+  The cart badge is filled by cart.js from the cart cookie. The language button posts to HomeController.SetLanguage,
+  which saves the choice in a cookie and sends the visitor back to the same page.
+*@
+@{
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<header class="site-header">
+    <div class="container nav">
+        <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="@T["Athathi"]" /></a>
+        <nav class="nav-links">
+            <a asp-controller="Home" asp-action="Index">@T["Home"]</a>
+            <a asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a>
+            <a asp-controller="Checkout" asp-action="Index">@T["Cart"] <span class="badge" data-cart-count>0</span></a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <span class="hello">@T["Hi, {0}", User.Identity.Name!]</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="btn-link" type="submit">@T["Log out"]</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="RegisterVendor">@T["Sell with us"]</a>
+                <a asp-controller="Account" asp-action="Login">@T["Log in"]</a>
+                <a class="btn btn-brass" asp-controller="Account" asp-action="Register">@T["Create account"]</a>
+            }
+            <form asp-controller="Home" asp-action="SetLanguage" method="post">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <input type="hidden" name="culture" value="@(isArabic ? "en" : "ar")" />
+                <button class="lang" type="submit">@(isArabic ? "English" : "العربية")</button>
+            </form>
+        </nav>
+    </div>
+</header>

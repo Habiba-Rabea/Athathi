@@ -1,0 +1,196 @@
+@*
+  Catalog page for Athathi.
+  Matches the unified Athathi theme, supports room & search filtering,
+  vendor chat links, and localStorage cart persistence (athathi_cart_v1).
+*@
+@model Athathi.Models.ViewModels.Products.ProductListViewModel
+@{
+    ViewData["Title"] = T["Catalog"].Value;
+    var currentRoom = (Context.Request.Query["room"].ToString() ?? "").ToLowerInvariant();
+    var currentQuery = Context.Request.Query["q"].ToString() ?? "";
+}
+
+<section class="ath-section" style="padding-top:24px;">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Damietta Furniture"]</div>
+            <h2>@T["Catalog"]</h2>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Checkout" asp-action="Index">
+                🛒 @T["Cart & Checkout"] (<span id="ath-cart-count">0</span>)
+            </a>
+            <a class="ath-btn ath-btn-brass ath-btn-sm" asp-controller="CustomRequests" asp-action="Create">
+                @T["Request Custom Furniture"]
+            </a>
+        </div>
+    </div>
+
+    <div class="ath-rooms-grid" style="margin-bottom:16px;">
+        <a class="ath-room-pill @(string.IsNullOrEmpty(currentRoom) ? "is-active" : "")" asp-controller="Catalog" asp-action="Index">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                <span>@T["All Pieces"]</span>
+            </span>
+            <span>→</span>
+        </a>
+        <a class="ath-room-pill @(currentRoom == "living" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="living">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 13V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4" />
+                    <path d="M2 13h20v5H2v-5Z" />
+                    <path d="M5 18v2M19 18v2" />
+                </svg>
+                <span>@T["Living Room"]</span>
+            </span>
+            <span>→</span>
+        </a>
+        <a class="ath-room-pill @(currentRoom == "bedroom" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="bedroom">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7" />
+                    <path d="M3 15h18" />
+                    <path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" />
+                </svg>
+                <span>@T["Bedrooms"]</span>
+            </span>
+            <span>→</span>
+        </a>
+        <a class="ath-room-pill @(currentRoom == "dining" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="dining">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 10h18" />
+                    <path d="M6 10v9M18 10v9" />
+                    <path d="M8 10V6h8v4" />
+                </svg>
+                <span>@T["Dining"]</span>
+            </span>
+            <span>→</span>
+        </a>
+        <a class="ath-room-pill @(currentRoom == "office" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="office">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="10" width="18" height="3" rx="1" />
+                    <path d="M6 13v7M18 13v7M9 10V6h6v4" />
+                </svg>
+                <span>@T["Office"]</span>
+            </span>
+            <span>→</span>
+        </a>
+    </div>
+
+    <form method="get" asp-controller="Catalog" asp-action="Index" class="ath-filter-form">
+        @if (!string.IsNullOrEmpty(currentRoom))
+        {
+            <input type="hidden" name="room" value="@currentRoom" />
+        }
+        <input type="search" name="q" value="@currentQuery" class="ath-search" style="flex:1;min-width:220px;" placeholder="@T["Search furniture, wood, workshop..."]" />
+        <button type="submit" class="ath-btn ath-btn-brass ath-btn-sm">@T["Filter"]</button>
+        @if (!string.IsNullOrEmpty(currentRoom) || !string.IsNullOrEmpty(currentQuery))
+        {
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Reset"]</a>
+        }
+    </form>
+
+    <div id="ath-catalog-grid" class="ath-cards-grid">
+        @foreach (var item in Model.Items)
+        {
+            var img = item.PrimaryImageUrl ?? "/images/sofa.jpg";
+            var hasVariant = item.DefaultVariantId.HasValue;
+
+            <article class="ath-card"
+                     data-id="@(item.DefaultVariantId?.ToString() ?? "")"
+                     data-title="@item.Name"
+                     data-vendor="@item.VendorName"
+                     data-price="@item.StartingPrice"
+                     data-img="@img">
+                <div class="ath-card-thumb">
+                    <img src="@img" alt="@item.Name" asp-append-version="true" onerror="this.style.display='none'" />
+                </div>
+                <div class="ath-card-body">
+                    <a class="ath-chat-link" asp-controller="Chat" asp-action="Index" asp-route-vendor="@item.VendorName">
+                        💬 @T["Chat with vendor"]
+                    </a>
+                    <div class="ath-card-meta">@item.VendorName</div>
+                    <div class="ath-card-title">@item.Name</div>
+                    <div class="ath-card-price">@item.StartingPrice.ToString("N0") EGP</div>
+                    <button type="button"
+                            class="ath-btn ath-btn-ghost ath-btn-sm ath-add-cart"
+                            @(hasVariant ? "" : "disabled")>
+                        @(hasVariant ? T["Add to cart"] : T["Out of stock"])
+                    </button>
+                </div>
+            </article>
+        }
+    </div>
+
+    <div id="ath-catalog-empty" class="ath-workshop-card" style="@(Model.Items.Any() ? "display:none;" : "")text-align:center;padding:32px;margin-top:16px;">
+        <strong>@T["No matching furniture pieces found."]</strong>
+        <div style="margin-top:10px;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Show all pieces"]</a>
+        </div>
+    </div>
+</section>
+
+<script>
+    (() => {
+        const KEY = "athathi_cart_v1";
+        const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        const getCart = () => {
+            try {
+                const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+                return Array.isArray(raw) ? raw.filter(x => x && guidRegex.test(String(x.id || ""))) : [];
+            } catch {
+                return [];
+            }
+        };
+
+        const saveCart = (items) => {
+            localStorage.setItem(KEY, JSON.stringify(items));
+            const compact = items.map(x => ({ v: x.id, q: Number(x.qty || 1) }));
+            document.cookie = `athathi_cart=${encodeURIComponent(JSON.stringify(compact))}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+            updateBadge();
+        };
+
+        const updateBadge = () => {
+            const el = document.getElementById("ath-cart-count");
+            if (!el) return;
+            el.textContent = String(getCart().reduce((s, i) => s + Number(i.qty || 0), 0));
+        };
+
+        document.querySelectorAll(".ath-add-cart").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const card = btn.closest(".ath-card");
+                const id = (card?.dataset.id || "").trim();
+                if (!guidRegex.test(id)) return;
+
+                const item = {
+                    id,
+                    title: card.dataset.title,
+                    vendor: card.dataset.vendor,
+                    price: Number(card.dataset.price),
+                    img: card.dataset.img,
+                    qty: 1
+                };
+
+                const cart = getCart();
+                const found = cart.find(x => x.id === item.id);
+                if (found) found.qty += 1;
+                else cart.push(item);
+                saveCart(cart);
+
+                const prev = btn.textContent;
+                btn.textContent = "✓ @T["Added"]";
+                setTimeout(() => { btn.textContent = prev; }, 900);
+            });
+        });
+
+        saveCart(getCart());
+    })();
+</script>

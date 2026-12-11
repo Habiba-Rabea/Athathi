@@ -1,0 +1,91 @@
+@*
+  Vendor registration page for Athathi.
+  Creates a Vendor account + Pending store profile, then redirects to Vendor/Documents.
+*@
+@using Athathi.Models.ViewModels.Vendor
+@model VendorRegistrationViewModel
+@{
+    ViewData["Title"] = T["Open a store"].Value;
+}
+
+<section class="ath-section" style="padding-top:28px;">
+    <div class="ath-auth-card ath-auth-card--wide">
+        <div class="ath-eyebrow">• @T["Damietta Workshops & Showrooms"]</div>
+        <h2 style="margin:0 0 6px;">@T["Open your store"]</h2>
+        <p class="ath-card-meta" style="margin:0 0 20px;">
+            @T["Create your account and tell us about your workshop. You will upload verification documents next."]
+        </p>
+
+        <form asp-controller="Account" asp-action="RegisterVendor" method="post" class="ath-auth-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="ath-alert ath-alert-error" role="alert"></div>
+
+            <div class="ath-auth-section-title">@T["Your account"]</div>
+            <div class="ath-auth-grid-2">
+                <label class="ath-field">
+                    <span>@T["Full name"]</span>
+                    <input asp-for="FullName" class="ath-input" autocomplete="name" required placeholder="@T["Owner full name"]" />
+                    <span asp-validation-for="FullName" class="ath-field-error"></span>
+                </label>
+
+                <label class="ath-field">
+                    <span>@T["Email"]</span>
+                    <input asp-for="Email" type="email" class="ath-input" autocomplete="email" required placeholder="workshop@example.com" />
+                    <span asp-validation-for="Email" class="ath-field-error"></span>
+                </label>
+
+                <label class="ath-field">
+                    <span>@T["Password"]</span>
+                    <input asp-for="Password" type="password" class="ath-input" autocomplete="new-password" required placeholder="••••••••" />
+                    <span asp-validation-for="Password" class="ath-field-error"></span>
+                </label>
+
+                <label class="ath-field">
+                    <span>@T["Confirm password"]</span>
+                    <input asp-for="ConfirmPassword" type="password" class="ath-input" autocomplete="new-password" required placeholder="••••••••" />
+                    <span asp-validation-for="ConfirmPassword" class="ath-field-error"></span>
+                </label>
+            </div>
+
+            <div class="ath-auth-section-title" style="margin-top:18px;">@T["Your store"]</div>
+            <div class="ath-auth-grid-2">
+                <label class="ath-field">
+                    <span>@T["Store name"]</span>
+                    <input asp-for="StoreName" class="ath-input" required placeholder="@T["e.g. Nile Joinery Studio"]" />
+                    <span asp-validation-for="StoreName" class="ath-field-error"></span>
+                </label>
+
+                <label class="ath-field">
+                    <span>@T["Store phone"]</span>
+                    <input asp-for="StorePhone" type="tel" class="ath-input" autocomplete="tel" placeholder="01xxxxxxxxx" />
+                    <span asp-validation-for="StorePhone" class="ath-field-error"></span>
+                </label>
+            </div>
+
+            <label class="ath-field">
+                <span>@T["Store address"]</span>
+                <input asp-for="StoreAddress" class="ath-input" placeholder="@T["Street, industrial zone, Damietta"]" />
+                <span asp-validation-for="StoreAddress" class="ath-field-error"></span>
+            </label>
+
+            <label class="ath-field">
+                <span>@T["Store description"]</span>
+                <textarea asp-for="StoreDescription" rows="4" class="ath-input ath-textarea" placeholder="@T["Wood types, specialties, lead times..."]"></textarea>
+                <span asp-validation-for="StoreDescription" class="ath-field-error"></span>
+            </label>
+
+            <button type="submit" class="ath-btn ath-btn-brass" style="width:100%;">@T["Create store account"]</button>
+        </form>
+
+        <div class="ath-auth-footer">
+            <span>@T["Already have an account?"]</span>
+            <a asp-controller="Account" asp-action="Login">@T["Sign in"]</a>
+            <span>•</span>
+            <a asp-controller="Account" asp-action="Register">@T["Customer sign up"]</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

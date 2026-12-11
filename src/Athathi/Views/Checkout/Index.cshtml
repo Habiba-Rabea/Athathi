@@ -1,0 +1,362 @@
+@*
+  Checkout & Cart review page for Athathi.
+  Bound to CheckoutPageViewModel (Form, Lines, Addresses, ShippingCost, Total),
+  syncs localStorage with athathi_cart cookie, and posts Form + CartJson to CheckoutController.
+*@
+@model Athathi.Models.ViewModels.Orders.CheckoutPageViewModel
+@{
+    ViewData["Title"] = T["Checkout"].Value;
+    var serverError = TempData["Error"] as string;
+}
+
+<section class="ath-section" style="padding-top:24px;">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Order Review"]</div>
+            <h2>@T["Checkout"]</h2>
+        </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">← @T["Continue shopping"]</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(serverError))
+    {
+        <div class="ath-alert ath-alert-error" role="alert">@serverError</div>
+    }
+
+    <div id="ath-checkout-empty" class="ath-workshop-card" style="@(Model.IsEmpty ? "" : "display:none;")text-align:center;padding:36px;">
+        <strong>@T["Your cart is empty."]</strong>
+        <p class="ath-card-meta" style="margin:0;">@T["Add pieces from the catalog before completing checkout."]</p>
+        <div style="margin-top:10px;">
+            <a class="ath-btn ath-btn-brass" asp-controller="Catalog" asp-action="Index">@T["Explore Catalog"]</a>
+        </div>
+    </div>
+
+    <div id="ath-checkout-layout" class="ath-cart-layout" style="@(Model.IsEmpty ? "display:none;" : "")">
+        <div class="ath-cart-items">
+            <div id="ath-checkout-items" class="ath-cart-items">
+                @foreach (var line in Model.Lines)
+                {
+                    <article class="ath-cart-row" data-server-line="1">
+                        <div class="ath-cart-thumb">
+                            <img src="@(string.IsNullOrWhiteSpace(line.ImageUrl) ? "/images/sofa.jpg" : line.ImageUrl)" alt="@line.ProductName" onerror="this.style.display='none'" />
+                        </div>
+                        <div class="ath-cart-info">
+                            <div class="ath-card-title">@line.ProductName</div>
+                            <div class="ath-card-meta">
+                                @line.VendorName
+                                @if (!string.IsNullOrWhiteSpace(line.VariantText))
+                                {
+                                    <span>• @line.VariantText</span>
+                                }
+                            </div>
+                            <a class="ath-chat-link" href="/Chat?vendor=@Uri.EscapeDataString(line.VendorName)">💬 @T["Chat with vendor"]</a>
+                        </div>
+                        <div class="ath-cart-qty">
+                            <span>@line.Quantity</span>
+                        </div>
+                        <div class="ath-cart-line-price">@line.LineTotal.ToString("N0") EGP</div>
+                    </article>
+                }
+            </div>
+
+            <form id="ath-checkout-form" method="post" asp-controller="Checkout" asp-action="Index" class="ath-workshop-card" style="margin-top:8px;">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="ath-alert ath-alert-error"></div>
+                <input type="hidden" asp-for="Form.AddressId" />
+                <input type="hidden" id="ath-cart-json" asp-for="Form.CartJson" />
+
+                @if (Model.Addresses.Count > 0)
+                {
+                    <div class="ath-field" style="margin-bottom:8px;">
+                        <span>@T["Saved Addresses"]</span>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            @foreach (var addr in Model.Addresses)
+                            {
+                                <button type="button"
+                                        class="ath-btn ath-btn-ghost ath-btn-sm ath-pick-address"
+                                        data-id="@addr.Id"
+                                        data-city="@addr.City"
+                                        data-area="@addr.Area"
+                                        data-street="@addr.Street">
+                                    @addr.City - @addr.Street
+                                </button>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="ath-eyebrow" style="margin-bottom:0;">@T["Delivery & Contact"]</div>
+
+                <div class="ath-form-grid">
+                    <label class="ath-field">
+                        <span>@T["Recipient Name"]</span>
+                        <input asp-for="Form.RecipientName" type="text" class="ath-input" required placeholder="@T["Enter recipient name"]" />
+                        <span asp-validation-for="Form.RecipientName" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field">
+                        <span>@T["Phone Number"]</span>
+                        <input asp-for="Form.RecipientPhone" type="tel" class="ath-input" required placeholder="01xxxxxxxxx" />
+                        <span asp-validation-for="Form.RecipientPhone" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field">
+                        <span>@T["City"]</span>
+                        <input asp-for="Form.ShippingCity" type="text" class="ath-input" required placeholder="@T["Damietta"]" />
+                        <span asp-validation-for="Form.ShippingCity" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field">
+                        <span>@T["Area"]</span>
+                        <input asp-for="Form.ShippingArea" type="text" class="ath-input" required placeholder="@T["District or neighborhood"]" />
+                        <span asp-validation-for="Form.ShippingArea" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field">
+                        <span>@T["Street"]</span>
+                        <input asp-for="Form.ShippingStreet" type="text" class="ath-input" required placeholder="@T["Street name"]" />
+                        <span asp-validation-for="Form.ShippingStreet" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field">
+                        <span>@T["Building"]</span>
+                        <input asp-for="Form.ShippingBuilding" type="text" class="ath-input" required placeholder="@T["Building no."]" />
+                        <span asp-validation-for="Form.ShippingBuilding" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field">
+                        <span>@T["Apartment"]</span>
+                        <input asp-for="Form.ShippingApartment" type="text" class="ath-input" placeholder="@T["Optional"]" />
+                        <span asp-validation-for="Form.ShippingApartment" class="ath-field-error"></span>
+                    </label>
+
+                    <label class="ath-field" style="grid-column:1 / -1;">
+                        <span>@T["Delivery Notes"]</span>
+                        <textarea asp-for="Form.ShippingDetails" rows="3" class="ath-input" placeholder="@T["Finish preferences, floor, delivery window..."]"></textarea>
+                        <span asp-validation-for="Form.ShippingDetails" class="ath-field-error"></span>
+                    </label>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+                    <button type="submit" id="ath-confirm-order" class="ath-btn ath-btn-brass">@T["Confirm Order"]</button>
+                    <button type="button" id="ath-clear-cart" class="ath-btn ath-btn-ghost ath-btn-sm">@T["Clear cart"]</button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="ath-workshop-card ath-cart-summary">
+            <div class="ath-eyebrow" style="margin-bottom:0;">@T["Order Summary"]</div>
+            <div class="ath-summary-row">
+                <span>@T["Items"]</span>
+                <strong id="ath-sum-qty">@Model.Lines.Sum(l => l.Quantity)</strong>
+            </div>
+            <div class="ath-summary-row">
+                <span>@T["Subtotal"]</span>
+                <strong id="ath-sum-subtotal">@Model.Subtotal.ToString("N0") EGP</strong>
+            </div>
+            <div class="ath-summary-row">
+                <span>@T["Workshop Shipping"]</span>
+                <strong id="ath-sum-shipping">@Model.ShippingCost.ToString("N0") EGP</strong>
+            </div>
+            <div class="ath-summary-row ath-summary-total">
+                <span>@T["Estimated Total"]</span>
+                <strong id="ath-sum-total">@Model.Total.ToString("N0") EGP</strong>
+            </div>
+            <div class="ath-trust-strip" style="margin-top:4px;flex-direction:column;gap:6px;">
+                <span>✓ @T["Verified local makers"]</span>
+                <span>✓ @T["Direct workshop shipping"]</span>
+                <span>✓ @T["Secure card payment"]</span>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<script>
+    (() => {
+        const KEY = "athathi_cart_v1";
+        const COOKIE_NAME = "athathi_cart";
+        const hasServerLines = @Json.Serialize(Model.Lines.Count > 0);
+        const serverShipping = @Json.Serialize(Model.ShippingCost);
+
+        const itemsEl = document.getElementById("ath-checkout-items");
+        const emptyEl = document.getElementById("ath-checkout-empty");
+        const layoutEl = document.getElementById("ath-checkout-layout");
+        const qtyEl = document.getElementById("ath-sum-qty");
+        const subEl = document.getElementById("ath-sum-subtotal");
+        const shipEl = document.getElementById("ath-sum-shipping");
+        const totEl = document.getElementById("ath-sum-total");
+        const jsonInput = document.getElementById("ath-cart-json");
+        const formEl = document.getElementById("ath-checkout-form");
+        const submitBtn = document.getElementById("ath-confirm-order");
+
+        let isSubmitting = false;
+        let submitResetTimer = null;
+
+        const setSubmitting = (state) => {
+            isSubmitting = state;
+            if (submitBtn) {
+                submitBtn.disabled = state;
+                submitBtn.setAttribute("aria-busy", state ? "true" : "false");
+            }
+            if (!state && submitResetTimer) {
+                window.clearTimeout(submitResetTimer);
+                submitResetTimer = null;
+            }
+        };
+
+        const fmt = (n) => `${Number(n || 0).toLocaleString("en-US")} EGP`;
+        const getCookieCart = () => {
+            const match = document.cookie.split("; ").find(r => r.startsWith(COOKIE_NAME + "="));
+            if (!match) return [];
+            try { return JSON.parse(decodeURIComponent(match.split("=").slice(1).join("="))); }
+            catch { return []; }
+        };
+        const getCart = () => {
+            const raw = localStorage.getItem(KEY);
+            if (raw) {
+                try { return JSON.parse(raw); } catch { return []; }
+            }
+            const fromCookie = getCookieCart();
+            if (Array.isArray(fromCookie) && fromCookie.length) {
+                localStorage.setItem(KEY, JSON.stringify(fromCookie));
+                return fromCookie;
+            }
+            return [];
+        };
+        const syncCookie = (items) => {
+            const encoded = encodeURIComponent(JSON.stringify(items));
+            const maxAge = items.length ? 60 * 60 * 24 * 7 : 0;
+            document.cookie = `${COOKIE_NAME}=${encoded}; path=/; max-age=${maxAge}; SameSite=Lax`;
+        };
+        const saveCart = (items) => {
+            localStorage.setItem(KEY, JSON.stringify(items));
+            syncCookie(items);
+            render(false);
+        };
+
+        const render = (keepServerOnInitial = true) => {
+            const items = getCart();
+            if (hasServerLines && keepServerOnInitial && !items.length) {
+                if (jsonInput && !jsonInput.value) jsonInput.value = "[]";
+                return;
+            }
+
+            if (!items.length && !hasServerLines) {
+                emptyEl.style.display = "";
+                layoutEl.style.display = "none";
+                if (jsonInput) jsonInput.value = "[]";
+                return;
+            }
+
+            emptyEl.style.display = "none";
+            layoutEl.style.display = "grid";
+
+            if (items.length) {
+                itemsEl.innerHTML = items.map((item, idx) => `
+                    <article class="ath-cart-row">
+                        <div class="ath-cart-thumb">
+                            <img src="${item.img || "/images/sofa.jpg"}" alt="${item.title}" onerror="this.style.display='none'" />
+                        </div>
+                        <div class="ath-cart-info">
+                            <div class="ath-card-title">${item.title}</div>
+                            <div class="ath-card-meta">${item.vendor || "Damietta Workshop"}</div>
+                            <a class="ath-chat-link" href="/Chat?vendor=${encodeURIComponent(item.vendor || "")}">💬 @T["Chat with vendor"]</a>
+                        </div>
+                        <div class="ath-cart-qty">
+                            <button type="button" class="ath-btn ath-btn-ghost ath-btn-sm" data-act="dec" data-idx="${idx}">-</button>
+                            <span>${item.qty}</span>
+                            <button type="button" class="ath-btn ath-btn-ghost ath-btn-sm" data-act="inc" data-idx="${idx}">+</button>
+                        </div>
+                        <div class="ath-cart-line-price">${fmt(Number(item.price) * Number(item.qty))}</div>
+                        <button type="button" class="ath-btn ath-btn-ghost ath-btn-sm" data-act="rm" data-idx="${idx}">✕</button>
+                    </article>
+                `).join("");
+
+                const totalQty = items.reduce((s, i) => s + Number(i.qty || 0), 0);
+                const subtotal = items.reduce((s, i) => s + (Number(i.price || 0) * Number(i.qty || 0)), 0);
+                const shipping = Number(serverShipping || 0);
+
+                qtyEl.textContent = String(totalQty);
+                subEl.textContent = fmt(subtotal);
+                shipEl.textContent = fmt(shipping);
+                totEl.textContent = fmt(subtotal + shipping);
+                if (jsonInput) jsonInput.value = JSON.stringify(items);
+                syncCookie(items);
+            }
+        };
+
+        document.querySelectorAll(".ath-pick-address").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el && v) el.value = v;
+                };
+                setVal("Form_AddressId", btn.dataset.id);
+                setVal("Form_ShippingCity", btn.dataset.city);
+                setVal("Form_ShippingArea", btn.dataset.area);
+                setVal("Form_ShippingStreet", btn.dataset.street);
+            });
+        });
+
+        itemsEl.addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-act]");
+            if (!btn) return;
+            const idx = Number(btn.dataset.idx);
+            const act = btn.dataset.act;
+            const cart = getCart();
+            if (!cart[idx]) return;
+
+            if (act === "inc") cart[idx].qty += 1;
+            if (act === "dec") {
+                cart[idx].qty -= 1;
+                if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            }
+            if (act === "rm") cart.splice(idx, 1);
+            saveCart(cart);
+        });
+
+        document.getElementById("ath-clear-cart")?.addEventListener("click", () => saveCart([]));
+
+        formEl?.addEventListener("submit", (e) => {
+            if (isSubmitting) {
+                e.preventDefault();
+                return;
+            }
+
+            if (typeof window.jQuery !== "undefined" && window.jQuery.validator) {
+                const $form = window.jQuery(formEl);
+                if ($form.data("validator") && !$form.valid()) {
+                    setSubmitting(false);
+                    return;
+                }
+            }
+
+            if (!formEl.checkValidity()) {
+                formEl.reportValidity();
+                setSubmitting(false);
+                return;
+            }
+
+            const items = getCart();
+            if (jsonInput) {
+                jsonInput.value = items.length ? JSON.stringify(items) : (jsonInput.value || "[]");
+            }
+            syncCookie(items);
+
+            setSubmitting(true);
+            submitResetTimer = window.setTimeout(() => {
+                if (document.visibilityState === "visible") {
+                    setSubmitting(false);
+                }
+            }, 8000);
+        });
+
+        window.addEventListener("pageshow", () => setSubmitting(false));
+
+        render(true);
+    })();
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

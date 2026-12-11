@@ -1,0 +1,130 @@
+@model Athathi.Models.Entities.Orders.Order
+@using Athathi.Models.Enums
+@{
+    ViewData["Title"] = T["Order"].Value + " " + Model.OrderNumber;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Order"] @Model.OrderNumber</h1>
+    <p>
+        @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") -
+        <span class="status status-@Model.OrderStatus.ToString().ToLowerInvariant()">@T[Model.OrderStatus.ToString()]</span>
+    </p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="two-col">
+    <div class="card">
+        <h2>@T["Pieces"]</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>@T["Piece"]</th><th>@T["Price"]</th><th>@T["Quantity"]</th><th>@T["Total"]</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.ProductNameSnapshot</strong>
+                                <div class="muted">@item.VariantSnapshot</div>
+                            </td>
+                            <td class="money">@item.UnitPrice.ToString("0.00") @Model.Currency</td>
+                            <td>@item.Quantity</td>
+                            <td class="money">@item.LineTotal.ToString("0.00") @Model.Currency</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <dl class="kv">
+            <dt>@T["Subtotal"]</dt><dd class="money">@Model.Subtotal.ToString("0.00") @Model.Currency</dd>
+            <dt>@T["Shipping (paid by the customer)"]</dt><dd class="money">@Model.ShippingCost.ToString("0.00") @Model.Currency</dd>
+            <dt><strong>@T["Total"]</strong></dt><dd class="money"><strong>@Model.TotalAmount.ToString("0.00") @Model.Currency</strong></dd>
+        </dl>
+
+        @if (Model.OrderStatus == OrderStatus.Confirmed)
+        {
+            <form method="post" asp-action="MarkProcessing" asp-route-id="@Model.Id">
+                <button class="btn btn-brass" type="submit">@T["Start preparing"]</button>
+            </form>
+        }
+        @if (Model.OrderStatus is OrderStatus.Confirmed or OrderStatus.Processing)
+        {
+            <h2>@T["Ship the order"]</h2>
+            <form method="post" asp-action="Ship" asp-route-id="@Model.Id">
+                <div class="form-row">
+                    <label class="field">
+                        <span>@T["Shipping company"]</span>
+                        <input name="shippingCompany" required maxlength="100" />
+                    </label>
+                    <label class="field">
+                        <span>@T["Tracking number (optional)"]</span>
+                        <input name="trackingNumber" maxlength="100" />
+                    </label>
+                </div>
+                <button class="btn btn-brass" type="submit">@T["Mark as shipped"]</button>
+            </form>
+        }
+    </div>
+
+    <div class="card">
+        <h2>@T["Delivery"]</h2>
+        <dl class="kv">
+            <dt>@T["Recipient"]</dt><dd>@Model.RecipientName</dd>
+            <dt>@T["Phone"]</dt><dd>@Model.RecipientPhone</dd>
+            <dt>@T["Address"]</dt>
+            <dd>
+                @Model.ShippingStreet, @T["Bldg"] @Model.ShippingBuilding
+                @if (!string.IsNullOrWhiteSpace(Model.ShippingApartment)) { <text>, @T["Apt"] @Model.ShippingApartment</text> }
+                <br />@Model.ShippingArea, @Model.ShippingCity
+            </dd>
+            @if (!string.IsNullOrWhiteSpace(Model.ShippingDetails))
+            {
+                <dt>@T["Notes"]</dt><dd>@Model.ShippingDetails</dd>
+            }
+            @if (Model.Shipment is not null)
+            {
+                <dt>@T["Shipping company"]</dt><dd>@Model.Shipment.ShippingCompany</dd>
+                @if (!string.IsNullOrWhiteSpace(Model.Shipment.TrackingNumber))
+                {
+                    <dt>@T["Tracking number"]</dt><dd>@Model.Shipment.TrackingNumber</dd>
+                }
+            }
+            @if (Model.Payment is not null)
+            {
+                <dt>@T["Payment"]</dt>
+                <dd>@T[Model.Payment.PaymentMethod.ToString()] - <span class="status status-@Model.Payment.PaymentStatus.ToString().ToLowerInvariant()">@T[Model.Payment.PaymentStatus.ToString()]</span></dd>
+            }
+        </dl>
+
+        @if (Model.OrderStatus is OrderStatus.Pending or OrderStatus.Confirmed)
+        {
+            <h2>@T["Cancel the order"]</h2>
+            <form method="post" asp-action="Cancel" asp-route-id="@Model.Id">
+                <label class="field">
+                    <span>@T["Reason (optional)"]</span>
+                    <input name="reason" maxlength="300" />
+                </label>
+                <button class="btn btn-ghost" type="submit">@T["Cancel the order"]</button>
+            </form>
+        }
+
+        <h2>@T["Journey"]</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>@T["Date"]</th><th>@T["Status"]</th><th>@T["Notes"]</th></tr></thead>
+                <tbody>
+                    @foreach (var change in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+                    {
+                        <tr>
+                            <td>@change.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                            <td>@T[change.NewStatus.ToString()]</td>
+                            <td class="muted">@change.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

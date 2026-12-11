@@ -1,0 +1,230 @@
+@*
+  Landing page for Athathi.
+  Single unified hero card (text left, photo right, no maker-edit box),
+  Shop by room icons, Featured furniture with vendor chat, How it works, and Verified workshops.
+*@
+@{
+    ViewData["Title"] = T["Home"].Value;
+}
+
+<section class="ath-hero ath-hero-unified">
+    <div class="ath-hero-content">
+        <div class="ath-eyebrow">• @T["The Athathi Collection"]</div>
+        <h1>@T["Made in Damietta. Made for you."]</h1>
+        <p>@T["Browse pieces from trusted local makers, preview them in your own colors, or describe the piece you imagine and let workshops send you a price."]</p>
+        <div class="ath-hero-actions">
+            <a class="ath-btn ath-btn-brass" asp-controller="Catalog" asp-action="Index">@T["Explore Catalog"]</a>
+            <a class="ath-btn ath-btn-ghost" asp-controller="CustomRequests" asp-action="Create">@T["Request Custom Furniture"]</a>
+        </div>
+        <div class="ath-trust-strip">
+            <span>✓ @T["Verified local makers"]</span>
+            <span>✓ @T["Direct workshop shipping"]</span>
+            <span>✓ @T["Secure card payment"]</span>
+        </div>
+    </div>
+
+    <div class="ath-hero-photo-wrap">
+        <img class="ath-hero-photo" src="~/images/hero-living-room.png" alt="@T["Made in Damietta. Made for you."]" asp-append-version="true" />
+    </div>
+</section>
+
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">@T["Find your style"]</div>
+            <h2>@T["Shop by room"]</h2>
+        </div>
+    </div>
+    <div class="ath-rooms-grid">
+        <a class="ath-room-pill" asp-controller="Catalog" asp-action="Index" asp-route-room="living">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 13V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4" />
+                    <path d="M2 13h20v5H2v-5Z" />
+                    <path d="M5 18v2M19 18v2" />
+                </svg>
+                <span>@T["Living Room"]</span>
+            </span>
+            <span>→</span>
+        </a>
+
+        <a class="ath-room-pill" asp-controller="Catalog" asp-action="Index" asp-route-room="bedroom">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7" />
+                    <path d="M3 15h18" />
+                    <path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" />
+                </svg>
+                <span>@T["Bedrooms"]</span>
+            </span>
+            <span>→</span>
+        </a>
+
+        <a class="ath-room-pill" asp-controller="Catalog" asp-action="Index" asp-route-room="dining">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M3 10h18" />
+                    <path d="M6 10v9M18 10v9" />
+                    <path d="M8 10V6h8v4" />
+                </svg>
+                <span>@T["Dining"]</span>
+            </span>
+            <span>→</span>
+        </a>
+
+        <a class="ath-room-pill" asp-controller="Catalog" asp-action="Index" asp-route-room="office">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="10" width="18" height="3" rx="1" />
+                    <path d="M6 13v7M18 13v7M9 10V6h6v4" />
+                </svg>
+                <span>@T["Office"]</span>
+            </span>
+            <span>→</span>
+        </a>
+
+        <a class="ath-room-pill" asp-controller="CustomRequests" asp-action="Create">
+            <span class="ath-room-label">
+                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z" />
+                    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+                </svg>
+                <span>@T["Custom Pieces"]</span>
+            </span>
+            <span>→</span>
+        </a>
+    </div>
+</section>
+
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">@T["The marketplace edit"]</div>
+            <h2>@T["Featured furniture"]</h2>
+        </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["View full catalog"] →</a>
+    </div>
+    <div class="ath-cards-grid">
+        @* Placeholder cards until HomeController passes a featured products ViewModel *@
+        <article class="ath-card">
+            <div class="ath-card-thumb">
+                <img src="~/images/sofa.jpg" alt="@T["Linen Sofa"]" asp-append-version="true" />
+                <div class="ath-card-badges">
+                    <span class="ath-badge">@T["New"]</span>
+                </div>
+            </div>
+            <div class="ath-card-body">
+                <a class="ath-chat-link" asp-controller="Chat" asp-action="Index">💬 @T["Chat with vendor"]</a>
+                <div class="ath-card-meta">@T["Damietta Workshop"]</div>
+                <div class="ath-card-title">@T["Linen Sofa"]</div>
+                <div class="ath-card-price">36,200 EGP</div>
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Add to cart"]</a>
+            </div>
+        </article>
+        <article class="ath-card">
+            <div class="ath-card-thumb">
+                <img src="~/images/dining-table.jpg" alt="@T["Oak Dining Table"]" asp-append-version="true" />
+                <div class="ath-card-badges">
+                    <span class="ath-badge">@T["Made in Damietta"]</span>
+                </div>
+            </div>
+            <div class="ath-card-body">
+                <a class="ath-chat-link" asp-controller="Chat" asp-action="Index">💬 @T["Chat with vendor"]</a>
+                <div class="ath-card-meta">@T["Hardwood Studio"]</div>
+                <div class="ath-card-title">@T["Oak Dining Table"]</div>
+                <div class="ath-card-price">28,500 EGP</div>
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Add to cart"]</a>
+            </div>
+        </article>
+        <article class="ath-card">
+            <div class="ath-card-thumb">
+                <img src="~/images/lounge-chair.jpg" alt="@T["Curve Lounge Chair"]" asp-append-version="true" />
+                <div class="ath-card-badges">
+                    <span class="ath-badge">@T["Bestseller"]</span>
+                </div>
+            </div>
+            <div class="ath-card-body">
+                <a class="ath-chat-link" asp-controller="Chat" asp-action="Index">💬 @T["Chat with vendor"]</a>
+                <div class="ath-card-meta">@T["Joinery Atelier"]</div>
+                <div class="ath-card-title">@T["Curve Lounge Chair"]</div>
+                <div class="ath-card-price">12,400 EGP</div>
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Add to cart"]</a>
+            </div>
+        </article>
+        <article class="ath-card">
+            <div class="ath-card-thumb">
+                <img src="~/images/sideboard.jpg" alt="@T["Walnut Sideboard"]" asp-append-version="true" />
+                <div class="ath-card-badges">
+                    <span class="ath-badge">@T["Limited"]</span>
+                </div>
+            </div>
+            <div class="ath-card-body">
+                <a class="ath-chat-link" asp-controller="Chat" asp-action="Index">💬 @T["Chat with vendor"]</a>
+                <div class="ath-card-meta">@T["Showroom Edit"]</div>
+                <div class="ath-card-title">@T["Walnut Sideboard"]</div>
+                <div class="ath-card-price">21,800 EGP</div>
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Add to cart"]</a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section id="how-it-works" class="ath-section">
+    <div class="ath-how">
+        <div class="ath-eyebrow" style="color:#dfb276;">@T["From workshop to home"]</div>
+        <h2 style="margin:0;color:#fff;">@T["How it works"]</h2>
+        <div class="ath-how-grid">
+            <div class="ath-how-step">
+                <b>01</b>
+                <h3>@T["Browse or request custom"]</h3>
+                <p style="color:#d4ddd7;margin:0;">@T["Choose a piece from the catalog, or start with your own measurements and ideas."]</p>
+            </div>
+            <div class="ath-how-step">
+                <b>02</b>
+                <h3>@T["Chat and get quotes"]</h3>
+                <p style="color:#d4ddd7;margin:0;">@T["Talk directly with verified workshops about finishes, lead times, and custom prices."]</p>
+            </div>
+            <div class="ath-how-step">
+                <b>03</b>
+                <h3>@T["Pay securely and receive"]</h3>
+                <p style="color:#d4ddd7;margin:0;">@T["Pay by card and track delivery directly from the workshop."]</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">@T["Meet the makers"]</div>
+            <h2>@T["Verified Athathi workshops"]</h2>
+        </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Vendors" asp-action="Index">@T["Explore workshops"] →</a>
+    </div>
+    <div class="ath-workshops-grid">
+        <div class="ath-workshop-card">
+            <strong>@T["Damietta Workshop"]</strong>
+            <span class="ath-card-meta">@T["Damietta, Egypt"] • ★ 4.9</span>
+            <p class="ath-card-meta" style="margin:0;">@T["Hand-shaped seating and hardwood frames."]</p>
+            <div style="display:flex;gap:8px;margin-top:auto;">
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Vendors" asp-action="Index">@T["View store"] →</a>
+            </div>
+        </div>
+        <div class="ath-workshop-card">
+            <strong>@T["Hardwood Studio"]</strong>
+            <span class="ath-card-meta">@T["Damietta, Egypt"] • ★ 4.8</span>
+            <p class="ath-card-meta" style="margin:0;">@T["Oak dining furniture and bespoke joinery."]</p>
+            <div style="display:flex;gap:8px;margin-top:auto;">
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Vendors" asp-action="Index">@T["View store"] →</a>
+            </div>
+        </div>
+        <div class="ath-workshop-card">
+            <strong>@T["Joinery Atelier"]</strong>
+            <span class="ath-card-meta">@T["Damietta, Egypt"] • ★ 4.9</span>
+            <p class="ath-card-meta" style="margin:0;">@T["Upholstered furniture and made-to-order sofas."]</p>
+            <div style="display:flex;gap:8px;margin-top:auto;">
+                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Vendors" asp-action="Index">@T["View store"] →</a>
+            </div>
+        </div>
+    </div>
+</section>

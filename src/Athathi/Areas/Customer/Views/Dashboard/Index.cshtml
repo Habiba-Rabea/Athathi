@@ -1,0 +1,124 @@
+@using Athathi.Models.Entities.AI
+@using Athathi.Models.Entities.CustomManufacturing
+@using Athathi.Models.Entities.Orders
+@using Athathi.Models.Entities.System
+@model Athathi.Models.ViewModels.Account.CustomerDashboardViewModel
+@{
+    ViewData["Title"] = T["My account"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["My account"]</h1>
+    <p>@T["Shortcuts to recent orders, designs and requests."]</p>
+</section>
+
+<div class="grid">
+    <div class="card">
+        <div class="muted">@T["My orders"]</div>
+        <h2>@Model.OrdersCount</h2>
+        <small><a asp-controller="Orders" asp-action="Index">@T["Open the orders"]</a></small>
+    </div>
+    <div class="card">
+        <div class="muted">@T["Notifications"]</div>
+        <h2>@Model.UnreadNotifications</h2>
+        <small><a asp-controller="Notifications" asp-action="Index">@T["Open the notifications"]</a></small>
+    </div>
+    <div class="card">
+        <div class="muted">@T["Saved designs"]</div>
+        <h2>@Model.SavedDesignsCount</h2>
+        <small><a asp-controller="Designs" asp-action="Index">@T["Open the designs"]</a></small>
+    </div>
+    <div class="card">
+        <div class="muted">@T["Custom requests"]</div>
+        <h2>@Model.CustomRequestsCount</h2>
+        <small><a asp-controller="CustomRequests" asp-action="Index">@T["Open the requests"]</a></small>
+    </div>
+    <div class="card">
+        <div class="muted">@T["Open returns"]</div>
+        <h2>@Model.OpenReturns</h2>
+        <small><a asp-controller="Returns" asp-action="Index">@T["Open the returns"]</a></small>
+    </div>
+    <div class="card">
+        <div class="muted">@T["New design"]</div>
+        <h2>+</h2>
+        <small><a asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["Try a color preview"]</a></small>
+    </div>
+</div>
+
+<div class="card" style="margin-top:22px">
+    <h3>@T["Recent orders"]</h3>
+    @if (Model.RecentOrders.Count == 0)
+    {
+        <p class="muted">@T["No orders yet."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Order"]</th>
+                        <th>@T["Date"]</th>
+                        <th>@T["Total"]</th>
+                        <th>@T["Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">@order.OrderNumber</a></td>
+                            <td>@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td class="money">@order.TotalAmount.ToString("N2") @order.Currency</td>
+                            <td><span class="status status-@order.OrderStatus.ToString().ToLowerInvariant()">@T[order.OrderStatus.ToString()]</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="two-col" style="margin-top:22px">
+    <div class="card">
+        <h3>@T["Latest notifications"]</h3>
+        @if (Model.RecentNotifications.Count == 0)
+        {
+            <p class="muted">@T["No notifications yet."]</p>
+        }
+        else
+        {
+            foreach (var notification in Model.RecentNotifications)
+            {
+                <div class="note" style="margin-bottom:10px;@(notification.IsRead ? "opacity:.65" : "")">
+                    <strong>@notification.Title</strong>
+                    <div>@notification.Message</div>
+                    <small class="muted">@notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</small>
+                </div>
+            }
+            <a class="btn-link" asp-controller="Notifications" asp-action="Index">@T["All notifications"]</a>
+        }
+    </div>
+
+    <div class="card">
+        <h3>@T["Saved designs"]</h3>
+        @if (Model.RecentDesigns.Count == 0)
+        {
+            <p class="muted">@T["No saved design yet."]</p>
+            <a class="btn btn-brass" asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["Create a design"]</a>
+        }
+        else
+        {
+            <div class="gallery">
+                @foreach (var design in Model.RecentDesigns)
+                {
+                    var url = design.DesignGeneration.OutputImageUrl ?? design.DesignGeneration.InputImageUrl;
+                    <a asp-controller="Designs" asp-action="Index">
+                        <img src="@url" alt="@design.Name" />
+                    </a>
+                }
+            </div>
+            <p class="muted" style="margin-top:8px">@Model.SavedDesignsCount @T["saved design(s)"]</p>
+        }
+    </div>
+</div>

@@ -1,0 +1,7 @@
+@* Shown when a signed-in user opens a page their role is not allowed to see. No logic. *@
+@{ ViewData["Title"] = T["Access denied"].Value; }
+<div class="auth">
+    <h1>@T["Not allowed"]</h1>
+    <p>@T["Your account does not have access to this page."]</p>
+    <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">@T["Back to home"]</a>
+</div>

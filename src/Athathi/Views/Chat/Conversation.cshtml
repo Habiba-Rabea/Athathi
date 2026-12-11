@@ -1,0 +1,55 @@
+@model ChatConversationViewModel
+@{
+    ViewData["Title"] = T["Messages"].Value;
+    var conversation = Model.Conversation;
+    var with = conversation.CustomerId == Model.CurrentUserId
+        ? conversation.VendorProfile.StoreName
+        : conversation.Customer.FullName;
+    var about = conversation.Product?.Name ?? conversation.CustomRequest?.Title;
+}
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+    <script>
+        DSFChat.initConversation({
+            hubUrl: "/hubs/chat",
+            conversationId: "@conversation.Id",
+            currentUserId: "@Model.CurrentUserId",
+            sendUrl: "@Url.Action("SendJson", new { id = conversation.Id })",
+            messagesUrl: "@Url.Action("Messages", new { id = conversation.Id })"
+        });
+    </script>
+}
+<section class="page-head">
+    <p><a asp-action="Index">&larr; @T["All conversations"]</a></p>
+    <h1>@with</h1>
+    @if (!string.IsNullOrWhiteSpace(about))
+    {
+        <p class="muted">@T["About"]: @about</p>
+    }
+</section>
+
+<div class="card">
+    <div id="chat-messages" class="chat-messages">
+        @if (Model.Messages.Count == 0)
+        {
+            <p class="muted">@T["Say hello."]</p>
+        }
+        @foreach (var message in Model.Messages)
+        {
+            var mine = message.SenderId == Model.CurrentUserId;
+            <div class="chat-bubble @(mine ? "mine" : "other")" data-msg-id="@message.Id">
+                <div class="chat-who">@message.Sender.FullName</div>
+                <div>@message.Content</div>
+                <div class="chat-time">@message.SentAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div>
+            </div>
+        }
+    </div>
+
+    <form id="chat-form" method="post" asp-action="Send" asp-route-id="@conversation.Id">
+        <div class="chat-input-row">
+            <input id="chat-input" name="content" maxlength="2000" placeholder="@T["Write a message"]" autocomplete="off" />
+            <button class="btn btn-brass" type="submit">@T["Send"]</button>
+        </div>
+    </form>
+</div>

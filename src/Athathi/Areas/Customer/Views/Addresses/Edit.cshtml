@@ -1,0 +1,41 @@
+@model Athathi.Models.Entities.Identity.Address
+@{
+    ViewData["Title"] = T["Edit the address"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Edit the address"]</h1>
+</section>
+
+<div class="card">
+    <form method="post" asp-action="Edit">
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <label class="field">
+            <span>@T["City"]</span>
+            <input name="City" value="@Model.City" required maxlength="100" />
+        </label>
+        <label class="field">
+            <span>@T["Area"]</span>
+            <input name="Area" value="@Model.Area" required maxlength="100" />
+        </label>
+        <label class="field">
+            <span>@T["Street"]</span>
+            <input name="Street" value="@Model.Street" required maxlength="200" />
+        </label>
+        <div class="form-row">
+            <label class="field">
+                <span>@T["Building number"]</span>
+                <input name="BuildingNumber" value="@Model.BuildingNumber" required maxlength="20" />
+            </label>
+            <label class="field">
+                <span>@T["Apartment (optional)"]</span>
+                <input name="ApartmentNumber" value="@Model.ApartmentNumber" maxlength="20" />
+            </label>
+        </div>
+        <label class="checks">
+            <input type="checkbox" name="IsDefault" value="true" checked="@Model.IsDefault" /> @T["Use as the default address"]
+        </label>
+        <button class="btn btn-brass" type="submit">@T["Save"]</button>
+        <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
+    </form>
+</div>

@@ -1,0 +1,58 @@
+@*
+  Vendor > Add product.
+  Logic: the product details, an optional main picture, and the first variant (SKU, color, size, price, stock).
+  "Save and send for approval" puts the product in the admin's review queue; without it the product stays a draft.
+*@
+@using Athathi.Models.ViewModels.Products
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = T["Add a product"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Add a product"]</h1>
+    <p><a asp-action="Index">&larr; @T["My products"]</a></p>
+</section>
+
+<div class="card">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid">
+            <div class="field"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name"></span></div>
+            <div class="field">
+                <label asp-for="CategoryId"></label>
+                <select asp-for="CategoryId">
+                    <option value="">@T["Choose a category"]</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId"></span>
+            </div>
+        </div>
+
+        <div class="field"><label asp-for="Description"></label><textarea asp-for="Description" rows="5"></textarea><span asp-validation-for="Description"></span></div>
+
+        <div class="field"><label asp-for="Image"></label><input asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" /><small class="muted">@T["Image (JPG, PNG or WEBP, up to 5 MB)"]</small></div>
+
+        <div class="field checks"><label><input asp-for="IsCustomizable" /> @T["Customers can ask for changes"]</label></div>
+
+        <h3 class="form-section">@T["First variant"]</h3>
+        <div class="form-grid">
+            <div class="field"><label asp-for="VariantSku"></label><input asp-for="VariantSku" /><span asp-validation-for="VariantSku"></span></div>
+            <div class="field"><label asp-for="VariantColorName"></label><input asp-for="VariantColorName" /><span asp-validation-for="VariantColorName"></span></div>
+            <div class="field"><label asp-for="VariantColorHex"></label><input asp-for="VariantColorHex" type="color" /><span asp-validation-for="VariantColorHex"></span></div>
+            <div class="field"><label asp-for="VariantWidth"></label><input asp-for="VariantWidth" type="number" step="0.01" min="0" /></div>
+            <div class="field"><label asp-for="VariantHeight"></label><input asp-for="VariantHeight" type="number" step="0.01" min="0" /></div>
+            <div class="field"><label asp-for="VariantPrice"></label><input asp-for="VariantPrice" type="number" step="0.01" min="0" /><span asp-validation-for="VariantPrice"></span></div>
+            <div class="field"><label asp-for="VariantStock"></label><input asp-for="VariantStock" type="number" min="0" /><span asp-validation-for="VariantStock"></span></div>
+        </div>
+
+        <div class="field checks"><label><input type="checkbox" name="submitForApproval" value="true" /> @T["Send for approval now"]</label></div>
+        <button class="btn btn-brass" type="submit">@T["Save product"]</button>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

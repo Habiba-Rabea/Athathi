@@ -1,0 +1,47 @@
+@*
+  Admin > Categories page.
+  Logic: creates categories and edits their name and description. "Hide" deactivates a category
+  (it disappears from the public catalog) without deleting it, so old products keep their category.
+*@
+@using Athathi.Models.Entities.Catalog
+@model IEnumerable<Category>
+@{
+    ViewData["Title"] = T["Categories"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Categories"]</h1>
+    <p>@T["Create and edit the product categories shown to customers."]</p>
+</section>
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="card">
+    <h3>@T["Add a category"]</h3>
+    <form asp-action="Create" method="post" class="form-row">
+        <div class="field"><label for="name">@T["Name"]</label><input id="name" name="name" required maxlength="100" /></div>
+        <div class="field"><label for="description">@T["Description"]</label><input id="description" name="description" maxlength="500" /></div>
+        <button class="btn btn-brass" type="submit">@T["Add"]</button>
+    </form>
+</div>
+
+<div class="grid wide">
+    @foreach (var c in Model)
+    {
+        <div class="card">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" name="id" value="@c.Id" />
+                <div class="field"><label>@T["Name"]</label><input name="name" value="@c.Name" required maxlength="100" /></div>
+                <div class="field"><label>@T["Description"]</label><input name="description" value="@c.Description" maxlength="500" /></div>
+                <div class="actions">
+                    <button class="btn btn-brass" type="submit">@T["Save"]</button>
+                    <span class="status @(c.IsActive ? "status-approved" : "status-rejected")">@(c.IsActive ? T["Active"] : T["Hidden"])</span>
+                </div>
+            </form>
+            <form asp-action="Toggle" method="post" style="margin-top:8px">
+                <input type="hidden" name="id" value="@c.Id" />
+                <button class="btn-link" type="submit">@(c.IsActive ? T["Hide"] : T["Show"])</button>
+            </form>
+        </div>
+    }
+</div>

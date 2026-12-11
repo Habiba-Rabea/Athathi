@@ -1,0 +1,340 @@
+A name for the design
+About
+Accept
+Action
+Activate
+Active
+Add
+Add a category
+Add a product
+Add a variant
+Add an address
+Add the address
+Add to cart
+After
+All categories
+All conversations
+All notifications
+All the return requests; the escalated ones need your decision.
+Amount
+Answer the customer
+Apartment (optional)
+Apt
+Area
+Ask for a return
+Ask for another color or size
+Ask to return pieces and follow the answer of the vendor and the admin.
+Attachment
+Attachments
+Attachments (optional)
+Audit log
+Back to catalog
+Before
+Bldg
+Browse products
+Browse the products
+Budget
+Budget from (optional)
+Budget to (optional)
+Building number
+Cancel
+Cancel the order
+Card
+Cash on delivery
+Category
+Category created.
+Category updated.
+Change the status
+Check the pieces, choose the delivery address and how you want to pay.
+Choose a category
+Choose a delivered order and the pieces you want to send back.
+Choose a new main picture (optional).
+Choose a reason
+Choose a variant
+City
+Clear
+Close the request
+Color
+Color name
+Comment
+Commission
+Complete the payment
+Create a design
+Customer
+Customers can ask for changes
+Customizable
+Days
+Deactivate
+Deactivated
+Default
+Delete variant
+Delivered at
+Delivery
+Delivery area (optional)
+Delivery city
+Delivery notes (optional)
+Describe the piece, and the vendors will send you their prices.
+Describe the problem
+Draft
+EGP
+Edit
+Edit product
+Edit the address
+Enter a valid price.
+Enter a valid stock quantity.
+Escalate to the admin
+Escalated
+Escalated at
+Every order on the platform, with its status history.
+First variant
+Follow the order
+Follow your orders, confirm delivery and see their journey.
+Generate the preview
+Gross
+Happy with this color? Ask the vendors to build the piece for you.
+Height (cm)
+Hidden
+Hide
+I received the order
+Joined
+Journey
+Keep it
+Last login
+Last message
+Latest orders
+Make default
+Manage variants
+Mark all as read
+Mark as in progress
+Mark as shipped
+Material
+Material (optional)
+Max price
+Message the vendor
+Method
+Min price
+My quotes
+Name
+Net
+New
+New complaint
+New design
+New preview
+New request
+New status
+Next
+Next step
+No account matches the search.
+No address saved yet.
+No categories yet.
+No complaint with this status.
+No complaint yet.
+No custom request yet.
+No delivered order is inside the return window right now.
+No image
+No message yet.
+No open request right now.
+No order with this status.
+No order yet.
+No orders yet.
+No payout yet. A payout is created when a delivered order is confirmed.
+No photo
+No preview yet.
+No products found.
+No quote yet. The vendors were told about your request.
+No recorded action yet.
+No report with this status.
+No return request yet.
+No review with this status.
+No saved design yet.
+No variants available.
+No variants yet. Add the first one below.
+Not happy with the answer?
+Note (optional)
+Notes (optional)
+Open
+Open complaints
+Open custom requests, and the quotes you already sent.
+Open reports
+Open requests
+Open returns
+Open the complaints
+Open the designs
+Open the notifications
+Open the orders
+Open the reports
+Open the requests
+Open the returns
+Open the reviews
+Order
+Order total
+Ordered
+Out of stock
+Paid amount
+Paid out at
+Paid revenue
+Pay now
+Payment status
+Pending approval
+Photo of the piece
+Photos (optional)
+Pictures
+Piece
+Pieces
+Place the order
+Please write the reason for rejecting the product.
+Please write your name.
+Preferred color
+Preferred color (optional)
+Previous
+Price
+Product
+Product updated.
+Production days
+Profile picture
+Proposed
+Proposed resolution
+Publish the request
+Published
+Quantity
+Quick presets
+Rating
+Reason
+Reason (optional)
+Recent orders
+Recent previews
+Recipient
+Recipient name
+Record
+Reference
+Reference pictures (optional)
+Refunds
+Reject the return
+Remove
+Report
+Report this product
+Reporter
+Request
+Request this piece
+Requested
+Required date
+Required date (optional)
+Resolution
+Resolution notes (shown to the customer)
+Resolve
+Resolve and notify
+Resolved
+Return conditions
+Return quantity
+Return request
+Return requests on your orders, and the vendor's answer to each one.
+Returns until
+Reviews waiting for approval
+Roles
+SKU
+Save
+Save product
+Save the decision
+Save the design
+Save the places you order to, and choose which one is the default.
+Save the status
+Saved address
+Saved addresses
+Say hello.
+Search
+Search by name, email or phone
+Send
+Send for approval
+Send for approval now
+Send report
+Send the answer
+Send the quote
+Send the request
+Sent
+Ship the order
+Shipping
+Shipping (paid by the customer)
+Shipping company
+Show
+Simulate a successful payment (demo)
+Size
+Start preparing
+Start working on it
+Starting price
+Stock
+Street
+Subject
+Subtotal
+System
+Tell the admin what happened and attach screenshots if you have any.
+Terms (optional)
+The SKU is required.
+The account was not found.
+The admin's decision
+The category name is required.
+The color
+The color has to be written as a hex value, for example #8b5e34.
+The color name is required.
+The color previews you kept, ready to show to a vendor.
+The email is used to sign in and cannot be changed here.
+The order
+The orders coming to your store, and where each one stands.
+The payment gateway is not configured in this demo.
+The payment was received. The vendor will confirm the order shortly.
+The pieces
+The pieces you asked the vendors to build, and their quotes.
+The preview
+The preview is being prepared.
+The product is now published.
+The product status was updated.
+The product was saved as a draft.
+The product was sent for approval.
+The quotes
+The reason
+The record of sensitive actions: approvals, refunds, moderation decisions...
+The vendor's answer
+This order has no payment.
+Time
+Title
+Total
+Tracking number
+Tracking number (optional)
+Try a color preview
+Try another color
+Type a new address
+Under review
+Upload a photo of a piece and preview it in another color.
+Uploaded photo
+Use as the default address
+User
+Valid until
+Variant added.
+Variant deleted.
+Variant updated.
+Vendor
+Wallet
+What did you like or dislike?
+What the platform owes the store, after the commission.
+What you asked
+What you ordered
+What you will build exactly
+Why are you reporting it?
+Why?
+Width (cm)
+With
+Write a message
+Write a review
+You cannot deactivate your own account.
+You have not added any products yet.
+You have not placed an order yet.
+You have not sent a quote yet.
+You quoted
+You will pay in cash when the order is delivered.
+Your answer
+Your cart is empty.
+Your conversations with the vendors and the customers.
+Your decision
+Your order
+saved design(s)
+waiting for approval
+waiting for review

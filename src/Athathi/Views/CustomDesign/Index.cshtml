@@ -1,0 +1,69 @@
+@model IReadOnlyList<Athathi.Models.Entities.AI.DesignGeneration>
+@{
+    ViewData["Title"] = T["Custom design"].Value;
+    var presets = new (string Name, string Hex)[]
+    {
+        ("Walnut", "#8b5e34"), ("Oak", "#c8a26a"), ("Charcoal", "#3b3b3b"),
+        ("Ivory", "#f1e9da"), ("Sage", "#8a9a7b"), ("Terracotta", "#b96b4a")
+    };
+}
+<section class="page-head">
+    <h1>@T["Custom design"]</h1>
+    <p>@T["Upload a photo of a piece and preview it in another color."]</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="two-col">
+    <div class="card">
+        <h2>@T["New preview"]</h2>
+        <form method="post" asp-action="Generate" enctype="multipart/form-data">
+            <label class="field">
+                <span>@T["Photo of the piece"]</span>
+                <input type="file" name="image" accept="image/*" required />
+            </label>
+            <div class="form-row">
+                <label class="field">
+                    <span>@T["Color"]</span>
+                    <input type="color" name="colorHex" value="#8b5e34" />
+                </label>
+                <label class="field">
+                    <span>@T["Color name"]</span>
+                    <input name="colorName" maxlength="50" required placeholder="Walnut" />
+                </label>
+            </div>
+            <p class="muted">@T["Quick presets"]:</p>
+            <div class="checks">
+                @foreach (var preset in presets)
+                {
+                    <span class="pill"><span class="swatch" style="background:@preset.Hex"></span> @preset.Name</span>
+                }
+            </div>
+            <button class="btn btn-brass" type="submit">@T["Generate the preview"]</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>@T["Recent previews"]</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="muted">@T["No preview yet."]</p>
+        }
+        else
+        {
+            <div class="gallery">
+                @foreach (var generation in Model)
+                {
+                    <a asp-action="Result" asp-route-id="@generation.Id" title="@generation.SelectedColorName">
+                        <div class="thumb-wrap" style="--tint:@generation.ColorHex">
+                            <img src="@(generation.OutputImageUrl ?? generation.InputImageUrl)" alt="@generation.SelectedColorName" />
+                            <span class="thumb-tint"></span>
+                        </div>
+                        <div class="muted">@generation.SelectedColorName - @generation.Status</div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

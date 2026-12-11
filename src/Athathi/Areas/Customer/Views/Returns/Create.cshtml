@@ -1,0 +1,91 @@
+@model ReturnCreateViewModel
+@{
+    ViewData["Title"] = T["Ask for a return"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var reasons = new[] { "Damaged", "Wrong item", "Not as described", "Changed my mind", "Other" };
+}
+<section class="page-head">
+    <h1>@T["Ask for a return"]</h1>
+    <p>@T["Choose a delivered order and the pieces you want to send back."]</p>
+</section>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="card">
+        <p class="muted">@T["No delivered order is inside the return window right now."]</p>
+        <a class="btn btn-ghost" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a>
+    </div>
+}
+else
+{
+    <form method="post" asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+
+        <div class="card">
+            <h2>@T["The order"]</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th></th><th>@T["Order"]</th><th>@T["Vendor"]</th><th>@T["Delivered at"]</th><th>@T["Returns until"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var order in Model.Orders)
+                        {
+                            <tr>
+                                <td><input type="radio" name="OrderId" value="@order.Id" required checked="@(Model.OrderId == order.Id)" /></td>
+                                <td><strong>@order.OrderNumber</strong></td>
+                                <td>@order.VendorName</td>
+                                <td>@order.DeliveredAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td>@(order.WindowEndsAt?.ToLocalTime().ToString("dd MMM yyyy") ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>@T["The pieces"]</h2>
+            @foreach (var order in Model.Orders)
+            {
+                <h3>@order.OrderNumber</h3>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>@T["Piece"]</th><th>@T["Ordered"]</th><th>@T["Return quantity"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in order.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Name</strong>
+                                        <div class="muted">@item.Variant</div>
+                                    </td>
+                                    <td>@item.OrderedQuantity</td>
+                                    <td><input type="number" name="qty_@item.OrderItemId" min="0" max="@item.OrderedQuantity" value="0" style="width:90px" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <h2>@T["Why?"]</h2>
+            <label class="field">
+                <span>@T["Reason"]</span>
+                <select name="Reason" required>
+                    <option value="">@T["Choose a reason"]</option>
+                    @foreach (var reason in reasons)
+                    {
+                        <option value="@reason" selected="@(Model.Reason == reason)">@T[reason]</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                <span>@T["Describe the problem"]</span>
+                <textarea name="Description" rows="4" required maxlength="1000">@Model.Description</textarea>
+            </label>
+            <button class="btn btn-brass" type="submit">@T["Send the request"]</button>
+            <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
+        </div>
+    </form>
+}

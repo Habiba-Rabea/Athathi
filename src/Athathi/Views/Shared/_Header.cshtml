@@ -1,0 +1,25 @@
+@*
+  Top bar used by the Admin, Vendor and Customer layouts: logo, a link back to the public site,
+  the signed-in user's name, Log out, and the language button.
+*@
+@{
+    var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<header class="site-header">
+    <div class="container nav">
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="@T["Athathi"]" /></a>
+        <nav class="nav-links">
+            <a asp-area="" asp-controller="Home" asp-action="Index">@T["Back to site"]</a>
+            <span class="hello">@T["Hi, {0}", User.Identity?.Name ?? ""]</span>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button class="btn-link" type="submit">@T["Log out"]</button>
+            </form>
+            <form asp-area="" asp-controller="Home" asp-action="SetLanguage" method="post">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <input type="hidden" name="culture" value="@(isArabic ? "en" : "ar")" />
+                <button class="lang" type="submit">@(isArabic ? "English" : "العربية")</button>
+            </form>
+        </nav>
+    </div>
+</header>

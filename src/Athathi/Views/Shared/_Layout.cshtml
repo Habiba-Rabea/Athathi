@@ -1,0 +1,119 @@
+@*
+  Public layout used by every customer-facing page.
+  Direction follows the current culture (RTL for Arabic, LTR for English).
+*@
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var dir = culture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+<!DOCTYPE html>
+<html lang="@culture.TwoLetterISOLanguageName" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <partial name="_Fonts" />
+    <title>@ViewData["Title"] - @T["Athathi"]</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/athathi-theme.css" asp-append-version="true" />
+</head>
+<body class="ath-body">
+    <div class="ath-topbar">
+        <div class="ath-container ath-topbar-inner">
+            <span>@T["Made in Damietta, Egypt"]</span>
+            <div class="ath-topbar-links">
+                <a asp-controller="Home" asp-action="Index">@T["Customer Dashboard"]</a>
+                <a asp-controller="Account" asp-action="Login">@T["Vendor Dashboard"]</a>
+                <a asp-controller="Account" asp-action="Register">@T["Join as a Vendor"]</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="ath-nav">
+        <div class="ath-container ath-nav-inner">
+            <a class="ath-brand" asp-controller="Home" asp-action="Index">
+                <span class="ath-brand-mark">A</span>
+                <span>@T["Athathi"]</span>
+            </a>
+
+            <nav class="ath-nav-links" aria-label="@T["Main navigation"]">
+                <a asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a>
+                <a asp-controller="Vendors" asp-action="Index">@T["Workshops & Showrooms"]</a>
+                <a asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
+                <a href="#how-it-works">@T["How it works"]</a>
+            </nav>
+
+            <div class="ath-nav-actions">
+                <form method="get" asp-controller="Catalog" asp-action="Index">
+                    <input class="ath-search" type="search" name="q" placeholder="@T["Search furniture..."]" />
+                </form>
+
+                <form method="post" asp-controller="Home" asp-action="SetLanguage">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <input type="hidden" name="culture" value="@(culture.TwoLetterISOLanguageName == "ar" ? "en" : "ar")" />
+                    <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">
+                        @(culture.TwoLetterISOLanguageName == "ar" ? "EN" : "العربية")
+                    </button>
+                </form>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="ath-btn ath-btn-brass ath-btn-sm" asp-controller="Account" asp-action="Profile">@T["My account"]</a>
+                }
+                else
+                {
+                    <a class="ath-btn ath-btn-brass ath-btn-sm" asp-controller="Account" asp-action="Login">@T["Login / Register"]</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main class="ath-container">
+        @RenderBody()
+    </main>
+
+    <footer class="ath-footer">
+        <div class="ath-container">
+            <div class="ath-footer-grid">
+                <div>
+                    <div class="ath-brand" style="color:#fff;margin-bottom:10px;">
+                        <span class="ath-brand-mark" style="background:var(--ath-brass);">A</span>
+                        <span>@T["Athathi"]</span>
+                    </div>
+                    <p style="color:#cfd8d2;font-size:14px;line-height:1.6;">
+                        @T["Handcrafted furniture directly from Damietta's workshops and showrooms."]
+                    </p>
+                </div>
+                <div>
+                    <strong style="display:block;margin-bottom:10px;">@T["Marketplace"]</strong>
+                    <a asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a>
+                    <a asp-controller="Vendors" asp-action="Index">@T["Workshops & Showrooms"]</a>
+                    <a asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
+                </div>
+                <div>
+                    <strong style="display:block;margin-bottom:10px;">@T["Your workspace"]</strong>
+                    <a asp-controller="Orders" asp-action="Index">@T["Customer Dashboard"]</a>
+                    <a asp-controller="Account" asp-action="Login">@T["Vendor Dashboard"]</a>
+                    <a asp-controller="Account" asp-action="Register">@T["Join as a Vendor"]</a>
+                </div>
+                <div>
+                    <strong style="display:block;margin-bottom:10px;">@T["Made in Damietta"]</strong>
+                    <p style="color:#cfd8d2;font-size:14px;line-height:1.6;margin:0 0 10px;">
+                        @T["Discover local makers, custom furniture, and direct workshop delivery."]
+                    </p>
+                    <a asp-controller="Vendors" asp-action="Index">@T["Meet the workshops"] →</a>
+                </div>
+            </div>
+            <div class="ath-footer-bottom">
+                <span>© @DateTime.UtcNow.Year @T["Athathi"]</span>
+                <span>@T["Verified local makers • Direct workshop delivery • Secure card payment"]</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,14 @@
+# build output
+bin/
+obj/
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+# private uploads and secrets must never be committed
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+**/PrivateUploads/
+appsettings.Production.json
+secrets.json

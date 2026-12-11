@@ -1,0 +1,51 @@
+@*
+  Admin > Vendors page.
+  Logic: lists the vendors for one verification status (Pending by default) so the admin sees what is waiting.
+  The tabs change the filter; "Details" opens the review page of one store.
+*@
+@using Athathi.Models.Enums
+@using Athathi.Models.ViewModels.Vendor
+@model VendorListViewModel
+@{
+    ViewData["Title"] = T["Vendors"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var current = Model.Filter?.ToString() ?? "All";
+}
+<section class="page-head">
+    <h1>@T["Vendors"]</h1>
+    <p>@T["Review vendor documents and approve or reject store verification."]</p>
+</section>
+
+<div class="tabs">
+    <a class="@(current == "Pending" ? "active" : "")" asp-action="Index" asp-route-filter="Pending">@T["Pending"]</a>
+    <a class="@(current == "Approved" ? "active" : "")" asp-action="Index" asp-route-filter="Approved">@T["Approved"]</a>
+    <a class="@(current == "Rejected" ? "active" : "")" asp-action="Index" asp-route-filter="Rejected">@T["Rejected"]</a>
+    <a class="@(current == "All" ? "active" : "")" asp-action="Index" asp-route-filter="All">@T["All"]</a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card muted">@T["No stores found."]</div>
+}
+else
+{
+    <div class="card table-wrap">
+        <table class="table">
+            <thead><tr><th>@T["Store"]</th><th>@T["Owner"]</th><th>@T["Email"]</th><th>@T["Documents"]</th><th>@T["Status"]</th><th>@T["Created"]</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var v in Model.Items)
+            {
+                <tr>
+                    <td>@v.StoreName</td>
+                    <td>@v.OwnerName</td>
+                    <td>@v.OwnerEmail</td>
+                    <td>@v.DocumentCount</td>
+                    <td><span class="status status-@v.Status.ToString().ToLower()">@T[v.Status.ToString()]</span></td>
+                    <td>@v.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    <td><a asp-action="Details" asp-route-id="@v.Id">@T["Details"]</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

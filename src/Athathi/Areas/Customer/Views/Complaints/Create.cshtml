@@ -1,0 +1,53 @@
+@{
+    ViewData["Title"] = T["New complaint"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+<section class="page-head">
+    <p><a asp-action="Index">&larr; @T["Complaints"]</a></p>
+    <h1>@T["New complaint"]</h1>
+    <p>@T["Tell the admin what happened and attach screenshots if you have any."]</p>
+</section>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-error">
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<div class="card" style="max-width:640px">
+    <form method="post" enctype="multipart/form-data" asp-action="Create">
+        @Html.AntiForgeryToken()
+
+        <div class="field">
+            <label for="type">@T["Type"]</label>
+            <select id="type" name="type">
+                <option value="Order">@T["Order"]</option>
+                <option value="Payment">@T["Payment"]</option>
+                <option value="Product">@T["Product"]</option>
+                <option value="Vendor">@T["Vendor"]</option>
+                <option value="Other">@T["Other"]</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="subject">@T["Subject"]</label>
+            <input id="subject" name="subject" maxlength="150" />
+        </div>
+
+        <div class="field">
+            <label for="description">@T["Description"]</label>
+            <textarea id="description" name="description" rows="6"></textarea>
+        </div>
+
+        <div class="field">
+            <label for="attachments">@T["Attachments (optional)"]</label>
+            <input type="file" id="attachments" name="attachments" multiple />
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-brass" type="submit">@T["Send"]</button>
+            <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
+        </div>
+    </form>
+</div>

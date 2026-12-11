@@ -1,0 +1,59 @@
+@model Athathi.Models.Entities.AI.DesignGeneration
+@using Athathi.Models.Enums
+@{
+    ViewData["Title"] = T["The preview"].Value;
+}
+<section class="page-head">
+    <h1>@T["The preview"] - @Model.SelectedColorName</h1>
+    <p>
+        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
+    </p>
+</section>
+
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="two-col">
+    <div class="card">
+        <h2>@T["Before"]</h2>
+        <img class="design-image" src="@Model.InputImageUrl" alt="@T["Uploaded photo"]" />
+
+        <h2>@T["After"]</h2>
+        @if (Model.Status == DesignGenerationStatus.Completed && !string.IsNullOrWhiteSpace(Model.OutputImageUrl))
+        {
+            <div class="thumb-wrap design-image" style="--tint:@Model.ColorHex">
+                <img src="@Model.OutputImageUrl" alt="@Model.SelectedColorName" />
+                <span class="thumb-tint"></span>
+            </div>
+        }
+        else if (Model.Status == DesignGenerationStatus.Failed)
+        {
+            <p class="alert alert-error">@Model.ErrorMessage</p>
+        }
+        else
+        {
+            <p class="muted">@T["The preview is being prepared."]</p>
+        }
+    </div>
+
+    <div class="card">
+        <h2>@T["The color"]</h2>
+        <p><span class="swatch" style="background:@Model.ColorHex"></span> @Model.SelectedColorName (@Model.ColorHex)</p>
+
+        @if (Model.Status == DesignGenerationStatus.Completed)
+        {
+            <h2>@T["Keep it"]</h2>
+            <form method="post" asp-action="Save" asp-route-id="@Model.Id">
+                <label class="field">
+                    <span>@T["A name for the design"]</span>
+                    <input name="name" maxlength="100" value="@Model.SelectedColorName" />
+                </label>
+                <button class="btn btn-brass" type="submit">@T["Save the design"]</button>
+            </form>
+        }
+
+        <h2>@T["Next step"]</h2>
+        <p class="muted">@T["Happy with this color? Ask the vendors to build the piece for you."]</p>
+        <a class="btn btn-ghost" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Request this piece"]</a>
+        <a class="btn btn-ghost" asp-action="Index">@T["Try another color"]</a>
+    </div>
+</div>

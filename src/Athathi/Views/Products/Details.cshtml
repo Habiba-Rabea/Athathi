@@ -1,0 +1,146 @@
+@*
+  Product details page.
+  Logic: shows the pictures, the store, the approved reviews, and one row per variant with price, stock
+  and an "add to cart" button. The button only carries the variant id: price and stock are re-checked at checkout.
+*@
+@using Athathi.Models.ViewModels.Products
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+<section class="page-head">
+    <p><a asp-controller="Catalog" asp-action="Index">&larr; @T["Back to catalog"]</a></p>
+    <h1>@Model.Name</h1>
+    <p class="muted">@Model.CategoryName &middot; @Model.VendorName</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="two-col">
+    <div>
+        @if (Model.ImageUrls.Count > 0)
+        {
+            <img class="thumb-lg" src="@Model.ImageUrls[0]" alt="@Model.Name" />
+            @if (Model.ImageUrls.Count > 1)
+            {
+                <div class="gallery" style="margin-top:10px">
+                    @foreach (var url in Model.ImageUrls.Skip(1))
+                    {
+                        <img src="@url" alt="@Model.Name" />
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="thumb" style="aspect-ratio:4/3"><span>@T["No image"]</span></div>
+        }
+
+        <div class="card" style="margin-top:18px">
+            <h3>@T["Description"]</h3>
+            <p>@Model.Description</p>
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="actions">
+                <span class="price" style="font-size:1.4rem">@(Model.Variants.Count == 0 ? "—" : Model.Variants.Min(v => v.Price).ToString("0.00")) EGP</span>
+                @if (Model.ReviewCount > 0)
+                {
+                    <span class="rating">@Model.AverageRating.ToString("0.0") / 5 (@Model.ReviewCount)</span>
+                }
+                @if (Model.IsCustomizable)
+                {
+                    <span class="pill">@T["Customizable"]</span>
+                }
+            </div>
+
+            <h3 style="margin-top:18px">@T["Choose a variant"]</h3>
+            @if (Model.Variants.Count == 0)
+            {
+                <p class="muted">@T["No variants available."]</p>
+            }
+            else
+            {
+                @foreach (var v in Model.Variants)
+                {
+                    <div class="variant-row">
+                        <span class="swatch" style="background:@v.ColorHex"></span>
+                        <strong>@v.ColorName</strong>
+                        <span class="muted">@v.Width.ToString("0.##") &times; @v.Height.ToString("0.##") cm</span>
+                        <span class="pill">@v.Sku</span>
+                        <span class="price">@v.Price.ToString("0.00") EGP</span>
+                        @if (v.InStock)
+                        {
+                            <button class="btn btn-brass" type="button" data-add-to-cart="@v.Id">@T["Add to cart"]</button>
+                        }
+                        else
+                        {
+                            <span class="muted">@T["Out of stock"]</span>
+                        }
+                    </div>
+                }
+            }
+
+            @if (Model.IsCustomizable)
+            {
+                <p style="margin-top:16px">
+                    <a class="btn btn-ghost" asp-controller="CustomDesign" asp-action="Index" asp-route-productId="@Model.Id">@T["Ask for another color or size"]</a>
+                </p>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" asp-controller="Chat" asp-action="Start" style="margin-top:16px">
+                    <input type="hidden" name="vendorProfileId" value="@Model.VendorProfileId" />
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <button class="btn btn-ghost" type="submit">@T["Message the vendor"]</button>
+                </form>
+            }
+        </div>
+
+        <div class="card">
+            <h3>@T["Reviews"] (@Model.ReviewCount)</h3>
+            @if (Model.Reviews.Count == 0)
+            {
+                <p class="muted">@T["No reviews yet."]</p>
+            }
+            else
+            {
+                foreach (var r in Model.Reviews)
+                {
+                    <div class="note">
+                        <strong>@r.UserName</strong> <span class="rating">@r.Rating / 5</span>
+                        @if (!string.IsNullOrWhiteSpace(r.Comment)) { <div>@r.Comment</div> }
+                        <small class="muted">@r.CreatedAt.ToString("yyyy-MM-dd")</small>
+                    </div>
+                }
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <p style="margin-top:12px">
+                    <a asp-area="Customer" asp-controller="Reviews" asp-action="Create" asp-route-productId="@Model.Id">@T["Write a review"]</a>
+                </p>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <details style="margin-top:12px">
+                    <summary class="muted">@T["Report this product"]</summary>
+                    <form method="post" asp-controller="Reports" asp-action="Create" style="margin-top:8px">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="relatedEntityType" value="Product" />
+                        <input type="hidden" name="relatedEntityId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                        <div class="field">
+                            <textarea name="description" rows="3" placeholder="@T["Why are you reporting it?"]"></textarea>
+                        </div>
+                        <button class="btn btn-ghost" type="submit">@T["Send report"]</button>
+                    </form>
+                </details>
+            }
+        </div>
+    </div>
+</div>

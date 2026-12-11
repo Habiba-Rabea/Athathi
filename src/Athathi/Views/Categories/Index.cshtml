@@ -1,0 +1,30 @@
+@*
+  Categories page.
+  Logic: lists the active categories; each one opens the catalog filtered by that category.
+*@
+@using Athathi.Models.ViewModels.Products
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = T["Categories"].Value;
+}
+<section class="page-head">
+    <h1>@T["Categories"]</h1>
+    <p>@T["List the products that belong to one category."]</p>
+</section>
+
+@if (Model.Categories.Count == 0)
+{
+    <div class="card muted">@T["No categories yet."]</div>
+}
+else
+{
+    <div class="grid">
+        @foreach (var c in Model.Categories)
+        {
+            <a class="product-card" asp-action="Index" asp-route-id="@c.Id">
+                <strong>@c.Name</strong>
+                <span class="muted">@T["Browse products"]</span>
+            </a>
+        }
+    </div>
+}

@@ -1,0 +1,46 @@
+@*
+  Vendor > Edit product.
+  Logic: changes the name, description, category and the "customizable" flag, and can replace the main picture.
+  Changing a published product sends it back to the admin for approval.
+*@
+@using Athathi.Models.ViewModels.Products
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = T["Edit product"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Edit product"]</h1>
+    <p><a asp-action="Index">&larr; @T["My products"]</a></p>
+</section>
+
+<div class="card">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div class="form-grid">
+            <div class="field"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name"></span></div>
+            <div class="field">
+                <label asp-for="CategoryId"></label>
+                <select asp-for="CategoryId">
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId"></span>
+            </div>
+        </div>
+
+        <div class="field"><label asp-for="Description"></label><textarea asp-for="Description" rows="5"></textarea><span asp-validation-for="Description"></span></div>
+        <div class="field"><label asp-for="Image"></label><input asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" /><small class="muted">@T["Choose a new main picture (optional)."]</small></div>
+        <div class="field checks"><label><input asp-for="IsCustomizable" /> @T["Customers can ask for changes"]</label></div>
+
+        <div class="field checks"><label><input type="checkbox" name="submitForApproval" value="true" /> @T["Send for approval now"]</label></div>
+        <button class="btn btn-brass" type="submit">@T["Save changes"]</button>
+        <a asp-controller="Variants" asp-action="Index" asp-route-productId="@Model.Id" class="btn btn-ghost">@T["Manage variants"]</a>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

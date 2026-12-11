@@ -1,0 +1,36 @@
+@*
+  Vendor > My store page.
+  Logic: edits the store's public details. The logo is optional: if a new image is chosen it is checked (type, size, real image)
+  and saved as a public file; otherwise the current logo stays. A store name can't be used by two stores.
+*@
+@using Athathi.Models.ViewModels.Vendor
+@model VendorStoreViewModel
+@{
+    ViewData["Title"] = T["My store"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["My store"]</h1>
+    <p>@T["Edit the store name, description, phone, address and logo."]</p>
+</section>
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="card">
+    <form asp-action="Index" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div class="field">
+            <label for="logo">@T["Store logo"]</label>
+            @if (!string.IsNullOrEmpty(Model.LogoUrl)) { <img class="logo-preview" src="@Model.LogoUrl" alt="" /> }
+            <input id="logo" name="logo" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <small class="muted">@T["Image (JPG, PNG or WEBP, up to 5 MB)"]</small>
+        </div>
+        <div class="field"><label asp-for="StoreName"></label><input asp-for="StoreName" /><span asp-validation-for="StoreName"></span></div>
+        <div class="field"><label asp-for="Description"></label><textarea asp-for="Description" rows="4"></textarea><span asp-validation-for="Description"></span></div>
+        <div class="field"><label asp-for="Phone"></label><input asp-for="Phone" type="tel" /><span asp-validation-for="Phone"></span></div>
+        <div class="field"><label asp-for="Address"></label><input asp-for="Address" /><span asp-validation-for="Address"></span></div>
+        <button class="btn btn-brass" type="submit">@T["Save changes"]</button>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

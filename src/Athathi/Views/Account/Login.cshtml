@@ -1,0 +1,65 @@
+@*
+  Unified login view for Athathi (customers and vendors).
+  Matches the Athathi theme, preserves returnUrl, displays external login errors,
+  and renders configured external providers (Google / Facebook).
+*@
+@model Athathi.Models.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = T["Sign in"].Value;
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var externalError = TempData["ExternalError"] as string;
+}
+
+<section class="ath-section" style="padding-top:28px;">
+    <div class="ath-auth-card">
+        <div class="ath-eyebrow">• @T["Athathi Account"]</div>
+        <h2 style="margin:0 0 6px;">@T["Welcome back"]</h2>
+        <p class="ath-card-meta" style="margin:0 0 18px;">
+            @T["Sign in to track orders, manage your Damietta workshop, or chat with sellers."]
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(externalError))
+        {
+            <div class="ath-alert ath-alert-error" role="alert">@externalError</div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="ath-auth-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="ath-alert ath-alert-error" role="alert"></div>
+
+            <label class="ath-field">
+                <span>@T["Email"]</span>
+                <input asp-for="Email" type="email" class="ath-input" autocomplete="email" required placeholder="name@example.com" />
+                <span asp-validation-for="Email" class="ath-field-error"></span>
+            </label>
+
+            <label class="ath-field">
+                <span>@T["Password"]</span>
+                <input asp-for="Password" type="password" class="ath-input" autocomplete="current-password" required placeholder="••••••••" />
+                <span asp-validation-for="Password" class="ath-field-error"></span>
+            </label>
+
+            <div class="ath-auth-row">
+                <label class="ath-check">
+                    <input asp-for="RememberMe" type="checkbox" />
+                    <span>@T["Remember me"]</span>
+                </label>
+            </div>
+
+            <button type="submit" class="ath-btn ath-btn-brass" style="width:100%;">@T["Sign in"]</button>
+        </form>
+
+        <partial name="_ExternalLogins" view-data="ViewData" />
+
+        <div class="ath-auth-footer">
+            <span>@T["New to Athathi?"]</span>
+            <a asp-controller="Account" asp-action="Register">@T["Create customer account"]</a>
+            <span>•</span>
+            <a asp-controller="Account" asp-action="RegisterVendor">@T["Join as a Vendor"]</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

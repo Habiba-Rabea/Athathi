@@ -1,0 +1,10 @@
+@*
+  Error page.
+  Shows a short, friendly message instead of technical details, so visitors never see internal errors.
+*@
+@{ ViewData["Title"] = T["Something went wrong"].Value; }
+<div class="auth">
+    <h1>@T["Something went wrong"]</h1>
+    <p>@T["We could not finish that request. Please try again, or go back to the home page."]</p>
+    <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">@T["Back to home"]</a>
+</div>

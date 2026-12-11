@@ -1,0 +1,76 @@
+@model Athathi.Models.Entities.CustomManufacturing.CustomRequest
+@{
+    ViewData["Title"] = T["New request"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["New request"]</h1>
+    <p>@T["Describe the piece, and the vendors will send you their prices."]</p>
+</section>
+
+<div class="card">
+    <form method="post" asp-action="Create" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
+
+        <label class="field">
+            <span>@T["Title"]</span>
+            <input name="Title" value="@Model.Title" required maxlength="100" />
+        </label>
+        <label class="field">
+            <span>@T["Description"]</span>
+            <textarea name="Description" rows="4" required maxlength="2000">@Model.Description</textarea>
+        </label>
+
+        <div class="form-row">
+            <label class="field">
+                <span>@T["Width (cm)"]</span>
+                <input type="number" step="0.1" min="1" name="Width" value="@Model.Width" required />
+            </label>
+            <label class="field">
+                <span>@T["Height (cm)"]</span>
+                <input type="number" step="0.1" min="1" name="Height" value="@Model.Height" required />
+            </label>
+        </div>
+        <div class="form-row">
+            <label class="field">
+                <span>@T["Material (optional)"]</span>
+                <input name="Material" value="@Model.Material" maxlength="100" />
+            </label>
+            <label class="field">
+                <span>@T["Preferred color (optional)"]</span>
+                <input name="PreferredColor" value="@Model.PreferredColor" maxlength="50" />
+            </label>
+        </div>
+        <div class="form-row">
+            <label class="field">
+                <span>@T["Budget from (optional)"]</span>
+                <input type="number" step="0.01" min="0" name="BudgetMin" value="@Model.BudgetMin" />
+            </label>
+            <label class="field">
+                <span>@T["Budget to (optional)"]</span>
+                <input type="number" step="0.01" min="0" name="BudgetMax" value="@Model.BudgetMax" />
+            </label>
+        </div>
+        <div class="form-row">
+            <label class="field">
+                <span>@T["Required date (optional)"]</span>
+                <input type="date" name="RequiredDate" value="@Model.RequiredDate?.ToString("yyyy-MM-dd")" />
+            </label>
+            <label class="field">
+                <span>@T["Delivery city"]</span>
+                <input name="DeliveryCity" value="@Model.DeliveryCity" required maxlength="100" />
+            </label>
+        </div>
+        <label class="field">
+            <span>@T["Delivery area (optional)"]</span>
+            <input name="DeliveryArea" value="@Model.DeliveryArea" maxlength="100" />
+        </label>
+        <label class="field">
+            <span>@T["Reference pictures (optional)"]</span>
+            <input type="file" name="images" accept="image/*" multiple />
+        </label>
+
+        <button class="btn btn-brass" type="submit">@T["Publish the request"]</button>
+        <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
+    </form>
+</div>

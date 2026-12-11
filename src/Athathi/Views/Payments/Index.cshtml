@@ -1,0 +1,169 @@
+@model PayPageViewModel
+@{
+    ViewData["Title"] = T["Payment"].Value;
+    var state = Model.State;
+    var waiting = Model.Returned && state == PayPageState.Unpaid;   // back from Paymob, confirmation still on its way
+}
+@section Scripts {
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+    <script src="~/js/payment.js" asp-append-version="true"></script>
+}
+@if (waiting)
+{
+    <meta http-equiv="refresh" content="4" />
+}
+
+@* data-placed="1" makes checkout.js empty the cart: only once the money has really been received *@
+<div data-placed="@(state == PayPageState.Paid ? "1" : "0")">
+    <section class="page-head">
+        <h1>@T["Payment"]</h1>
+        <p>@string.Join(" · ", Model.Orders.Select(o => o.OrderNumber))</p>
+    </section>
+
+    @if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+    @if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+    @* ── status banner ── *@
+    @if (state == PayPageState.Paid)
+    {
+        <div class="pay-banner pay-banner-success" role="status">
+            <span class="pay-banner-icon" aria-hidden="true">✓</span>
+            <div>
+                <h2>@T["Payment received"]</h2>
+                <p>@T["Thank you! Each workshop will confirm and prepare its order, and delivers it to your door."]</p>
+            </div>
+        </div>
+    }
+    else if (waiting)
+    {
+        <div class="pay-banner pay-banner-wait" role="status">
+            <span class="pay-banner-icon spin" aria-hidden="true">⟳</span>
+            <div>
+                <h2>@T["Confirming your payment…"]</h2>
+                <p>@T["The bank is confirming the payment. This page refreshes by itself. Please do not pay again."]</p>
+            </div>
+        </div>
+    }
+    else if (state == PayPageState.Unpaid)
+    {
+        <div class="pay-banner pay-banner-info" role="status">
+            <span class="pay-banner-icon" aria-hidden="true">●</span>
+            <div>
+                <h2>@T["Your order is waiting for payment"]</h2>
+                <p>@T["The pieces are reserved for you."]
+                    @if (Model.PayBeforeUtc is { } until)
+                    {
+                        <text> @T["Pay within"] <strong data-pay-before="@until.ToString("o")">--:--</strong></text>
+                    }
+                </p>
+            </div>
+        </div>
+    }
+    else if (state == PayPageState.Refunded)
+    {
+        <div class="pay-banner pay-banner-info" role="status">
+            <span class="pay-banner-icon" aria-hidden="true">↺</span>
+            <div>
+                <h2>@T["Your money was returned"]</h2>
+                <p>@T["The amount was refunded to your card."]</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="pay-banner pay-banner-fail" role="alert">
+            <span class="pay-banner-icon" aria-hidden="true">!</span>
+            <div>
+                <h2>@T["The payment was not completed"]</h2>
+                <p>@T["The order was cancelled and the reserved pieces were released. You can place it again from your cart."]</p>
+            </div>
+        </div>
+    }
+
+    <div class="two-col">
+        <div class="card">
+            <h2>@T["What you ordered"]</h2>
+            @foreach (var order in Model.Orders)
+            {
+                <div class="pay-order">
+                    <div class="pay-order-head">
+                        <strong>@order.VendorName</strong>
+                        <span class="muted">@order.OrderNumber</span>
+                        <span class="status status-@order.OrderStatus.ToString().ToLowerInvariant()">@T[order.OrderStatus.ToString()]</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>@T["Piece"]</th><th>@T["Quantity"]</th><th>@T["Total"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in order.Items)
+                                {
+                                    <tr>
+                                        <td><strong>@item.Name</strong><div class="muted">@item.Variant</div></td>
+                                        <td>@item.Quantity</td>
+                                        <td class="money">@item.LineTotal.ToString("0.00") @Model.Currency</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <dl class="kv">
+                        <dt>@T["Subtotal"]</dt><dd class="money">@order.Subtotal.ToString("0.00") @Model.Currency</dd>
+                        <dt>@T["Shipping"]</dt><dd class="money">@order.ShippingCost.ToString("0.00") @Model.Currency</dd>
+                    </dl>
+                </div>
+            }
+            <dl class="kv kv-total">
+                <dt><strong>@T["Total to pay"]</strong></dt>
+                <dd class="money"><strong>@Model.GrandTotal.ToString("0.00") @Model.Currency</strong></dd>
+            </dl>
+            <p class="muted">@T["Each workshop delivers its own order directly to you."]</p>
+        </div>
+
+        <div class="card">
+            <h2>@T["Payment"]</h2>
+            <dl class="kv">
+                <dt>@T["Method"]</dt><dd>@T["Card"]</dd>
+                <dt>@T["Amount"]</dt><dd class="money">@Model.GrandTotal.ToString("0.00") @Model.Currency</dd>
+            </dl>
+            @foreach (var order in Model.Orders.Where(o => o.PaymentStatus is not null))
+            {
+                <p class="pay-line">
+                    <span>@order.OrderNumber</span>
+                    <span class="status status-@(order.PaymentStatus?.ToString().ToLowerInvariant())">@T[order.PaymentStatus?.ToString() ?? ""]</span>
+                </p>
+            }
+
+            @if (Model.CanPay && !waiting)
+            {
+                @if (Model.CardPaymentAvailable)
+                {
+                    <form method="post" asp-action="Start">
+                        <input type="hidden" name="orderId" value="@Model.AnchorOrderId" />
+                        <button class="btn btn-brass btn-block" type="submit">@T["Pay"] @Model.GrandTotal.ToString("0.00") @Model.Currency</button>
+                    </form>
+                    <p class="muted pay-secure">🔒 @T["Secure card payment by Paymob. Athathi never sees your card details."]</p>
+                }
+                else if (Model.AllowSimulation)
+                {
+                    <p class="note">@T["Card payment is not configured in this environment."]</p>
+                    <form method="post" asp-action="Simulate">
+                        <input type="hidden" name="orderId" value="@Model.AnchorOrderId" />
+                        <button class="btn btn-ghost btn-block" type="submit">@T["Simulate a successful payment (development only)"]</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="note">@T["Card payment is not available right now. Please try again later."]</p>
+                }
+            }
+            else if (state == PayPageState.Paid)
+            {
+                <a class="btn btn-brass btn-block" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["Follow my orders"]</a>
+            }
+            else if (state == PayPageState.Cancelled)
+            {
+                <a class="btn btn-brass btn-block" asp-controller="Catalog" asp-action="Index">@T["Back to the catalog"]</a>
+            }
+        </div>
+    </div>
+</div>
