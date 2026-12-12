@@ -2,57 +2,95 @@
 @{
     ViewData["Title"] = T["Profile"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+
+    string ResolveAvatarUrl(string? rawUrl)
+    {
+        if (string.IsNullOrWhiteSpace(rawUrl))
+            return string.Empty;
+
+        if (rawUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            rawUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return rawUrl;
+
+        return Url.Content("~/" + rawUrl.TrimStart('~', '/'));
+    }
+
+    var avatarSrc = ResolveAvatarUrl(Model?.AvatarUrl);
 }
-<section class="page-head">
-    <h1>@T["Profile"]</h1>
-    <p>@T["Edit name, phone number and profile picture."]</p>
+
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Account Settings"]</div>
+            <h2>@T["Profile"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">@T["Edit name, phone number and profile picture."]</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Addresses" asp-action="Index">@T["Manage Addresses"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">← @T["Dashboard"]</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string okMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px; border-color:#2e7d32; background:#f1f8f1; color:#1b5e20;">
+            <strong>✓ @T[okMessage]</strong>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px; border-color:#c62828; background:#fdf2f2; color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px; border-color:#c62828; background:#fdf2f2; color:#b71c1c;">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <div class="ath-workshop-card" style="max-width:680px; padding:24px;">
+        <form method="post" enctype="multipart/form-data" asp-area="Customer" asp-controller="Profile" asp-action="Index" style="display:flex;flex-direction:column;gap:18px;">
+            @Html.AntiForgeryToken()
+
+            <div style="display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid rgba(0,0,0,0.08);">
+                @if (!string.IsNullOrWhiteSpace(avatarSrc))
+                {
+                    <img src="@avatarSrc" alt="@Model?.FullName" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--ath-brass, #c59b63);" />
+                }
+                else
+                {
+                    <div style="width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;font-weight:600;color:#666;">
+                        @T["No photo"]
+                    </div>
+                }
+                <div style="flex:1;">
+                    <label for="avatar" style="display:block;font-weight:600;margin-bottom:6px;">@T["Profile picture"]</label>
+                    <input id="avatar" name="avatar" type="file" accept="image/*" class="form-control" />
+                </div>
+            </div>
+
+            <div class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <label for="fullName" style="font-weight:600;">@T["Full name"]</label>
+                <input id="fullName" name="fullName" value="@Model?.FullName" required maxlength="100" class="form-control" />
+            </div>
+
+            <div class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <label style="font-weight:600;">@T["Email"]</label>
+                <input value="@Model?.Email" disabled class="form-control" style="background:rgba(0,0,0,0.03);" />
+                <small class="ath-card-meta">@T["The email is used to sign in and cannot be changed here."]</small>
+            </div>
+
+            <div class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <label for="phoneNumber" style="font-weight:600;">@T["Phone number"]</label>
+                <input id="phoneNumber" name="phoneNumber" type="tel" value="@Model?.PhoneNumber" maxlength="20" class="form-control" />
+            </div>
+
+            <div style="display:flex;gap:10px;padding-top:8px;">
+                <button class="ath-btn ath-btn-brass" type="submit">@T["Save"]</button>
+                <a class="ath-btn ath-btn-ghost" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">@T["Cancel"]</a>
+            </div>
+        </form>
+    </div>
 </section>
-
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
-@if (!ViewData.ModelState.IsValid)
-{
-    <div class="alert alert-error"><div asp-validation-summary="All"></div></div>
-}
-
-<div class="card" style="max-width:640px">
-    <form method="post" enctype="multipart/form-data" asp-action="Index">
-        @Html.AntiForgeryToken()
-
-        <div class="actions" style="margin-bottom:14px">
-            @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
-            {
-                <img class="thumb-small" src="@Model.AvatarUrl" alt="@Model.FullName" />
-            }
-            else
-            {
-                <div class="thumb-small" style="display:flex;align-items:center;justify-content:center">@T["No photo"]</div>
-            }
-        </div>
-
-        <div class="field">
-            <label for="fullName">@T["Full name"]</label>
-            <input id="fullName" name="fullName" value="@Model.FullName" required maxlength="100" />
-        </div>
-
-        <div class="field">
-            <label>@T["Email"]</label>
-            <input value="@Model.Email" disabled />
-            <small class="muted">@T["The email is used to sign in and cannot be changed here."]</small>
-        </div>
-
-        <div class="field">
-            <label for="phoneNumber">@T["Phone number"]</label>
-            <input id="phoneNumber" name="phoneNumber" type="tel" value="@Model.PhoneNumber" maxlength="20" />
-        </div>
-
-        <div class="field">
-            <label for="avatar">@T["Profile picture"]</label>
-            <input id="avatar" name="avatar" type="file" accept="image/*" />
-        </div>
-
-        <div class="actions">
-            <button class="btn btn-brass" type="submit">@T["Save"]</button>
-        </div>
-    </form>
-</div>

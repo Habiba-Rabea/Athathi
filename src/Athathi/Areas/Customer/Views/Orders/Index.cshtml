@@ -1,52 +1,95 @@
 @model IReadOnlyList<Athathi.Models.Entities.Orders.Order>
+@using System.Globalization
 @{
     ViewData["Title"] = T["My orders"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
 }
-<section class="page-head">
-    <h1>@T["My orders"]</h1>
-    <p>@T["Follow your orders, confirm delivery and see their journey."]</p>
-</section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
-
-@if (Model.Count == 0)
-{
-    <div class="card">
-        <p class="muted">@T["You have not placed an order yet."]</p>
-        <a class="btn btn-brass" asp-area="" asp-controller="Catalog" asp-action="Index">@T["Browse the products"]</a>
-    </div>
-}
-else
-{
-    <div class="card">
-        <div class="table-wrap">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>@T["Order"]</th>
-                        <th>@T["Date"]</th>
-                        <th>@T["Vendor"]</th>
-                        <th>@T["Total"]</th>
-                        <th>@T["Status"]</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var order in Model)
-                    {
-                        <tr>
-                            <td><strong>@order.OrderNumber</strong></td>
-                            <td>@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                            <td>@order.VendorProfile.StoreName</td>
-                            <td class="money">@order.TotalAmount.ToString("0.00") @order.Currency</td>
-                            <td><span class="status status-@order.OrderStatus.ToString().ToLowerInvariant()">@T[order.OrderStatus.ToString()]</span></td>
-                            <td><a class="btn-link" asp-action="Details" asp-route-id="@order.Id">@T["Details"]</a></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Orders"]</div>
+            <h2>@T["My orders"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @T["Follow your orders, confirm delivery and see their journey."]
+            </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-brass ath-btn-sm" asp-area="" asp-controller="Catalog" asp-action="Index">@T["Browse the products"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">← @T["Dashboard"]</a>
         </div>
     </div>
-}
+
+    @if (TempData["Success"] is string okMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#2e7d32;background:#f1f8f1;color:#1b5e20;">
+            <strong>✓ @T[okMessage]</strong>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
+
+    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
+        <strong>🚚 @T["Pre-Payment Shipping & Return / Refund Notice"]</strong>
+        <p class="ath-card-meta" style="margin:4px 0 8px;">
+            @T["Confirm shipping fees, delivery dates, and return/refund conditions directly with the workshop in chat before completing payment."]
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Confirm shipping in chat"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Returns" asp-action="Index">@T["Return & Refund policy"]</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="ath-workshop-card" style="padding:24px;">
+            <p class="ath-card-meta" style="margin:0 0 12px;">@T["You have not placed an order yet."]</p>
+            <a class="ath-btn ath-btn-brass" asp-area="" asp-controller="Catalog" asp-action="Index">@T["Browse the products"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="ath-workshop-card" style="padding:0;overflow:hidden;">
+            <div class="table-wrap">
+                <table class="table" style="margin:0;">
+                    <thead>
+                        <tr>
+                            <th>@T["Order"]</th>
+                            <th>@T["Date"]</th>
+                            <th>@T["Vendor"]</th>
+                            <th>@T["Total"]</th>
+                            <th>@T["Status"]</th>
+                            <th style="text-align:end;">@T["Actions"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.OrderNumber</strong></td>
+                                <td>@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture)</td>
+                                <td>@order.VendorProfile.StoreName</td>
+                                <td class="money">@order.TotalAmount.ToString("0.00") @order.Currency</td>
+                                <td>
+                                    <span class="ath-badge status-@order.OrderStatus.ToString().ToLowerInvariant()">
+                                        @T[order.OrderStatus.ToString()]
+                                    </span>
+                                </td>
+                                <td style="text-align:end;white-space:nowrap;">
+                                    <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Details" asp-route-id="@order.Id">@T["Details"] →</a>
+                                    <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>

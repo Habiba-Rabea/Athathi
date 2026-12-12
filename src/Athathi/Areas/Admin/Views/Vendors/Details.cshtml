@@ -11,88 +11,100 @@
     ViewData["Title"] = Model.StoreName;
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
-<section class="page-head">
-    <h1>@Model.StoreName</h1>
-    <p><a asp-action="Index">&larr; @T["Back to vendors"]</a></p>
+<section class="ath-page-head">
+    <p><a class="ath-link" asp-action="Index">&larr; @T["Back to vendors"]</a></p>
+    <h1 class="ath-section-title">@Model.StoreName</h1>
 </section>
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+@if (TempData["Success"] is string okMessage)
+{
+    <div class="ath-alert ath-alert-success">@okMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="ath-alert ath-alert-error">@errorMessage</div>
+}
 
-<div class="card">
-    <h3>@T["Store information"]</h3>
-    <dl class="kv">
-        <dt>@T["Status"]</dt><dd><span class="status status-@Model.Status.ToString().ToLower()">@T[Model.Status.ToString()]</span></dd>
-        <dt>@T["Owner"]</dt><dd>@Model.OwnerName (@Model.OwnerEmail)</dd>
-        <dt>@T["Description"]</dt><dd>@Model.Description</dd>
-        <dt>@T["Phone"]</dt><dd>@Model.Phone</dd>
-        <dt>@T["Address"]</dt><dd>@Model.Address</dd>
-        <dt>@T["Commission rate"]</dt><dd>@Model.CommissionRate.ToString("0.##")%</dd>
+<div class="ath-card">
+    <h3 class="ath-card-title">@T["Store information"]</h3>
+    <dl class="ath-kv">
+        <dt>@T["Status"]</dt>
+        <dd><span class="ath-status is-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span></dd>
+        <dt>@T["Owner"]</dt>
+        <dd>@Model.OwnerName (@Model.OwnerEmail)</dd>
+        <dt>@T["Description"]</dt>
+        <dd>@Model.Description</dd>
+        <dt>@T["Phone"]</dt>
+        <dd>@Model.Phone</dd>
+        <dt>@T["Address"]</dt>
+        <dd>@Model.Address</dd>
+        <dt>@T["Commission rate"]</dt>
+        <dd>@Model.CommissionRate.ToString("0.##")%</dd>
     </dl>
 </div>
 
-<div class="card">
-    <h3>@T["Documents"]</h3>
+<div class="ath-card ath-mt-3">
+    <h3 class="ath-card-title">@T["Documents"]</h3>
     @if (Model.Documents.Count == 0)
     {
-        <p class="muted">@T["No documents yet."]</p>
+        <p class="ath-card-meta">@T["No documents yet."]</p>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="table">
+        <div class="ath-table-wrap">
+            <table class="ath-table">
                 <thead><tr><th>@T["Type"]</th><th>@T["File name"]</th><th>@T["Status"]</th><th>@T["Uploaded"]</th><th></th></tr></thead>
                 <tbody>
-                @foreach (var d in Model.Documents)
-                {
-                    <tr>
-                        <td>@T[VendorDocumentTypes.Label(d.DocumentType)]</td>
-                        <td>@d.FileName</td>
-                        <td><span class="status status-@d.Status.ToString().ToLower()">@T[d.Status.ToString()]</span></td>
-                        <td>@d.UploadedAt.ToString("yyyy-MM-dd")</td>
-                        <td><a asp-action="Download" asp-route-documentId="@d.Id">@T["Download"]</a></td>
-                    </tr>
-                }
+                    @foreach (var d in Model.Documents)
+                    {
+                        <tr>
+                            <td>@T[VendorDocumentTypes.Label(d.DocumentType)]</td>
+                            <td>@d.FileName</td>
+                            <td><span class="ath-status is-@d.Status.ToString().ToLowerInvariant()">@T[d.Status.ToString()]</span></td>
+                            <td>@d.UploadedAt.ToString("yyyy-MM-dd")</td>
+                            <td><a class="ath-link" asp-action="Download" asp-route-documentId="@d.Id">@T["Download"]</a></td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
     }
 </div>
 
-<div class="card">
-    <h3>@T["Review this store"]</h3>
+<div class="ath-card ath-mt-3">
+    <h3 class="ath-card-title">@T["Review this store"]</h3>
     <form asp-action="Review" asp-route-id="@Model.Id" method="post">
-        <div class="field">
+        <div class="ath-actions ath-mb-3">
             <label><input type="radio" name="decision" value="Approved" checked="checked" /> @T["Approve"]</label>
             <label><input type="radio" name="decision" value="Rejected" /> @T["Reject"]</label>
         </div>
-        <div class="field">
+        <div class="ath-field">
             <label for="notes">@T["Notes for the vendor (required when rejecting)"]</label>
             <textarea id="notes" name="notes" rows="3"></textarea>
         </div>
-        <button class="btn btn-brass" type="submit">@T["Submit decision"]</button>
+        <button class="ath-btn ath-btn-brass ath-mt-2" type="submit">@T["Submit decision"]</button>
     </form>
 </div>
 
-<div class="card">
-    <h3>@T["Review history"]</h3>
+<div class="ath-card ath-mt-3">
+    <h3 class="ath-card-title">@T["Review history"]</h3>
     @if (Model.Reviews.Count == 0)
     {
-        <p class="muted">@T["No reviews yet."]</p>
+        <p class="ath-card-meta">@T["No reviews yet."]</p>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="table">
+        <div class="ath-table-wrap">
+            <table class="ath-table">
                 <thead><tr><th>@T["Decision"]</th><th>@T["Notes"]</th><th>@T["Date"]</th></tr></thead>
                 <tbody>
-                @foreach (var r in Model.Reviews)
-                {
-                    <tr>
-                        <td><span class="status status-@r.Decision.ToString().ToLower()">@T[r.Decision.ToString()]</span></td>
-                        <td>@r.Notes</td>
-                        <td>@r.ReviewedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                    </tr>
-                }
+                    @foreach (var r in Model.Reviews)
+                    {
+                        <tr>
+                            <td><span class="ath-status is-@r.Decision.ToString().ToLowerInvariant()">@T[r.Decision.ToString()]</span></td>
+                            <td>@r.Notes</td>
+                            <td>@r.ReviewedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>

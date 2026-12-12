@@ -1,27 +1,43 @@
-using Microsoft.AspNetCore.Localization;
+using Athathi.Data;
+using Athathi.Models.Enums;
+using Athathi.Models.ViewModels.Home;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.EntityFrameworkCore;
 namespace Athathi.Controllers;
 
-// Public landing page and the language switch.
 public class HomeController : Controller
 {
-    public IActionResult Index() => View();
+    private readonly ApplicationDbContext _db;
 
-    // Saves the chosen language ("en" or "ar") in a cookie, then returns to the page the visitor was on.
-    // The request-localization middleware in Program.cs reads this cookie on every request.
-    [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult SetLanguage(string culture, string? returnUrl = null)
+    public HomeController(ApplicationDbContext db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        if (culture is "en" or "ar")
-        {
-            Response.Cookies.Append(
-                CookieRequestCultureProvider.DefaultCookieName,
-                CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
-                new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true });
-        }
+        var workshops = await _db.VendorProfiles.AsNoTracking()
+            .Where(v => v.VerificationStatus == VendorVerificationStatus.Approved)
+            .OrderByDescending(v => v.Id)
+            .Take(6)
+            .ToListAsync();
 
-        // Only redirect to local URLs, otherwise attackers could send users to other sites.
-        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(Index));
+        var products = await _db.Products.AsNoTracking()
+            .Include(p => p.VendorProfile)
+            .Include(p => p.Images)
+            .Where(p => p.Status == ProductStatus.Published)
+            .OrderByDescending(p => p.Id)
+            .Take(8)
+            .ToListAsync();
+
+        var model = new HomeIndexViewModel
+        {
+            FeaturedWorkshops = workshops,
+            FeaturedProducts = products
+        };
+
+        return View(model);
     }
+
+    public IActionResult Privacy() => View();
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error() => View();
 }

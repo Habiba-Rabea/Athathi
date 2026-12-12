@@ -3,20 +3,21 @@
     ViewData["Title"] = T["Audit log"].Value;
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
-<section class="page-head">
-    <h1>@T["Audit log"]</h1>
-    <p>@T["The record of sensitive actions: approvals, refunds, moderation decisions..."]</p>
+<section class="ath-page-head">
+    <div class="ath-eyebrow">@T["Admin panel"]</div>
+    <h1 class="ath-section-title">@T["Audit log"]</h1>
+    <p class="ath-card-meta">@T["The record of sensitive actions: approvals, refunds, moderation decisions..."]</p>
 </section>
 
-<div class="card">
+<div class="ath-card">
     @if (Model.Count == 0)
     {
-        <p class="muted">@T["No recorded action yet."]</p>
+        <p class="ath-card-meta">@T["No recorded action yet."]</p>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="table">
+        <div class="ath-table-wrap">
+            <table class="ath-table">
                 <thead>
                     <tr>
                         <th>@T["Time"]</th>
@@ -35,7 +36,7 @@
                             <td><strong>@log.Action</strong></td>
                             <td>
                                 @log.EntityName
-                                <div class="muted"><small>@log.EntityId</small></div>
+                                <div class="ath-card-meta"><small>@log.EntityId</small></div>
                             </td>
                             <td>@(string.IsNullOrWhiteSpace(log.Details) ? "—" : log.Details)</td>
                         </tr>

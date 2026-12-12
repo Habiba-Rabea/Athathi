@@ -1,7 +1,50 @@
-@* Footer: static, translated text. No logic. *@
-<footer class="site-footer">
-    <div class="container">
-        <span>@T["© {0} Athathi", DateTime.Now.Year]</span>
-        <span>@T["Made with care by Damietta's furniture makers."]</span>
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var isArabic = culture.TwoLetterISOLanguageName == "ar";
+}
+<footer class="ath-footer">
+    <div class="ath-container">
+        <div class="ath-footer-grid">
+            <div>
+                <div class="ath-brand" style="color:#fff;margin-bottom:10px;">
+                    <span class="ath-brand-mark" style="background:var(--ath-brass);" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" />
+                            <path d="M4 12h16v5H4z" />
+                            <path d="M6 17v2M18 17v2" />
+                        </svg>
+                    </span>
+                    <span>@T["Athathi"]</span>
+                </div>
+                <p style="color:#cfd8d2;font-size:14px;line-height:1.6;">
+                    @T["Handcrafted furniture directly from Damietta's workshops and showrooms."]
+                </p>
+            </div>
+            <div>
+                <strong style="display:block;margin-bottom:10px;">@T["Marketplace"]</strong>
+                <a asp-area="" asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a>
+                <a asp-area="" asp-controller="Vendors" asp-action="Index">@T["Workshops & Showrooms"]</a>
+                <a asp-area="" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
+            </div>
+            <div>
+                <strong style="display:block;margin-bottom:10px;">@T["Your workspace"]</strong>
+                <a asp-area="Customer" asp-controller="Dashboard" asp-action="Index">@T["Customer Dashboard"]</a>
+                <a asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">@T["Vendor Dashboard"]</a>
+                <a asp-area="" asp-controller="Account" asp-action="RegisterVendor">@T["Join as a Vendor"]</a>
+            </div>
+            <div>
+                <strong style="display:block;margin-bottom:10px;">@T["Made in Damietta"]</strong>
+                <p style="color:#cfd8d2;font-size:14px;line-height:1.6;margin:0 0 10px;">
+                    @T["Discover local makers, custom furniture, and direct workshop delivery."]
+                </p>
+                <a asp-area="" asp-controller="Vendors" asp-action="Index">
+                    @T["Meet the workshops"] @(isArabic ? "←" : "→")
+                </a>
+            </div>
+        </div>
+        <div class="ath-footer-bottom">
+            <span>© @DateTime.UtcNow.Year @T["Athathi"]</span>
+            <span>@T["Verified local makers • Direct workshop delivery • Secure card payment"]</span>
+        </div>
     </div>
 </footer>

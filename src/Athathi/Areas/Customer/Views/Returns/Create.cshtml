@@ -1,91 +1,145 @@
 @model ReturnCreateViewModel
+@using System.Globalization
 @{
     ViewData["Title"] = T["Ask for a return"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
     var reasons = new[] { "Damaged", "Wrong item", "Not as described", "Changed my mind", "Other" };
 }
-<section class="page-head">
-    <h1>@T["Ask for a return"]</h1>
-    <p>@T["Choose a delivered order and the pieces you want to send back."]</p>
-</section>
 
-@if (Model.Orders.Count == 0)
-{
-    <div class="card">
-        <p class="muted">@T["No delivered order is inside the return window right now."]</p>
-        <a class="btn btn-ghost" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a>
-    </div>
-}
-else
-{
-    <form method="post" asp-action="Create">
-        <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
-
-        <div class="card">
-            <h2>@T["The order"]</h2>
-            <div class="table-wrap">
-                <table class="table">
-                    <thead><tr><th></th><th>@T["Order"]</th><th>@T["Vendor"]</th><th>@T["Delivered at"]</th><th>@T["Returns until"]</th></tr></thead>
-                    <tbody>
-                        @foreach (var order in Model.Orders)
-                        {
-                            <tr>
-                                <td><input type="radio" name="OrderId" value="@order.Id" required checked="@(Model.OrderId == order.Id)" /></td>
-                                <td><strong>@order.OrderNumber</strong></td>
-                                <td>@order.VendorName</td>
-                                <td>@order.DeliveredAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                                <td>@(order.WindowEndsAt?.ToLocalTime().ToString("dd MMM yyyy") ?? "-")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Returns & Refunds"]</div>
+            <h2>@T["Ask for a return"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @T["Choose a delivered order and the pieces you want to send back."]
+            </p>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Returns"]</a>
+        </div>
+    </div>
 
-        <div class="card">
-            <h2>@T["The pieces"]</h2>
-            @foreach (var order in Model.Orders)
+    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
+        <strong>🚚 @T["Shipping & Return Coordination"]</strong>
+        <p class="ath-card-meta" style="margin:4px 0 0;">
+            @T["Select the exact order and item quantities below, and coordinate return pickup shipping with the workshop via chat."]
+        </p>
+    </div>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="ath-workshop-card" style="padding:24px;">
+            <p class="ath-card-meta" style="margin:0 0 12px;">@T["No delivered order is inside the return window right now."]</p>
+            <a class="ath-btn ath-btn-ghost" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a>
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-action="Create" style="display:flex;flex-direction:column;gap:20px;">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
             {
-                <h3>@order.OrderNumber</h3>
+                <div class="ath-workshop-card" style="border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+                    <div asp-validation-summary="ModelOnly"></div>
+                </div>
+            }
+
+            <div class="ath-workshop-card" style="padding:20px;">
+                <h3 style="margin-top:0;">1. @T["The order"]</h3>
                 <div class="table-wrap">
-                    <table class="table">
-                        <thead><tr><th>@T["Piece"]</th><th>@T["Ordered"]</th><th>@T["Return quantity"]</th></tr></thead>
+                    <table class="table" style="margin:0;">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;"></th>
+                                <th>@T["Order"]</th>
+                                <th>@T["Vendor"]</th>
+                                <th>@T["Delivered at"]</th>
+                                <th>@T["Returns until"]</th>
+                            </tr>
+                        </thead>
                         <tbody>
-                            @foreach (var item in order.Items)
+                            @foreach (var order in Model.Orders)
                             {
                                 <tr>
-                                    <td>
-                                        <strong>@item.Name</strong>
-                                        <div class="muted">@item.Variant</div>
-                                    </td>
-                                    <td>@item.OrderedQuantity</td>
-                                    <td><input type="number" name="qty_@item.OrderItemId" min="0" max="@item.OrderedQuantity" value="0" style="width:90px" /></td>
+                                    <td><input type="radio" name="OrderId" value="@order.Id" required checked="@(Model.OrderId == order.Id)" /></td>
+                                    <td><strong>#@order.OrderNumber</strong></td>
+                                    <td>@order.VendorName</td>
+                                    <td>@order.DeliveredAt.ToLocalTime().ToString("dd MMM yyyy", culture)</td>
+                                    <td>@(order.WindowEndsAt?.ToLocalTime().ToString("dd MMM yyyy", culture) ?? "—")</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
-            }
-        </div>
+            </div>
 
-        <div class="card">
-            <h2>@T["Why?"]</h2>
-            <label class="field">
-                <span>@T["Reason"]</span>
-                <select name="Reason" required>
-                    <option value="">@T["Choose a reason"]</option>
-                    @foreach (var reason in reasons)
-                    {
-                        <option value="@reason" selected="@(Model.Reason == reason)">@T[reason]</option>
-                    }
-                </select>
-            </label>
-            <label class="field">
-                <span>@T["Describe the problem"]</span>
-                <textarea name="Description" rows="4" required maxlength="1000">@Model.Description</textarea>
-            </label>
-            <button class="btn btn-brass" type="submit">@T["Send the request"]</button>
-            <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
-        </div>
-    </form>
-}
+            <div class="ath-workshop-card" style="padding:20px;">
+                <h3 style="margin-top:0;">2. @T["The pieces"]</h3>
+                @foreach (var order in Model.Orders)
+                {
+                    <div style="margin-bottom:16px;">
+                        <div style="font-weight:600;margin-bottom:8px;">#@order.OrderNumber — @order.VendorName</div>
+                        <div class="table-wrap">
+                            <table class="table" style="margin:0;">
+                                <thead>
+                                    <tr>
+                                        <th>@T["Piece"]</th>
+                                        <th>@T["Ordered"]</th>
+                                        <th>@T["Return quantity"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@item.Name</strong>
+                                                @if (!string.IsNullOrWhiteSpace(item.Variant))
+                                                {
+                                                    <div class="ath-card-meta">@item.Variant</div>
+                                                }
+                                            </td>
+                                            <td>@item.OrderedQuantity</td>
+                                            <td>
+                                                <input type="number" name="qty_@item.OrderItemId" min="0" max="@item.OrderedQuantity" value="0" class="form-control" style="width:96px;" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="ath-workshop-card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <h3 style="margin:0;">3. @T["Why?"]</h3>
+
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Reason"]</span>
+                    <select name="Reason" required class="form-control">
+                        <option value="">@T["Choose a reason"]</option>
+                        @foreach (var reason in reasons)
+                        {
+                            <option value="@reason" selected="@(Model.Reason == reason)">@T[reason]</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Describe the problem"]</span>
+                    <textarea name="Description" rows="4" required maxlength="1000" class="form-control">@Model.Description</textarea>
+                </label>
+
+                <div style="display:flex;gap:10px;padding-top:4px;flex-wrap:wrap;">
+                    <button class="ath-btn ath-btn-brass" type="submit">@T["Send the request"]</button>
+                    <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Cancel"]</a>
+                </div>
+            </div>
+        </form>
+    }
+</section>

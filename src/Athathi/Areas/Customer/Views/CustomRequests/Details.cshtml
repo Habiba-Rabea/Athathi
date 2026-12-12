@@ -1,105 +1,161 @@
 @model Athathi.Models.Entities.CustomManufacturing.CustomRequest
 @using Athathi.Models.Enums
+@using System.Globalization
 @{
     ViewData["Title"] = Model.Title;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
     var openQuotes = Model.Quotes.Where(q => q.Status != QuoteStatus.Rejected).OrderBy(q => q.Price).ToList();
 }
-<section class="page-head">
-    <h1>@Model.Title</h1>
-    <p>
-        @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy") -
-        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
-    </p>
-</section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
-
-<div class="two-col">
-    <div class="card">
-        <h2>@T["The quotes"]</h2>
-        @if (openQuotes.Count == 0)
-        {
-            <p class="muted">@T["No quote yet. The vendors were told about your request."]</p>
-        }
-        else
-        {
-            <div class="table-wrap">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>@T["Vendor"]</th>
-                            <th>@T["Price"]</th>
-                            <th>@T["Days"]</th>
-                            <th>@T["Valid until"]</th>
-                            <th>@T["Status"]</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var quote in openQuotes)
-                        {
-                            <tr>
-                                <td>
-                                    <strong>@quote.VendorProfile.StoreName</strong>
-                                    <div class="muted">@quote.AgreedSpecifications</div>
-                                    @if (!string.IsNullOrWhiteSpace(quote.Terms)) { <div class="muted">@quote.Terms</div> }
-                                    <div class="muted">@T["Return conditions"]: @quote.ReturnConditions</div>
-                                </td>
-                                <td class="money">@quote.Price.ToString("0.00") @T["EGP"]</td>
-                                <td>@quote.EstimatedProductionDays</td>
-                                <td>@quote.ValidUntil.ToLocalTime().ToString("dd MMM yyyy")</td>
-                                <td><span class="status status-@quote.Status.ToString().ToLowerInvariant()">@T[quote.Status.ToString()]</span></td>
-                                <td>
-                                    @if (Model.Status == CustomRequestStatus.Open && quote.Status == QuoteStatus.Pending)
-                                    {
-                                        <form method="post" asp-action="Accept" asp-route-id="@Model.Id">
-                                            <input type="hidden" name="quoteId" value="@quote.Id" />
-                                            <button class="btn btn-brass" type="submit">@T["Accept"]</button>
-                                        </form>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-
-        @if (Model.Status == CustomRequestStatus.Open)
-        {
-            <form method="post" asp-action="Close" asp-route-id="@Model.Id" style="margin-top:12px">
-                <button class="btn btn-ghost" type="submit">@T["Close the request"]</button>
-            </form>
-        }
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Custom Request"]</div>
+            <h2>@Model.Title</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture)</span>
+                <span class="ath-badge status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
+            </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Custom requests"]</a>
+        </div>
     </div>
 
-    <div class="card">
-        <h2>@T["What you asked"]</h2>
-        <p>@Model.Description</p>
-        <dl class="kv">
-            <dt>@T["Size"]</dt><dd>@Model.Width x @Model.Height cm</dd>
-            @if (!string.IsNullOrWhiteSpace(Model.Material)) { <dt>@T["Material"]</dt><dd>@Model.Material</dd> }
-            @if (!string.IsNullOrWhiteSpace(Model.PreferredColor)) { <dt>@T["Preferred color"]</dt><dd>@Model.PreferredColor</dd> }
-            @if (Model.BudgetMin is not null || Model.BudgetMax is not null)
+    @if (TempData["Success"] is string okMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#2e7d32;background:#f1f8f1;color:#1b5e20;">
+            <strong>✓ @T[okMessage]</strong>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
+
+    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
+        <strong>🚚 @T["Shipping & Return / Refund Check"]</strong>
+        <p class="ath-card-meta" style="margin:4px 0 0;">
+            @T["Message the workshop before accepting a quote to confirm shipping cost, delivery window, and return/refund guidelines."]
+        </p>
+    </div>
+
+    <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
+        <div class="ath-workshop-card" style="padding:20px;">
+            <h3 style="margin-top:0;">@T["The quotes"]</h3>
+
+            @if (openQuotes.Count == 0)
             {
-                <dt>@T["Budget"]</dt>
-                <dd>@Model.BudgetMin?.ToString("0.00") - @Model.BudgetMax?.ToString("0.00") @T["EGP"]</dd>
+                <p class="ath-card-meta" style="margin:0;">@T["No quote yet. The vendors were told about your request."]</p>
             }
-            @if (Model.RequiredDate is { } required) { <dt>@T["Required date"]</dt><dd>@required.ToString("dd MMM yyyy")</dd> }
-            <dt>@T["Delivery"]</dt><dd>@Model.DeliveryCity@(string.IsNullOrWhiteSpace(Model.DeliveryArea) ? "" : ", " + Model.DeliveryArea)</dd>
-        </dl>
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table" style="margin:0;">
+                        <thead>
+                            <tr>
+                                <th>@T["Vendor"]</th>
+                                <th>@T["Price"]</th>
+                                <th>@T["Days"]</th>
+                                <th>@T["Valid until"]</th>
+                                <th>@T["Status"]</th>
+                                <th style="text-align:end;">@T["Action"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var quote in openQuotes)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@quote.VendorProfile.StoreName</strong>
+                                        <div class="ath-card-meta">@quote.AgreedSpecifications</div>
+                                        @if (!string.IsNullOrWhiteSpace(quote.Terms))
+                                        {
+                                            <div class="ath-card-meta">@quote.Terms</div>
+                                        }
+                                        <div class="ath-card-meta">@T["Return conditions"]: @quote.ReturnConditions</div>
+                                    </td>
+                                    <td class="money">@quote.Price.ToString("0.00") @T["EGP"]</td>
+                                    <td>@quote.EstimatedProductionDays</td>
+                                    <td>@quote.ValidUntil.ToLocalTime().ToString("dd MMM yyyy", culture)</td>
+                                    <td>
+                                        <span class="ath-badge status-@quote.Status.ToString().ToLowerInvariant()">
+                                            @T[quote.Status.ToString()]
+                                        </span>
+                                    </td>
+                                    <td style="text-align:end;white-space:nowrap;">
+                                        <div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                                            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬</a>
+                                            @if (Model.Status == CustomRequestStatus.Open && quote.Status == QuoteStatus.Pending)
+                                            {
+                                                <form method="post" asp-action="Accept" asp-route-id="@Model.Id" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="quoteId" value="@quote.Id" />
+                                                    <button class="ath-btn ath-btn-brass ath-btn-sm" type="submit">@T["Accept"]</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
 
-        @if (Model.Images.Count > 0)
-        {
-            <h2>@T["Pictures"]</h2>
-            <div class="gallery">
-                @foreach (var image in Model.Images)
+            @if (Model.Status == CustomRequestStatus.Open)
+            {
+                <form method="post" asp-action="Close" asp-route-id="@Model.Id" style="margin-top:16px;">
+                    @Html.AntiForgeryToken()
+                    <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Close the request"]</button>
+                </form>
+            }
+        </div>
+
+        <div class="ath-workshop-card" style="padding:20px;">
+            <h3 style="margin-top:0;">@T["What you asked"]</h3>
+            <p class="ath-card-meta">@Model.Description</p>
+            <dl class="kv">
+                <dt>@T["Size"]</dt>
+                <dd>@Model.Width x @Model.Height cm</dd>
+                @if (!string.IsNullOrWhiteSpace(Model.Material))
                 {
-                    <img src="@image.ImageUrl" alt="@T["Reference"]" />
+                    <dt>@T["Material"]</dt>
+                    <dd>@Model.Material</dd>
                 }
-            </div>
-        }
+                @if (!string.IsNullOrWhiteSpace(Model.PreferredColor))
+                {
+                    <dt>@T["Preferred color"]</dt>
+                    <dd>@Model.PreferredColor</dd>
+                }
+                @if (Model.BudgetMin is not null || Model.BudgetMax is not null)
+                {
+                    <dt>@T["Budget"]</dt>
+                    <dd>@Model.BudgetMin?.ToString("0.00") - @Model.BudgetMax?.ToString("0.00") @T["EGP"]</dd>
+                }
+                @if (Model.RequiredDate is { } required)
+                {
+                    <dt>@T["Required date"]</dt>
+                    <dd>@required.ToString("dd MMM yyyy", culture)</dd>
+                }
+                <dt>@T["Delivery"]</dt>
+                <dd>@Model.DeliveryCity@(string.IsNullOrWhiteSpace(Model.DeliveryArea) ? "" : ", " + Model.DeliveryArea)</dd>
+            </dl>
+
+            @if (Model.Images.Count > 0)
+            {
+                <h3>@T["Pictures"]</h3>
+                <div class="ath-cards-grid">
+                    @foreach (var image in Model.Images)
+                    {
+                        <img src="@image.ImageUrl" alt="@T["Reference"]" style="width:100%;height:140px;object-fit:cover;border-radius:10px;" />
+                    }
+                </div>
+            }
+        </div>
     </div>
-</div>
+</section>

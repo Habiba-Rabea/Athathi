@@ -1,3 +1,4 @@
+@using System.Globalization
 @*
   Layout of the Customer area: the shared header, a sidebar with the area's pages, and the page content.
   The active sidebar link is found from the current controller name. Direction (LTR / RTL) follows the language.
@@ -15,29 +16,33 @@
     <partial name="_Fonts" />
     <title>@ViewData["Title"] - @T["Athathi"]</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/athathi-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
 </head>
-<body>
+<body class="ath-body ath-customer-body">
     <partial name="_Header" />
-    <div class="container shell">
-        <aside class="sidebar">
-            <span class="sidebar-title">@T["My space"]</span>
-            <a class="@(current == "Dashboard" ? "active" : "")" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">@T["My account"]</a>
-            <a class="@(current == "Chat" ? "active" : "")" asp-area="" asp-controller="Chat" asp-action="Index">@T["Messages"]</a>
-            <a class="@(current == "Profile" ? "active" : "")" asp-area="Customer" asp-controller="Profile" asp-action="Index">@T["Profile"]</a>
-            <a class="@(current == "Addresses" ? "active" : "")" asp-area="Customer" asp-controller="Addresses" asp-action="Index">@T["Addresses"]</a>
-            <a class="@(current == "Orders" ? "active" : "")" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a>
-            <a class="@(current == "Returns" ? "active" : "")" asp-area="Customer" asp-controller="Returns" asp-action="Index">@T["Returns"]</a>
-            <a class="@(current == "Designs" ? "active" : "")" asp-area="Customer" asp-controller="Designs" asp-action="Index">@T["Saved designs"]</a>
-            <a class="@(current == "CustomRequests" ? "active" : "")" asp-area="Customer" asp-controller="CustomRequests" asp-action="Index">@T["Custom requests"]</a>
-            <a class="@(current == "Reviews" ? "active" : "")" asp-area="Customer" asp-controller="Reviews" asp-action="Index">@T["My reviews"]</a>
-            <a class="@(current == "Complaints" ? "active" : "")" asp-area="Customer" asp-controller="Complaints" asp-action="Index">@T["Complaints"]</a>
-            <a class="@(current == "Notifications" ? "active" : "")" asp-area="Customer" asp-controller="Notifications" asp-action="Index">@T["Notifications"]</a>
-        </aside>
-        <main class="content">
-            @RenderBody()
-        </main>
+    <div class="ath-shell-wrap">
+        <div class="shell">
+            <aside class="sidebar" aria-label="@T["My space"]">
+                <span class="sidebar-title">@T["My space"]</span>
+                <a class="@(current == "Dashboard" ? "active" : "")" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">@T["My account"]</a>
+                <a class="@(current == "Chat" ? "active" : "")" asp-area="" asp-controller="Chat" asp-action="Index">@T["Messages"]</a>
+                <a class="@(current == "Profile" ? "active" : "")" asp-area="Customer" asp-controller="Profile" asp-action="Index">@T["Profile"]</a>
+                <a class="@(current == "Addresses" ? "active" : "")" asp-area="Customer" asp-controller="Addresses" asp-action="Index">@T["Addresses"]</a>
+                <a class="@(current == "Orders" ? "active" : "")" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a>
+                <a class="@(current == "Returns" ? "active" : "")" asp-area="Customer" asp-controller="Returns" asp-action="Index">@T["Returns"]</a>
+                <a class="@(current == "Designs" ? "active" : "")" asp-area="Customer" asp-controller="Designs" asp-action="Index">@T["Saved designs"]</a>
+                <a class="@(current == "CustomRequests" ? "active" : "")" asp-area="Customer" asp-controller="CustomRequests" asp-action="Index">@T["Custom requests"]</a>
+                <a class="@(current == "Reviews" ? "active" : "")" asp-area="Customer" asp-controller="Reviews" asp-action="Index">@T["My reviews"]</a>
+                <a class="@(current == "Complaints" ? "active" : "")" asp-area="Customer" asp-controller="Complaints" asp-action="Index">@T["Complaints"]</a>
+                <a class="@(current == "Notifications" ? "active" : "")" asp-area="Customer" asp-controller="Notifications" asp-action="Index">@T["Notifications"]</a>
+            </aside>
+            <main class="content">
+                @RenderBody()
+            </main>
+        </div>
     </div>
+    <partial name="_Footer" />
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

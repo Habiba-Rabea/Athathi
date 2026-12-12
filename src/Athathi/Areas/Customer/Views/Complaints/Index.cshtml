@@ -1,51 +1,88 @@
 @model IReadOnlyList<Athathi.Models.Entities.ReviewsReports.Complaint>
+@using System.Globalization
 @{
     ViewData["Title"] = T["Complaints"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
 }
-<section class="page-head">
-    <h1>@T["Complaints"]</h1>
-    <p>@T["Send a complaint to the admin and follow its status."]</p>
-</section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Support"]</div>
+            <h2>@T["Complaints"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @T["Send a complaint to the admin and follow its status."]
+            </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-brass ath-btn-sm" asp-action="Create">+ @T["New complaint"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">← @T["Dashboard"]</a>
+        </div>
+    </div>
 
-<div class="actions" style="margin-bottom:16px">
-    <a class="btn btn-brass" asp-action="Create">@T["New complaint"]</a>
-</div>
+    @if (TempData["Success"] is string okMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#2e7d32;background:#f1f8f1;color:#1b5e20;">
+            <strong>✓ @T[okMessage]</strong>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
 
-<div class="card">
+    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
+        <strong>🚚 @T["Shipping & Return / Refund Tip"]</strong>
+        <p class="ath-card-meta" style="margin:4px 0 0;">
+            @T["For delivery coordination or return/refund requests, check with the workshop in chat or open a return request first so your records stay clear."]
+        </p>
+    </div>
+
     @if (Model.Count == 0)
     {
-        <p class="muted">@T["No complaint yet."]</p>
+        <div class="ath-workshop-card" style="padding:24px;">
+            <p class="ath-card-meta" style="margin:0 0 12px;">@T["No complaint yet."]</p>
+            <a class="ath-btn ath-btn-brass" asp-action="Create">@T["New complaint"]</a>
+        </div>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>@T["Subject"]</th>
-                        <th>@T["Type"]</th>
-                        <th>@T["Date"]</th>
-                        <th>@T["Status"]</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var complaint in Model)
-                    {
+        <div class="ath-workshop-card" style="padding:0;overflow:hidden;">
+            <div class="table-wrap">
+                <table class="table" style="margin:0;">
+                    <thead>
                         <tr>
-                            <td><strong>@complaint.Subject</strong></td>
-                            <td>@complaint.Type</td>
-                            <td>@complaint.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
-                            <td><span class="status status-@complaint.Status.ToString().ToLowerInvariant()">@T[complaint.Status.ToString()]</span></td>
-                            <td><a class="btn-link" asp-action="Details" asp-route-id="@complaint.Id">@T["Open"]</a></td>
+                            <th>@T["Subject"]</th>
+                            <th>@T["Type"]</th>
+                            <th>@T["Date"]</th>
+                            <th>@T["Status"]</th>
+                            <th style="text-align:end;">@T["Actions"]</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var complaint in Model)
+                        {
+                            <tr>
+                                <td><strong>@complaint.Subject</strong></td>
+                                <td>@complaint.Type</td>
+                                <td>@complaint.CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture)</td>
+                                <td>
+                                    <span class="ath-badge status-@complaint.Status.ToString().ToLowerInvariant()">
+                                        @T[complaint.Status.ToString()]
+                                    </span>
+                                </td>
+                                <td style="text-align:end;white-space:nowrap;">
+                                    <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Details" asp-route-id="@complaint.Id">@T["Open"] →</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     }
-</div>
+</section>

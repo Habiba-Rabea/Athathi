@@ -5,15 +5,22 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     var current = ViewBag.Status as ReportStatus?;
 }
-<section class="page-head">
-    <h1>@T["Reports"]</h1>
-    <p>@T["Review user reports about products, reviews or vendors."]</p>
+<section class="ath-page-head">
+    <div class="ath-eyebrow">@T["Admin panel"]</div>
+    <h1 class="ath-section-title">@T["Reports"]</h1>
+    <p class="ath-card-meta">@T["Review user reports about products, reviews or vendors."]</p>
 </section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+@if (TempData["Success"] is string okMessage)
+{
+    <div class="ath-alert ath-alert-success">@okMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="ath-alert ath-alert-error">@errorMessage</div>
+}
 
-<div class="tabs">
+<div class="ath-tabs">
     <a class="@(current is null ? "active" : "")" asp-action="Index">@T["All"]</a>
     @foreach (var status in Enum.GetValues<ReportStatus>())
     {
@@ -21,15 +28,15 @@
     }
 </div>
 
-<div class="card">
+<div class="ath-card">
     @if (Model.Count == 0)
     {
-        <p class="muted">@T["No report with this status."]</p>
+        <p class="ath-card-meta">@T["No report with this status."]</p>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="table">
+        <div class="ath-table-wrap">
+            <table class="ath-table">
                 <thead>
                     <tr>
                         <th>@T["Report"]</th>
@@ -50,7 +57,7 @@
                                 @if (report.RelatedEntityType is not null)
                                 {
                                     <span>@report.RelatedEntityType</span>
-                                    <div class="muted"><small>@report.RelatedEntityId</small></div>
+                                    <div class="ath-card-meta"><small>@report.RelatedEntityId</small></div>
                                 }
                                 else
                                 {
@@ -59,14 +66,14 @@
                             </td>
                             <td>@report.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
                             <td>
-                                <span class="status status-@report.Status.ToString().ToLowerInvariant()">@T[report.Status.ToString()]</span>
+                                <span class="ath-status is-@report.Status.ToString().ToLowerInvariant()">@T[report.Status.ToString()]</span>
                                 @if (!string.IsNullOrWhiteSpace(report.ResolutionNotes))
                                 {
-                                    <div class="muted"><small>@report.ResolutionNotes</small></div>
+                                    <div class="ath-card-meta ath-note-sm"><small>@report.ResolutionNotes</small></div>
                                 }
                             </td>
                             <td>
-                                <form class="inline-form" method="post" asp-action="UpdateStatus">
+                                <form class="ath-actions" method="post" asp-action="UpdateStatus">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@report.Id" />
                                     <select name="status">
@@ -74,8 +81,8 @@
                                         <option value="@ReportStatus.Resolved">@T["Resolved"]</option>
                                         <option value="@ReportStatus.Rejected">@T["Rejected"]</option>
                                     </select>
-                                    <input type="text" name="notes" placeholder="@T["Note (optional)"]" />
-                                    <button class="btn btn-brass" type="submit">@T["Save"]</button>
+                                    <input type="text" name="notes" placeholder="@T["Note (optional)"]" class="ath-input-sm" />
+                                    <button class="ath-btn ath-btn-brass ath-btn-sm" type="submit">@T["Save"]</button>
                                 </form>
                             </td>
                         </tr>

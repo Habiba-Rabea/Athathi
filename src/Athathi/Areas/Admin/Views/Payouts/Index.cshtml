@@ -4,31 +4,38 @@
     ViewData["Title"] = T["Payouts"].Value;
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
-<section class="page-head">
-    <h1>@T["Payouts"]</h1>
-    <p>@T["What the platform owes each store after the 10% commission, and the transfers already made."]</p>
+<section class="ath-page-head">
+    <div class="ath-eyebrow">@T["Admin panel"]</div>
+    <h1 class="ath-section-title">@T["Payouts"]</h1>
+    <p class="ath-card-meta">@T["What the platform owes each store after the 10% commission, and the transfers already made."]</p>
 </section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+@if (TempData["Success"] is string okMessage)
+{
+    <div class="ath-alert ath-alert-success">@okMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="ath-alert ath-alert-error">@errorMessage</div>
+}
 
-<div class="card">
-    <div class="actions" style="justify-content:space-between">
-        <p class="muted" style="margin:0">@T["A payout is created after the return window closes, when no return request is open."]</p>
+<div class="ath-card">
+    <div class="ath-actions ath-actions-between">
+        <p class="ath-card-meta ath-m-0">@T["A payout is created after the return window closes, when no return request is open."]</p>
         <form method="post" asp-action="Generate">
             @Html.AntiForgeryToken()
-            <button class="btn btn-ghost" type="submit">@T["Create due payouts now"]</button>
+            <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Create due payouts now"]</button>
         </form>
     </div>
 
     @if (Model.Count == 0)
     {
-        <p class="muted">@T["No payout yet. A payout is created when a delivered order is confirmed."]</p>
+        <p class="ath-card-meta">@T["No payout yet. A payout is created when a delivered order is confirmed."]</p>
     }
     else
     {
-        <div class="table-wrap">
-            <table class="table">
+        <div class="ath-table-wrap">
+            <table class="ath-table">
                 <thead>
                     <tr>
                         <th>@T["Vendor"]</th>
@@ -48,11 +55,11 @@
                         <tr>
                             <td>@payout.VendorProfile.StoreName</td>
                             <td>@(payout.Order?.OrderNumber ?? "-")</td>
-                            <td class="money">@payout.GrossAmount.ToString("0.00")</td>
+                            <td class="ath-money">@payout.GrossAmount.ToString("0.00")</td>
                             <td>@payout.CommissionRate.ToString("0.##")%</td>
-                            <td class="money">@payout.CommissionAmount.ToString("0.00")</td>
-                            <td class="money"><strong>@payout.NetAmount.ToString("0.00")</strong></td>
-                            <td><span class="status status-@payout.Status.ToString().ToLowerInvariant()">@payout.Status</span></td>
+                            <td class="ath-money">@payout.CommissionAmount.ToString("0.00")</td>
+                            <td class="ath-money"><strong>@payout.NetAmount.ToString("0.00")</strong></td>
+                            <td><span class="ath-status is-@payout.Status.ToString().ToLowerInvariant()">@payout.Status</span></td>
                             <td>@payout.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
                             <td>
                                 @if (payout.Status == PayoutStatus.Pending)
@@ -60,25 +67,25 @@
                                     <form method="post" asp-action="Approve">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@payout.Id" />
-                                        <button class="btn btn-brass" type="submit">@T["Approve"]</button>
+                                        <button class="ath-btn ath-btn-brass ath-btn-sm" type="submit">@T["Approve"]</button>
                                     </form>
                                 }
                                 else if (payout.Status == PayoutStatus.Approved)
                                 {
-                                    <form method="post" asp-action="MarkPaid" class="actions">
+                                    <form method="post" asp-action="MarkPaid" class="ath-actions">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@payout.Id" />
-                                        <input name="reference" placeholder="@T["Transfer reference"]" required style="max-width:150px" />
-                                        <button class="btn btn-ghost" type="submit">@T["Mark as paid"]</button>
+                                        <input name="reference" placeholder="@T["Transfer reference"]" required class="ath-input-sm" />
+                                        <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Mark as paid"]</button>
                                     </form>
                                 }
                                 else if (payout.Status == PayoutStatus.Paid)
                                 {
-                                    <span class="muted">@payout.PaidOutAt?.ToLocalTime().ToString("dd MMM yyyy") &middot; @payout.PayoutReference</span>
+                                    <span class="ath-card-meta">@payout.PaidOutAt?.ToLocalTime().ToString("dd MMM yyyy") &middot; @payout.PayoutReference</span>
                                 }
                                 else
                                 {
-                                    <span class="muted">@T["Cancelled automatically after a full return."]</span>
+                                    <span class="ath-card-meta">@T["Cancelled automatically after a full return."]</span>
                                 }
                             </td>
                         </tr>

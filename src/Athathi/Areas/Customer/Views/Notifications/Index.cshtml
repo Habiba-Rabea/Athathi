@@ -1,54 +1,70 @@
 @model IReadOnlyList<Athathi.Models.Entities.System.Notification>
+@using System.Globalization
 @{
     ViewData["Title"] = T["Notifications"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
     var unread = (int)(ViewBag.Unread ?? 0);
 }
-<section class="page-head">
-    <h1>@T["Notifications"]</h1>
-    <p>@T["Read updates about orders, quotes and returns."]</p>
-</section>
 
-@if (unread > 0)
-{
-    <div class="actions" style="margin-bottom:16px">
-        <form method="post" asp-action="MarkAllRead" class="inline-form">
-            @Html.AntiForgeryToken()
-            <button class="btn btn-ghost" type="submit">@T["Mark all as read"] (@unread)</button>
-        </form>
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Updates"]</div>
+            <h2>@T["Notifications"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @T["Read updates about orders, quotes and returns."]
+            </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            @if (unread > 0)
+            {
+                <form method="post" asp-action="MarkAllRead" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Mark all as read"] (@unread)</button>
+                </form>
+            }
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">← @T["Dashboard"]</a>
+        </div>
     </div>
-}
 
-<div class="card">
     @if (Model.Count == 0)
     {
-        <p class="muted">@T["No notifications yet."]</p>
+        <div class="ath-workshop-card" style="padding:24px;">
+            <p class="ath-card-meta" style="margin:0;">@T["No notifications yet."]</p>
+        </div>
     }
     else
     {
-        foreach (var notification in Model)
-        {
-            <div class="note" style="margin-bottom:12px;@(notification.IsRead ? "opacity:.65" : "")">
-                <div style="display:flex;justify-content:space-between;gap:12px;align-items:start">
-                    <div>
-                        <strong>@notification.Title</strong>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            @foreach (var notification in Model)
+            {
+                <div class="ath-workshop-card" style="padding:18px;@(notification.IsRead ? "opacity:.7;" : "border-inline-start:4px solid var(--ath-brass, #c59b63);")">
+                    <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:240px;">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <strong>@notification.Title</strong>
+                                @if (!notification.IsRead)
+                                {
+                                    <span class="ath-badge status-pending">@T["New"]</span>
+                                }
+                            </div>
+                            <div class="ath-card-meta" style="margin-top:6px;">@notification.Message</div>
+                            <small class="ath-card-meta" style="display:block;margin-top:6px;">
+                                @notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)
+                            </small>
+                        </div>
                         @if (!notification.IsRead)
                         {
-                            <span class="status status-pending">@T["New"]</span>
+                            <form method="post" asp-action="MarkRead">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@notification.Id" />
+                                <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Mark as read"]</button>
+                            </form>
                         }
-                        <div>@notification.Message</div>
-                        <small class="muted">@notification.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</small>
                     </div>
-                    @if (!notification.IsRead)
-                    {
-                        <form method="post" asp-action="MarkRead">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@notification.Id" />
-                            <button class="btn-link" type="submit">@T["Mark as read"]</button>
-                        </form>
-                    }
                 </div>
-            </div>
-        }
+            }
+        </div>
     }
-</div>
+</section>

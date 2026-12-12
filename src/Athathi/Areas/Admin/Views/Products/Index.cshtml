@@ -11,14 +11,21 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     var current = Model.Filter?.ToString() ?? "All";
 }
-<section class="page-head">
-    <h1>@T["Products"]</h1>
-    <p>@T["Approve, reject or hide products added by vendors."]</p>
+<section class="ath-page-head">
+    <div class="ath-eyebrow">@T["Admin panel"]</div>
+    <h1 class="ath-section-title">@T["Products"]</h1>
+    <p class="ath-card-meta">@T["Approve, reject or hide products added by vendors."]</p>
 </section>
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+@if (TempData["Success"] is string okMessage)
+{
+    <div class="ath-alert ath-alert-success">@okMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="ath-alert ath-alert-error">@errorMessage</div>
+}
 
-<div class="tabs">
+<div class="ath-tabs">
     <a class="@(current == "PendingApproval" ? "active" : "")" asp-action="Index" asp-route-filter="PendingApproval">@T["Pending approval"]</a>
     <a class="@(current == "Published" ? "active" : "")" asp-action="Index" asp-route-filter="Published">@T["Published"]</a>
     <a class="@(current == "Rejected" ? "active" : "")" asp-action="Index" asp-route-filter="Rejected">@T["Rejected"]</a>
@@ -28,57 +35,62 @@
 
 @if (Model.Items.Count == 0)
 {
-    <div class="card muted">@T["No products found."]</div>
+    <div class="ath-card ath-card-meta">@T["No products found."]</div>
 }
 else
 {
-    <div class="card table-wrap">
-        <table class="table">
+    <div class="ath-card ath-table-wrap">
+        <table class="ath-table">
             <thead>
                 <tr>
-                    <th>@T["Product"]</th><th>@T["Vendor"]</th><th>@T["Category"]</th>
-                    <th>@T["Starting price"]</th><th>@T["Variants"]</th><th>@T["Status"]</th><th>@T["Actions"]</th>
+                    <th>@T["Product"]</th>
+                    <th>@T["Vendor"]</th>
+                    <th>@T["Category"]</th>
+                    <th>@T["Starting price"]</th>
+                    <th>@T["Variants"]</th>
+                    <th>@T["Status"]</th>
+                    <th>@T["Actions"]</th>
                 </tr>
             </thead>
             <tbody>
-            @foreach (var p in Model.Items)
-            {
-                <tr>
-                    <td>@p.Name</td>
-                    <td>@p.VendorName</td>
-                    <td>@p.CategoryName</td>
-                    <td class="money">@p.StartingPrice.ToString("0.00") EGP</td>
-                    <td>@p.VariantCount</td>
-                    <td>
-                        <span class="status @(p.Status == ProductStatus.Published ? "status-approved" : p.Status == ProductStatus.Rejected ? "status-rejected" : "status-pending")">@T[p.Status.ToString()]</span>
-                        @if (!string.IsNullOrWhiteSpace(p.ModerationNote))
-                        {
-                            <div class="muted" style="font-size:.8rem">@p.ModerationNote</div>
-                        }
-                    </td>
-                    <td>
-                        <div class="actions">
-                            @if (p.Status != ProductStatus.Published)
+                @foreach (var p in Model.Items)
+                {
+                    <tr>
+                        <td>@p.Name</td>
+                        <td>@p.VendorName</td>
+                        <td>@p.CategoryName</td>
+                        <td class="ath-money">@p.StartingPrice.ToString("0.00") EGP</td>
+                        <td>@p.VariantCount</td>
+                        <td>
+                            <span class="ath-status @(p.Status == ProductStatus.Published ? "is-approved" : p.Status == ProductStatus.Rejected ? "is-rejected" : "is-pending")">@T[p.Status.ToString()]</span>
+                            @if (!string.IsNullOrWhiteSpace(p.ModerationNote))
                             {
-                                <form asp-action="SetStatus" method="post">
-                                    <input type="hidden" name="id" value="@p.Id" />
-                                    <input type="hidden" name="status" value="Published" />
-                                    <button class="btn-link" type="submit">@T["Approve"]</button>
-                                </form>
+                                <div class="ath-card-meta ath-note-sm">@p.ModerationNote</div>
                             }
-                            @if (p.Status != ProductStatus.Rejected)
-                            {
-                                <form asp-action="SetStatus" method="post" class="actions">
-                                    <input type="hidden" name="id" value="@p.Id" />
-                                    <input type="hidden" name="status" value="Rejected" />
-                                    <input name="note" placeholder="@T["Reason"]" style="max-width:140px" />
-                                    <button class="btn-link" type="submit">@T["Reject"]</button>
-                                </form>
-                            }
-                        </div>
-                    </td>
-                </tr>
-            }
+                        </td>
+                        <td>
+                            <div class="ath-actions">
+                                @if (p.Status != ProductStatus.Published)
+                                {
+                                    <form asp-action="SetStatus" method="post">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <input type="hidden" name="status" value="Published" />
+                                        <button class="ath-link" type="submit">@T["Approve"]</button>
+                                    </form>
+                                }
+                                @if (p.Status != ProductStatus.Rejected)
+                                {
+                                    <form asp-action="SetStatus" method="post" class="ath-actions">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <input type="hidden" name="status" value="Rejected" />
+                                        <input name="note" placeholder="@T["Reason"]" class="ath-input-sm" />
+                                        <button class="ath-link" type="submit">@T["Reject"]</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>

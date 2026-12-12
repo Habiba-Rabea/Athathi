@@ -3,39 +3,63 @@
     ViewData["Title"] = T["Edit the address"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
 }
-<section class="page-head">
-    <h1>@T["Edit the address"]</h1>
-</section>
 
-<div class="card">
-    <form method="post" asp-action="Edit">
-        <input type="hidden" name="Id" value="@Model.Id" />
-        <label class="field">
-            <span>@T["City"]</span>
-            <input name="City" value="@Model.City" required maxlength="100" />
-        </label>
-        <label class="field">
-            <span>@T["Area"]</span>
-            <input name="Area" value="@Model.Area" required maxlength="100" />
-        </label>
-        <label class="field">
-            <span>@T["Street"]</span>
-            <input name="Street" value="@Model.Street" required maxlength="200" />
-        </label>
-        <div class="form-row">
-            <label class="field">
-                <span>@T["Building number"]</span>
-                <input name="BuildingNumber" value="@Model.BuildingNumber" required maxlength="20" />
-            </label>
-            <label class="field">
-                <span>@T["Apartment (optional)"]</span>
-                <input name="ApartmentNumber" value="@Model.ApartmentNumber" maxlength="20" />
-            </label>
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Delivery"]</div>
+            <h2>@T["Edit the address"]</h2>
         </div>
-        <label class="checks">
-            <input type="checkbox" name="IsDefault" value="true" checked="@Model.IsDefault" /> @T["Use as the default address"]
-        </label>
-        <button class="btn btn-brass" type="submit">@T["Save"]</button>
-        <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
-    </form>
-</div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Addresses"]</a>
+    </div>
+
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
+
+    <div class="ath-workshop-card" style="max-width:640px;padding:24px;">
+        <form method="post" asp-action="Edit" style="display:flex;flex-direction:column;gap:14px;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@Model.Id" />
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["City"]</span>
+                <input name="City" value="@Model.City" required maxlength="100" class="form-control" />
+            </label>
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["Area"]</span>
+                <input name="Area" value="@Model.Area" required maxlength="100" class="form-control" />
+            </label>
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["Street"]</span>
+                <input name="Street" value="@Model.Street" required maxlength="200" class="form-control" />
+            </label>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Building number"]</span>
+                    <input name="BuildingNumber" value="@Model.BuildingNumber" required maxlength="20" class="form-control" />
+                </label>
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Apartment (optional)"]</span>
+                    <input name="ApartmentNumber" value="@Model.ApartmentNumber" maxlength="20" class="form-control" />
+                </label>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" name="IsDefault" value="true" checked="@Model.IsDefault" />
+                <span>@T["Use as the default address"]</span>
+            </label>
+
+            <div style="display:flex;gap:10px;padding-top:6px;">
+                <button class="ath-btn ath-btn-brass" type="submit">@T["Save"]</button>
+                <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Cancel"]</a>
+            </div>
+        </form>
+    </div>
+</section>

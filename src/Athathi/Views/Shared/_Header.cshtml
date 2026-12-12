@@ -1,25 +1,62 @@
 @*
   Top bar used by the Admin, Vendor and Customer layouts: logo, a link back to the public site,
-  the signed-in user's name, Log out, and the language button.
+  the signed-in user's name/profile shortcut, Log out, and the language button.
 *@
 @{
     var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
-    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var isCustomer = User.IsInRole("Customer");
+    var isVendor = User.IsInRole("Vendor");
+    var isAdmin = User.IsInRole("Admin");
+
+    var hasRoleDashboard = isAdmin || isVendor || isCustomer;
+    var dashboardArea = isAdmin ? "Admin" : isVendor ? "Vendor" : isCustomer ? "Customer" : "";
+    var dashboardController = hasRoleDashboard ? "Dashboard" : "Account";
+    var dashboardAction = hasRoleDashboard ? "Index" : "Profile";
 }
-<header class="site-header">
-    <div class="container nav">
-        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/images/logo.svg" alt="@T["Athathi"]" /></a>
-        <nav class="nav-links">
-            <a asp-area="" asp-controller="Home" asp-action="Index">@T["Back to site"]</a>
-            <span class="hello">@T["Hi, {0}", User.Identity?.Name ?? ""]</span>
-            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-                <button class="btn-link" type="submit">@T["Log out"]</button>
-            </form>
-            <form asp-area="" asp-controller="Home" asp-action="SetLanguage" method="post">
+<header class="ath-nav">
+    <div class="ath-container ath-nav-inner">
+        <a class="ath-brand" asp-area="" asp-controller="Home" asp-action="Index">
+            <span class="ath-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" />
+                    <path d="M4 12h16v5H4z" />
+                    <path d="M6 17v2M18 17v2" />
+                </svg>
+            </span>
+            <span>@T["Athathi"]</span>
+        </a>
+
+        <div class="ath-nav-actions">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Home" asp-action="Index">
+                ← @T["Back to site"]
+            </a>
+
+            <a class="ath-btn ath-btn-brass ath-btn-sm"
+               asp-area="@dashboardArea"
+               asp-controller="@dashboardController"
+               asp-action="@dashboardAction"
+               style="display:inline-flex;align-items:center;gap:6px;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20a8 8 0 0 1 16 0" />
+                </svg>
+                <span>@(User.Identity?.Name ?? T["Dashboard"].Value)</span>
+            </a>
+
+            <form asp-area="" asp-controller="Home" asp-action="SetLanguage" method="post" style="margin:0;">
+                @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@returnUrl" />
                 <input type="hidden" name="culture" value="@(isArabic ? "en" : "ar")" />
-                <button class="lang" type="submit">@(isArabic ? "English" : "العربية")</button>
+                <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">
+                    @(isArabic ? "English" : "العربية")
+                </button>
             </form>
-        </nav>
+
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                @Html.AntiForgeryToken()
+                <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Log out"]</button>
+            </form>
+        </div>
     </div>
 </header>

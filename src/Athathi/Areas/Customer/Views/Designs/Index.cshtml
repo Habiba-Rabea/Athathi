@@ -1,45 +1,72 @@
 @model IReadOnlyList<Athathi.Models.Entities.AI.SavedDesign>
+@using System.Globalization
 @{
     ViewData["Title"] = T["Saved designs"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
 }
-<section class="page-head">
-    <h1>@T["Saved designs"]</h1>
-    <p>@T["The color previews you kept, ready to show to a vendor."]</p>
-</section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["AI Studio"]</div>
+            <h2>@T["Saved designs"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @T["The color previews you kept, ready to show to a vendor."]
+            </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-brass ath-btn-sm" asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["New preview"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">← @T["Dashboard"]</a>
+        </div>
+    </div>
 
-<div class="actions" style="margin-bottom:16px">
-    <a class="btn btn-brass" asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["New preview"]</a>
-</div>
+    @if (TempData["Success"] is string okMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#2e7d32;background:#f1f8f1;color:#1b5e20;">
+            <strong>✓ @T[okMessage]</strong>
+        </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
 
-<div class="card">
     @if (Model.Count == 0)
     {
-        <p class="muted">@T["No saved design yet."]</p>
+        <div class="ath-workshop-card" style="padding:24px;">
+            <p class="ath-card-meta" style="margin:0 0 12px;">@T["No saved design yet."]</p>
+            <a class="ath-btn ath-btn-brass" asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["New preview"]</a>
+        </div>
     }
     else
     {
-        <div class="gallery">
+        <div class="ath-cards-grid">
             @foreach (var saved in Model)
             {
-                <div>
+                <article class="ath-card">
                     <div class="thumb-wrap" style="--tint:@saved.DesignGeneration.ColorHex">
-                        <img src="@saved.DesignGeneration.OutputImageUrl" alt="@saved.Name" />
+                        <img src="@saved.DesignGeneration.OutputImageUrl" alt="@saved.Name" style="width:100%;height:190px;object-fit:cover;" />
                         <span class="thumb-tint"></span>
                     </div>
-                    <div><strong>@saved.Name</strong></div>
-                    <div class="muted">@saved.DesignGeneration.SelectedColorName - @saved.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</div>
-                    <div class="actions">
-                        <a class="btn-link" asp-area="" asp-controller="CustomDesign" asp-action="Result" asp-route-id="@saved.DesignGenerationId">@T["Open"]</a>
-                        <form class="inline-form" method="post" asp-action="Delete" asp-route-id="@saved.Id">
-                            <button class="btn-link" type="submit">@T["Delete"]</button>
-                        </form>
+                    <div class="ath-card-body">
+                        <strong>@saved.Name</strong>
+                        <div class="ath-card-meta">
+                            @saved.DesignGeneration.SelectedColorName - @saved.CreatedAt.ToLocalTime().ToString("dd MMM yyyy", culture)
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="CustomDesign" asp-action="Result" asp-route-id="@saved.DesignGenerationId">@T["Open"]</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@saved.Id" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Delete"]</button>
+                            </form>
+                        </div>
                     </div>
-                </div>
+                </article>
             }
         </div>
     }
-</div>
+</section>

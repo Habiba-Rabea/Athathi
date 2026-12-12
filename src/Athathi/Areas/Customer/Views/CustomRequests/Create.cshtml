@@ -3,74 +3,99 @@
     ViewData["Title"] = T["New request"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
 }
-<section class="page-head">
-    <h1>@T["New request"]</h1>
-    <p>@T["Describe the piece, and the vendors will send you their prices."]</p>
+
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Custom Manufacturing"]</div>
+            <h2>@T["New request"]</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @T["Describe the piece, and the vendors will send you their prices."]
+            </p>
+        </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Custom requests"]</a>
+    </div>
+
+    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
+        <strong>🚚 @T["Pre-Checkout Shipping & Return / Refund"]</strong>
+        <p class="ath-card-meta" style="margin:4px 0 0;">
+            @T["After receiving quotes, message the workshop in chat to verify shipping costs, dimensions, and return/refund conditions before paying."]
+        </p>
+    </div>
+
+    <div class="ath-workshop-card" style="max-width:780px;padding:24px;">
+        <form method="post" asp-action="Create" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:14px;">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="ath-card-meta" style="color:#b71c1c;"></div>
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["Title"]</span>
+                <input name="Title" value="@Model.Title" required maxlength="100" class="form-control" />
+            </label>
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["Description"]</span>
+                <textarea name="Description" rows="4" required maxlength="2000" class="form-control">@Model.Description</textarea>
+            </label>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Width (cm)"]</span>
+                    <input type="number" step="0.1" min="1" name="Width" value="@Model.Width" required class="form-control" />
+                </label>
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Height (cm)"]</span>
+                    <input type="number" step="0.1" min="1" name="Height" value="@Model.Height" required class="form-control" />
+                </label>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Material (optional)"]</span>
+                    <input name="Material" value="@Model.Material" maxlength="100" class="form-control" />
+                </label>
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Preferred color (optional)"]</span>
+                    <input name="PreferredColor" value="@Model.PreferredColor" maxlength="50" class="form-control" />
+                </label>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Budget from (optional)"]</span>
+                    <input type="number" step="0.01" min="0" name="BudgetMin" value="@Model.BudgetMin" class="form-control" />
+                </label>
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Budget to (optional)"]</span>
+                    <input type="number" step="0.01" min="0" name="BudgetMax" value="@Model.BudgetMax" class="form-control" />
+                </label>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Required date (optional)"]</span>
+                    <input type="date" name="RequiredDate" value="@Model.RequiredDate?.ToString("yyyy-MM-dd")" class="form-control" />
+                </label>
+                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                    <span style="font-weight:600;">@T["Delivery city"]</span>
+                    <input name="DeliveryCity" value="@Model.DeliveryCity" required maxlength="100" class="form-control" />
+                </label>
+            </div>
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["Delivery area (optional)"]</span>
+                <input name="DeliveryArea" value="@Model.DeliveryArea" maxlength="100" class="form-control" />
+            </label>
+
+            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <span style="font-weight:600;">@T["Reference pictures (optional)"]</span>
+                <input type="file" name="images" accept="image/*" multiple class="form-control" />
+            </label>
+
+            <div style="display:flex;gap:10px;padding-top:6px;flex-wrap:wrap;">
+                <button class="ath-btn ath-btn-brass" type="submit">@T["Publish the request"]</button>
+                <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Cancel"]</a>
+            </div>
+        </form>
+    </div>
 </section>
-
-<div class="card">
-    <form method="post" asp-action="Create" enctype="multipart/form-data">
-        <div asp-validation-summary="ModelOnly" class="alert alert-error"></div>
-
-        <label class="field">
-            <span>@T["Title"]</span>
-            <input name="Title" value="@Model.Title" required maxlength="100" />
-        </label>
-        <label class="field">
-            <span>@T["Description"]</span>
-            <textarea name="Description" rows="4" required maxlength="2000">@Model.Description</textarea>
-        </label>
-
-        <div class="form-row">
-            <label class="field">
-                <span>@T["Width (cm)"]</span>
-                <input type="number" step="0.1" min="1" name="Width" value="@Model.Width" required />
-            </label>
-            <label class="field">
-                <span>@T["Height (cm)"]</span>
-                <input type="number" step="0.1" min="1" name="Height" value="@Model.Height" required />
-            </label>
-        </div>
-        <div class="form-row">
-            <label class="field">
-                <span>@T["Material (optional)"]</span>
-                <input name="Material" value="@Model.Material" maxlength="100" />
-            </label>
-            <label class="field">
-                <span>@T["Preferred color (optional)"]</span>
-                <input name="PreferredColor" value="@Model.PreferredColor" maxlength="50" />
-            </label>
-        </div>
-        <div class="form-row">
-            <label class="field">
-                <span>@T["Budget from (optional)"]</span>
-                <input type="number" step="0.01" min="0" name="BudgetMin" value="@Model.BudgetMin" />
-            </label>
-            <label class="field">
-                <span>@T["Budget to (optional)"]</span>
-                <input type="number" step="0.01" min="0" name="BudgetMax" value="@Model.BudgetMax" />
-            </label>
-        </div>
-        <div class="form-row">
-            <label class="field">
-                <span>@T["Required date (optional)"]</span>
-                <input type="date" name="RequiredDate" value="@Model.RequiredDate?.ToString("yyyy-MM-dd")" />
-            </label>
-            <label class="field">
-                <span>@T["Delivery city"]</span>
-                <input name="DeliveryCity" value="@Model.DeliveryCity" required maxlength="100" />
-            </label>
-        </div>
-        <label class="field">
-            <span>@T["Delivery area (optional)"]</span>
-            <input name="DeliveryArea" value="@Model.DeliveryArea" maxlength="100" />
-        </label>
-        <label class="field">
-            <span>@T["Reference pictures (optional)"]</span>
-            <input type="file" name="images" accept="image/*" multiple />
-        </label>
-
-        <button class="btn btn-brass" type="submit">@T["Publish the request"]</button>
-        <a class="btn btn-ghost" asp-action="Index">@T["Cancel"]</a>
-    </form>
-</div>

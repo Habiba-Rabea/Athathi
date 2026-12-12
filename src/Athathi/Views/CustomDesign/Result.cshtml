@@ -2,58 +2,85 @@
 @using Athathi.Models.Enums
 @{
     ViewData["Title"] = T["The preview"].Value;
+    var statusCss = Model.Status.ToString().ToLowerInvariant();
 }
-<section class="page-head">
-    <h1>@T["The preview"] - @Model.SelectedColorName</h1>
-    <p>
-        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
-    </p>
-</section>
 
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+<section class="ath-section" style="padding-top:24px;">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["AI Studio"]</div>
+            <h2>@T["The preview"] - @Model.SelectedColorName</h2>
+            <span class="status status-@statusCss">@T[Model.Status.ToString()]</span>
+        </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Try another color"]</a>
+    </div>
 
-<div class="two-col">
-    <div class="card">
-        <h2>@T["Before"]</h2>
-        <img class="design-image" src="@Model.InputImageUrl" alt="@T["Uploaded photo"]" />
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-alert ath-alert-error" role="alert">@errorMessage</div>
+    }
 
-        <h2>@T["After"]</h2>
-        @if (Model.Status == DesignGenerationStatus.Completed && !string.IsNullOrWhiteSpace(Model.OutputImageUrl))
-        {
-            <div class="thumb-wrap design-image" style="--tint:@Model.ColorHex">
-                <img src="@Model.OutputImageUrl" alt="@Model.SelectedColorName" />
-                <span class="thumb-tint"></span>
+    <div class="ath-cart-layout">
+        <div class="ath-workshop-card">
+            <h3>@T["Before"]</h3>
+            <img class="design-image"
+                 src="@Model.InputImageUrl"
+                 alt="@T["Uploaded photo"]"
+                 onerror="this.style.display='none'" />
+
+            <h3 style="margin-top:18px;">@T["After"]</h3>
+            @if (Model.Status == DesignGenerationStatus.Completed && !string.IsNullOrWhiteSpace(Model.OutputImageUrl))
+            {
+                <div class="thumb-wrap design-image" style="--tint:@Model.ColorHex">
+                    <img src="@Model.OutputImageUrl"
+                         alt="@Model.SelectedColorName"
+                         onerror="this.style.display='none'" />
+                    <span class="thumb-tint"></span>
+                </div>
+            }
+            else if (Model.Status == DesignGenerationStatus.Failed)
+            {
+                <div class="ath-alert ath-alert-error" role="alert">@Model.ErrorMessage</div>
+            }
+            else
+            {
+                <p class="ath-card-meta">@T["The preview is being prepared."]</p>
+            }
+        </div>
+
+        <aside class="ath-workshop-card">
+            <h3>@T["The color"]</h3>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                <span class="swatch" style="background:@Model.ColorHex"></span>
+                <strong>@Model.SelectedColorName</strong>
+                <span class="ath-card-meta">(@Model.ColorHex)</span>
             </div>
-        }
-        else if (Model.Status == DesignGenerationStatus.Failed)
-        {
-            <p class="alert alert-error">@Model.ErrorMessage</p>
-        }
-        else
-        {
-            <p class="muted">@T["The preview is being prepared."]</p>
-        }
+
+            @if (Model.Status == DesignGenerationStatus.Completed)
+            {
+                <h3>@T["Keep it"]</h3>
+                <form method="post" asp-action="Save" asp-route-id="@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <label class="ath-field">
+                        <span>@T["A name for the design"]</span>
+                        <input name="name" maxlength="100" value="@Model.SelectedColorName" class="ath-input" required />
+                    </label>
+                    <div style="margin-top:10px;">
+                        <button class="ath-btn ath-btn-brass" type="submit">@T["Save the design"]</button>
+                    </div>
+                </form>
+            }
+
+            <h3 style="margin-top:18px;">@T["Next step"]</h3>
+            <p class="ath-card-meta">@T["Happy with this color? Ask the vendors to build the piece for you."]</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+                <a class="ath-btn ath-btn-ghost"
+                   asp-area="Customer"
+                   asp-controller="CustomRequests"
+                   asp-action="Create"
+                   asp-route-designId="@Model.Id">@T["Request this piece"]</a>
+                <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Try another color"]</a>
+            </div>
+        </aside>
     </div>
-
-    <div class="card">
-        <h2>@T["The color"]</h2>
-        <p><span class="swatch" style="background:@Model.ColorHex"></span> @Model.SelectedColorName (@Model.ColorHex)</p>
-
-        @if (Model.Status == DesignGenerationStatus.Completed)
-        {
-            <h2>@T["Keep it"]</h2>
-            <form method="post" asp-action="Save" asp-route-id="@Model.Id">
-                <label class="field">
-                    <span>@T["A name for the design"]</span>
-                    <input name="name" maxlength="100" value="@Model.SelectedColorName" />
-                </label>
-                <button class="btn btn-brass" type="submit">@T["Save the design"]</button>
-            </form>
-        }
-
-        <h2>@T["Next step"]</h2>
-        <p class="muted">@T["Happy with this color? Ask the vendors to build the piece for you."]</p>
-        <a class="btn btn-ghost" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Request this piece"]</a>
-        <a class="btn btn-ghost" asp-action="Index">@T["Try another color"]</a>
-    </div>
-</div>
+</section>

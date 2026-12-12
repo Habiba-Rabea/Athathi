@@ -1,44 +1,57 @@
 @model Athathi.Models.Entities.ReviewsReports.Complaint
+@using System.Globalization
 @{
     ViewData["Title"] = Model.Subject;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
 }
-<section class="page-head">
-    <p><a asp-action="Index">&larr; @T["Complaints"]</a></p>
-    <h1>@Model.Subject</h1>
-    <p class="muted">@Model.Type &middot; @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
-</section>
 
-<div class="card">
-    <div class="kv">
-        <span>@T["Status"]</span>
-        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Complaint Details"]</div>
+            <h2>@Model.Subject</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;">
+                @Model.Type &middot; @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)
+            </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Complaints"]</a>
+        </div>
     </div>
-    <div class="kv">
-        <span>@T["Description"]</span>
-        <span>@Model.Description</span>
+
+    <div class="ath-workshop-card" style="max-width:760px;padding:24px;">
+        <dl class="kv">
+            <dt>@T["Status"]</dt>
+            <dd>
+                <span class="ath-badge status-@Model.Status.ToString().ToLowerInvariant()">
+                    @T[Model.Status.ToString()]
+                </span>
+            </dd>
+
+            <dt>@T["Description"]</dt>
+            <dd>@Model.Description</dd>
+
+            @if (Model.Attachments.Count > 0)
+            {
+                <dt>@T["Attachments"]</dt>
+                <dd style="display:flex;gap:10px;flex-wrap:wrap;">
+                    @foreach (var attachment in Model.Attachments)
+                    {
+                        <a class="ath-btn ath-btn-ghost ath-btn-sm" href="@attachment.FileUrl" target="_blank">@T["Attachment"]</a>
+                    }
+                </dd>
+            }
+
+            @if (Model.ResolvedAt is not null)
+            {
+                <dt>@T["Resolved"]</dt>
+                <dd>@Model.ResolvedAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)</dd>
+
+                <dt>@T["Resolution"]</dt>
+                <dd>@Model.ResolutionNotes</dd>
+            }
+        </dl>
     </div>
-    @if (Model.Attachments.Count > 0)
-    {
-        <div class="kv">
-            <span>@T["Attachments"]</span>
-            <span>
-                @foreach (var attachment in Model.Attachments)
-                {
-                    <a href="@attachment.FileUrl" target="_blank">@T["Attachment"]</a>
-                }
-            </span>
-        </div>
-    }
-    @if (Model.ResolvedAt is not null)
-    {
-        <div class="kv">
-            <span>@T["Resolved"]</span>
-            <span>@Model.ResolvedAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
-        </div>
-        <div class="kv">
-            <span>@T["Resolution"]</span>
-            <span>@Model.ResolutionNotes</span>
-        </div>
-    }
-</div>
+</section>

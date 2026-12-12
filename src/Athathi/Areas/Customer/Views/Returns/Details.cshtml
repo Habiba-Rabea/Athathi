@@ -1,109 +1,173 @@
 @model Athathi.Models.Entities.Returns.ReturnRequest
 @using Athathi.Models.Enums
+@using System.Globalization
 @{
-    ViewData["Title"] = T["Return request"].Value;
+    ViewData["Title"] = T["Return request"].Value + " #" + Model.Order.OrderNumber;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
     var canEscalate = Model.Status is ReturnStatus.Pending or ReturnStatus.Rejected or ReturnStatus.UnderReview;
 }
-<section class="page-head">
-    <h1>@T["Return request"] - @Model.Order.OrderNumber</h1>
-    <p>
-        @Model.RequestedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") -
-        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
-    </p>
-</section>
 
-@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
-@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
-
-<div class="two-col">
-    <div class="card">
-        <h2>@T["The pieces"]</h2>
-        <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th>@T["Piece"]</th><th>@T["Quantity"]</th><th>@T["Price"]</th></tr></thead>
-                <tbody>
-                    @foreach (var item in Model.Items)
-                    {
-                        <tr>
-                            <td>
-                                <strong>@item.OrderItem.ProductNameSnapshot</strong>
-                                <div class="muted">@item.OrderItem.VariantSnapshot</div>
-                            </td>
-                            <td>@item.Quantity</td>
-                            <td class="money">@((item.OrderItem.UnitPrice * item.Quantity).ToString("0.00")) @Model.Order.Currency</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-
-        <h2>@T["The reason"]</h2>
-        <p><strong>@Model.Reason</strong></p>
-        <p class="muted">@Model.Description</p>
-
-        @if (!string.IsNullOrWhiteSpace(Model.VendorResponse))
-        {
-            <h2>@T["The vendor's answer"]</h2>
-            <p>@Model.VendorResponse</p>
-            <p class="muted">
-                @Model.VendorRespondedAt?.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
-                @if (Model.ProposedResolution is { } proposed) { <text> - @T["Proposed"]: @T[proposed.ToString()]</text> }
+<section class="ath-section">
+    <div class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Return Request"]</div>
+            <h2>@T["Return request"] — #@Model.Order.OrderNumber</h2>
+            <p class="ath-card-meta" style="margin:4px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>@Model.RequestedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm", culture)</span>
+                <span class="ath-badge status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
             </p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.AdminDecision))
-        {
-            <h2>@T["The admin's decision"]</h2>
-            <p>@Model.AdminDecision</p>
-            @if (Model.FinalResolution is { } final) { <p>@T["Resolution"]: <strong>@T[final.ToString()]</strong></p> }
-        }
-
-        @if (canEscalate)
-        {
-            <h2>@T["Not happy with the answer?"]</h2>
-            <form method="post" asp-action="Escalate" asp-route-id="@Model.Id">
-                <button class="btn btn-ghost" type="submit">@T["Escalate to the admin"]</button>
-            </form>
-        }
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Returns"]</a>
+        </div>
     </div>
 
-    <div class="card">
-        <h2>@T["Journey"]</h2>
-        <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th>@T["Date"]</th><th>@T["Status"]</th><th>@T["Notes"]</th></tr></thead>
-                <tbody>
-                    @foreach (var change in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
-                    {
-                        <tr>
-                            <td>@change.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
-                            <td>@T[change.NewStatus.ToString()]</td>
-                            <td class="muted">@change.Notes</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    @if (TempData["Success"] is string okMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#2e7d32;background:#f1f8f1;color:#1b5e20;">
+            <strong>✓ @T[okMessage]</strong>
         </div>
+    }
+    @if (TempData["Error"] is string errorMessage)
+    {
+        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
+            <strong>! @T[errorMessage]</strong>
+        </div>
+    }
 
-        @if (Model.Refunds.Count > 0)
-        {
-            <h2>@T["Refunds"]</h2>
+    <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
+        <div class="ath-workshop-card" style="padding:20px;">
+            <h3 style="margin-top:0;">@T["The pieces"]</h3>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>@T["Amount"]</th><th>@T["Status"]</th><th>@T["Date"]</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>@T["Piece"]</th>
+                            <th>@T["Quantity"]</th>
+                            <th>@T["Price"]</th>
+                        </tr>
+                    </thead>
                     <tbody>
-                        @foreach (var refund in Model.Refunds.OrderByDescending(r => r.CreatedAt))
+                        @foreach (var item in Model.Items)
                         {
                             <tr>
-                                <td class="money">@refund.Amount.ToString("0.00") @Model.Order.Currency</td>
-                                <td><span class="status status-@refund.RefundStatus.ToString().ToLowerInvariant()">@T[refund.RefundStatus.ToString()]</span></td>
-                                <td>@(refund.ProcessedAt?.ToLocalTime().ToString("dd MMM yyyy") ?? "-")</td>
+                                <td>
+                                    <strong>@item.OrderItem.ProductNameSnapshot</strong>
+                                    @if (!string.IsNullOrWhiteSpace(item.OrderItem.VariantSnapshot))
+                                    {
+                                        <div class="ath-card-meta">@item.OrderItem.VariantSnapshot</div>
+                                    }
+                                </td>
+                                <td>@item.Quantity</td>
+                                <td class="money">@((item.OrderItem.UnitPrice * item.Quantity).ToString("0.00")) @Model.Order.Currency</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
-        }
+
+            <h3>@T["The reason"]</h3>
+            <p style="margin-bottom:4px;"><strong>@T[Model.Reason]</strong></p>
+            <p class="ath-card-meta">@Model.Description</p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.VendorResponse))
+            {
+                <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08);">
+                    <h3 style="margin-top:0;">@T["The vendor's answer"]</h3>
+                    <p style="margin-bottom:4px;">@Model.VendorResponse</p>
+                    <p class="ath-card-meta" style="margin:0;">
+                        @Model.VendorRespondedAt?.ToLocalTime().ToString("dd MMM yyyy, HH:mm", culture)
+                        @if (Model.ProposedResolution is { } proposed)
+                        {
+                            <text> — @T["Proposed"]: <strong>@T[proposed.ToString()]</strong></text>
+                        }
+                    </p>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AdminDecision))
+            {
+                <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08);">
+                    <h3 style="margin-top:0;">@T["The admin's decision"]</h3>
+                    <p style="margin-bottom:4px;">@Model.AdminDecision</p>
+                    @if (Model.FinalResolution is { } final)
+                    {
+                        <p class="ath-card-meta" style="margin:0;">@T["Resolution"]: <strong>@T[final.ToString()]</strong></p>
+                    }
+                </div>
+            }
+
+            @if (canEscalate)
+            {
+                <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08);">
+                    <h4 style="margin:0 0 8px;">@T["Not happy with the answer?"]</h4>
+                    <form method="post" asp-action="Escalate" asp-route-id="@Model.Id">
+                        @Html.AntiForgeryToken()
+                        <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Escalate to the admin"]</button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="ath-workshop-card" style="padding:20px;">
+                <h3 style="margin-top:0;">@T["Journey"]</h3>
+                <div class="table-wrap">
+                    <table class="table" style="margin:0;">
+                        <thead>
+                            <tr>
+                                <th>@T["Date"]</th>
+                                <th>@T["Status"]</th>
+                                <th>@T["Notes"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var change in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+                            {
+                                <tr>
+                                    <td>@change.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm", culture)</td>
+                                    <td>@T[change.NewStatus.ToString()]</td>
+                                    <td class="ath-card-meta">@change.Notes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (Model.Refunds.Count > 0)
+            {
+                <div class="ath-workshop-card" style="padding:20px;">
+                    <h3 style="margin-top:0;">@T["Refunds"]</h3>
+                    <div class="table-wrap">
+                        <table class="table" style="margin:0;">
+                            <thead>
+                                <tr>
+                                    <th>@T["Amount"]</th>
+                                    <th>@T["Status"]</th>
+                                    <th>@T["Date"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var refund in Model.Refunds.OrderByDescending(r => r.CreatedAt))
+                                {
+                                    <tr>
+                                        <td class="money">@refund.Amount.ToString("0.00") @Model.Order.Currency</td>
+                                        <td>
+                                            <span class="ath-badge status-@refund.RefundStatus.ToString().ToLowerInvariant()">
+                                                @T[refund.RefundStatus.ToString()]
+                                            </span>
+                                        </td>
+                                        <td>@(refund.ProcessedAt?.ToLocalTime().ToString("dd MMM yyyy", culture) ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
     </div>
-</div>
+</section>

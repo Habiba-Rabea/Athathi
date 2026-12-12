@@ -16,10 +16,11 @@
     <title>@ViewData["Title"] - @T["Athathi"]</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/vendor.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/athathi-theme.css" asp-append-version="true" />
 </head>
-<body>
+<body class="ath-body">
     <partial name="_Header" />
-    <div class="container shell">
+    <div class="ath-container shell">
         <aside class="sidebar">
             <span class="sidebar-title">@T["Vendor panel"]</span>
             <a class="@(current == "Dashboard" ? "active" : "")" asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">@T["Dashboard"]</a>
@@ -37,6 +38,7 @@
             @RenderBody()
         </main>
     </div>
+    <partial name="_Footer" />
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
