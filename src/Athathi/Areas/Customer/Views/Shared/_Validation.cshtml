@@ -1,8 +1,0 @@
-@* Shows the form's validation errors, and nothing at all when there are none. *@
-@if (!ViewData.ModelState.IsValid)
-{
-    <div class="ath-alert ath-alert-error" role="alert">
-        <partial name="_Icon" model='"alert"' />
-        <div asp-validation-summary="All"></div>
-    </div>
-}
