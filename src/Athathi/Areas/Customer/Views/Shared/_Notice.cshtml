@@ -1,0 +1,17 @@
+@model NoticeModel
+<aside class="ath-workshop-card cx-notice" role="note">
+    <strong class="cx-notice__title">
+        <partial name="_Icon" model="Model.Icon" />
+        @Model.Title
+    </strong>
+    <p class="ath-card-meta">@Model.Text</p>
+    @if (Model.ShowActions)
+    {
+        <div class="ath-actions">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Confirm shipping in chat"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Returns" asp-action="Index">@T["Return & Refund policy"]</a>
+        </div>
+    }
+</aside>

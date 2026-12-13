@@ -17,6 +17,7 @@ public class CustomerProfileViewModel
 // Customer > My account: the short version of everything the customer has.
 public class CustomerDashboardViewModel
 {
+    public string? FullName { get; set; }
     public int OrdersCount { get; set; }
     public IReadOnlyList<Order> RecentOrders { get; set; } = Array.Empty<Order>();
     public int UnreadNotifications { get; set; }

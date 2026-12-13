@@ -42,19 +42,24 @@ public class ReturnsController : Controller
         if (string.IsNullOrWhiteSpace(model.Reason)) ModelState.AddModelError(nameof(model.Reason), "Choose a reason.");
         if (string.IsNullOrWhiteSpace(model.Description)) ModelState.AddModelError(nameof(model.Description), "Describe the problem.");
 
+        // The form shows the pieces of every order; only the pieces of the chosen order are used.
+        var eligible = await EligibleOrdersAsync();
+        var selected = eligible.FirstOrDefault(o => o.Id == model.OrderId);
+        var allowedItemIds = selected?.Items.Select(i => i.OrderItemId).ToHashSet() ?? new HashSet<Guid>();
+
         var items = new List<(Guid OrderItemId, int Quantity)>();
         foreach (var key in Request.Form.Keys.Where(k => k.StartsWith("qty_")))
         {
-            if (!Guid.TryParse(key[4..], out var itemId)) continue;
+            if (!Guid.TryParse(key[4..], out var itemId) || !allowedItemIds.Contains(itemId)) continue;
             if (int.TryParse(Request.Form[key], out var quantity) && quantity > 0)
                 items.Add((itemId, quantity));
         }
         if (items.Count == 0) ModelState.AddModelError(string.Empty, "Choose at least one piece to return.");
-        if (model.OrderId == Guid.Empty) ModelState.AddModelError(string.Empty, "Choose the order.");
+        if (model.OrderId == Guid.Empty || selected is null) ModelState.AddModelError(string.Empty, "Choose the order.");
 
         if (!ModelState.IsValid)
         {
-            model.Orders = await EligibleOrdersAsync();
+            model.Orders = eligible;
             return View(model);
         }
 
@@ -62,7 +67,7 @@ public class ReturnsController : Controller
         if (!ok)
         {
             ModelState.AddModelError(string.Empty, error!);
-            model.Orders = await EligibleOrdersAsync();
+            model.Orders = eligible;
             return View(model);
         }
 

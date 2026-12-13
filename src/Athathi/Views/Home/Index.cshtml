@@ -2,180 +2,274 @@
 @using System.Globalization
 @{
     ViewData["Title"] = T["Home"].Value;
-    var workshops = Model?.FeaturedWorkshops ?? [];
-    var products = Model?.FeaturedProducts ?? [];
+    ViewData["Description"] = T["Discover original pieces from verified workshops and showrooms, or bring your own vision to life."].Value;
+
     var culture = CultureInfo.CurrentUICulture;
-    var isArabic = culture.TwoLetterISOLanguageName == "ar";
+    var vm = Model ?? new Athathi.Models.ViewModels.Home.HomeIndexViewModel();
+    var stats = vm.Stats;
+    var categories = vm.Categories.Where(c => c.ProductCount > 0).ToList();
+    var isVendor = User.IsInRole("Vendor");
+    var isAdmin = User.IsInRole("Admin");
 
-    string ResolveMediaUrl(string? rawUrl, string fallbackPath)
+    // Which icon goes with a category name (English or Arabic). Anything else gets the generic one.
+    string CategoryIcon(string name)
     {
-        if (string.IsNullOrWhiteSpace(rawUrl))
-            return Url.Content(fallbackPath);
+        var n = name.ToLowerInvariant();
+        if (n.Contains("living") || n.Contains("sofa") || n.Contains("lounge") || n.Contains("صالون") || n.Contains("معيشة") || n.Contains("ريسبشن")) return "sofa";
+        if (n.Contains("bed") || n.Contains("نوم")) return "bed";
+        if (n.Contains("dining") || n.Contains("kitchen") || n.Contains("سفرة") || n.Contains("طعام") || n.Contains("مطبخ")) return "dining";
+        if (n.Contains("office") || n.Contains("desk") || n.Contains("مكتب")) return "desk";
+        return "grid";
+    }
 
-        if (rawUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            rawUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            return rawUrl;
-
-        var normalized = "~/" + rawUrl.TrimStart('~', '/');
-        return Url.Content(normalized);
+    string ResolveMedia(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        if (raw.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return raw;
+        return Url.Content("~/" + raw.TrimStart('~', '/'));
     }
 }
 
-<section class="ath-hero-banner">
-    <div class="ath-hero-media" aria-hidden="true">
-        <img src="~/images/hero-living-room.png" alt="@T["Furniture with a story. Made to last."]" asp-append-version="true" />
-        <div class="ath-hero-scrim"></div>
-    </div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-    <div class="ath-container ath-hero-content">
-        <div class="ath-hero-eyebrow">@T["AUTHENTIC DAMIETTA CRAFTSMANSHIP"]</div>
-        <h1 class="ath-hero-title">
+@* ===================== Hero ===================== *@
+<section class="hm-hero hm-bleed" aria-labelledby="hero-title">
+    <div class="hm-hero__media" aria-hidden="true">
+        <img src="~/images/hero-living-room.png" alt="" fetchpriority="high" asp-append-version="true" />
+    </div>
+    <div class="hm-hero__scrim" aria-hidden="true"></div>
+
+    <div class="hm-hero__content">
+        <span class="hm-hero__tag"><partial name="_SiteIcon" model='"sparkles"' /> @T["AUTHENTIC DAMIETTA CRAFTSMANSHIP"]</span>
+        <h1 id="hero-title" class="hm-hero__title">
             @T["Furniture with a story."]<br />
-            @T["Made to last."]
+            <em>@T["Made to last."]</em>
         </h1>
-        <p class="ath-hero-lead">
-            @T["Discover original pieces from verified workshops and showrooms, or bring your own vision to life."]
-        </p>
-        <div class="ath-hero-actions">
-            <a class="ath-btn ath-btn-brass" asp-area="" asp-controller="Catalog" asp-action="Index">
-                @T["Explore the collection"] @(isArabic ? "←" : "→")
+        <p class="hm-hero__lead">@T["Discover original pieces from verified workshops and showrooms, or bring your own vision to life."]</p>
+
+        <div class="hm-hero__actions">
+            <a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="" asp-controller="Catalog" asp-action="Index">
+                @T["Explore the collection"] <partial name="_SiteIcon" model='"arrow-forward"' />
             </a>
-            <a class="ath-btn ath-btn-ghost-light" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">
+            <a class="pl-btn pl-btn--light pl-btn--lg" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">
                 @T["Request a custom piece"]
             </a>
         </div>
-        <div class="ath-hero-stats">
-            <div class="ath-hero-stat">
-                <strong>120+</strong>
-                <span>@T["Verified makers"]</span>
-            </div>
-            <div class="ath-hero-stat">
-                <strong>2,400+</strong>
-                <span>@T["Pieces delivered"]</span>
-            </div>
-            <div class="ath-hero-stat">
-                <strong>4.9/5</strong>
-                <span>@T["Customer rating"]</span>
-            </div>
+
+        @if (stats.VerifiedMakers > 0 || stats.PiecesDelivered > 0 || stats.AverageRating > 0)
+        {
+            <ul class="hm-hero__stats">
+                @if (stats.VerifiedMakers > 0)
+                {
+                    <li class="hm-stat"><strong>@stats.VerifiedMakers.ToString("N0", culture)</strong><span>@T["Verified makers"]</span></li>
+                }
+                @if (stats.PiecesDelivered > 0)
+                {
+                    <li class="hm-stat"><strong>@stats.PiecesDelivered.ToString("N0", culture)</strong><span>@T["Pieces delivered"]</span></li>
+                }
+                @if (stats.AverageRating > 0)
+                {
+                    <li class="hm-stat"><strong>@stats.AverageRating.ToString("0.0", culture)/5</strong><span>@T["Customer rating"]</span></li>
+                }
+            </ul>
+        }
+    </div>
+</section>
+
+@* ===================== Trust strip ===================== *@
+<section class="hm-trust" aria-label="@T["Why Athathi"]">
+    <div class="hm-trust__grid">
+        <div class="hm-trust__item">
+            <span class="hm-trust__icon"><partial name="_SiteIcon" model='"shield"' /></span>
+            <div><strong>@T["Verified workshops"]</strong><span>@T["Every maker is reviewed by our team before selling."]</span></div>
+        </div>
+        <div class="hm-trust__item">
+            <span class="hm-trust__icon"><partial name="_SiteIcon" model='"card"' /></span>
+            <div><strong>@T["Secure card payment"]</strong><span>@T["Pay online by card, protected from start to finish."]</span></div>
+        </div>
+        <div class="hm-trust__item">
+            <span class="hm-trust__icon"><partial name="_SiteIcon" model='"truck"' /></span>
+            <div><strong>@T["Direct workshop delivery"]</strong><span>@T["Shipped from the workshop straight to your door."]</span></div>
+        </div>
+        <div class="hm-trust__item">
+            <span class="hm-trust__icon"><partial name="_SiteIcon" model='"ruler"' /></span>
+            <div><strong>@T["Made to your size"]</strong><span>@T["Ask for a custom piece with your own measurements."]</span></div>
         </div>
     </div>
 </section>
 
-<section class="ath-section">
-    <div class="ath-section-head">
+@* ===================== Shop by room / category ===================== *@
+<section class="pl-section" aria-labelledby="cats-title">
+    <div class="pl-head">
         <div>
-            <div class="ath-eyebrow">@T["Find your style"]</div>
-            <h2>@T["Shop by room"]</h2>
+            <span class="pl-eyebrow">@T["Find your style"]</span>
+            <h2 id="cats-title" class="pl-title">@T["Shop by room"]</h2>
         </div>
+        <a class="pl-btn pl-btn--ghost pl-btn--sm" asp-area="" asp-controller="Catalog" asp-action="Index">
+            @T["View full catalog"] <partial name="_SiteIcon" model='"arrow-forward"' />
+        </a>
     </div>
-    <div class="ath-rooms-grid">
-        <a class="ath-room-pill" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-room="living">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M4 13V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4" />
-                    <path d="M2 13h20v5H2v-5Z" />
-                    <path d="M5 18v2M19 18v2" />
-                </svg>
-                <span>@T["Living Room"]</span>
-            </span>
-            <span>@(isArabic ? "←" : "→")</span>
-        </a>
 
-        <a class="ath-room-pill" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-room="bedroom">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7" />
-                    <path d="M3 15h18" />
-                    <path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" />
-                </svg>
-                <span>@T["Bedrooms"]</span>
-            </span>
-            <span>@(isArabic ? "←" : "→")</span>
-        </a>
-
-        <a class="ath-room-pill" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-room="dining">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M3 10h18" />
-                    <path d="M6 10v9M18 10v9" />
-                    <path d="M8 10V6h8v4" />
-                </svg>
-                <span>@T["Dining"]</span>
-            </span>
-            <span>@(isArabic ? "←" : "→")</span>
-        </a>
-
-        <a class="ath-room-pill" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-room="office">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="3" y="10" width="18" height="3" rx="1" />
-                    <path d="M6 13v7M18 13v7M9 10V6h6v4" />
-                </svg>
-                <span>@T["Office"]</span>
-            </span>
-            <span>@(isArabic ? "←" : "→")</span>
-        </a>
-
-        <a class="ath-room-pill" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z" />
-                    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
-                </svg>
-                <span>@T["Custom Pieces"]</span>
-            </span>
-            <span>@(isArabic ? "←" : "→")</span>
+    <div class="hm-cats">
+        @foreach (var category in categories)
+        {
+            <a class="hm-cat" asp-area="" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@category.Id">
+                <span class="hm-cat__icon"><partial name="_SiteIcon" model="CategoryIcon(category.Name)" /></span>
+                <span><strong>@category.Name</strong><small>@category.ProductCount.ToString("N0", culture) @T["pieces"]</small></span>
+                <span class="hm-cat__go"><partial name="_SiteIcon" model='"arrow-forward"' /></span>
+            </a>
+        }
+        <a class="hm-cat hm-cat--custom" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">
+            <span class="hm-cat__icon"><partial name="_SiteIcon" model='"sparkles"' /></span>
+            <span><strong>@T["Custom Pieces"]</strong><small>@T["Made to your size"]</small></span>
+            <span class="hm-cat__go"><partial name="_SiteIcon" model='"arrow-forward"' /></span>
         </a>
     </div>
 </section>
 
-<section class="ath-section">
-    <div class="ath-section-head">
+@* ===================== Featured furniture ===================== *@
+<section class="pl-section" aria-labelledby="featured-title">
+    <div class="pl-head">
         <div>
-            <div class="ath-eyebrow">@T["The marketplace edit"]</div>
-            <h2>@T["Featured furniture"]</h2>
+            <span class="pl-eyebrow">@T["The marketplace edit"]</span>
+            <h2 id="featured-title" class="pl-title">@T["Featured furniture"]</h2>
         </div>
-        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Catalog" asp-action="Index">
-            @T["View full catalog"] @(isArabic ? "←" : "→")
+        <a class="pl-btn pl-btn--ghost pl-btn--sm" asp-area="" asp-controller="Catalog" asp-action="Index">
+            @T["View full catalog"] <partial name="_SiteIcon" model='"arrow-forward"' />
         </a>
     </div>
 
-    @if (products.Count == 0)
+    @if (vm.Products.Count == 0)
     {
-        <p class="ath-card-meta">@T["No published products available yet."]</p>
+        <div class="pl-empty">@T["No published products available yet."]</div>
     }
     else
     {
-        <div class="ath-cards-grid">
-            @foreach (var product in products)
+        <div class="pc-grid">
+            @foreach (var product in vm.Products)
             {
-                var primaryImage = product.Images?
-                    .OrderBy(i => i.DisplayOrder)
-                    .FirstOrDefault()?.ImageUrl;
-                var imageUrl = ResolveMediaUrl(primaryImage, "~/images/sofa.jpg");
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</section>
 
-                var minPrice = product.Variants?.Count > 0
-                    ? product.Variants.Min(v => v.Price)
-                    : 0m;
+@* ===================== Custom manufacturing ===================== *@
+<section class="hm-custom hm-bleed" aria-labelledby="custom-title">
+    <div class="hm-wrap hm-custom__grid">
+        <div>
+            <span class="pl-eyebrow">@T["Custom Manufacturing"]</span>
+            <h2 id="custom-title" class="pl-title">@T["Can't find the right piece? Have it made."]</h2>
+            <p class="pl-sub">@T["Describe what you need and verified workshops send you their prices. You choose the offer you like."]</p>
+            <ul class="hm-checks">
+                <li><partial name="_SiteIcon" model='"check"' /> @T["Share your measurements, materials and budget."]</li>
+                <li><partial name="_SiteIcon" model='"check"' /> @T["Receive and compare quotes from several workshops."]</li>
+                <li><partial name="_SiteIcon" model='"check"' /> @T["Chat with the maker, then accept the best offer."]</li>
+            </ul>
+            <div class="hm-hero__actions">
+                <a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">
+                    @T["Request a custom piece"] <partial name="_SiteIcon" model='"arrow-forward"' />
+                </a>
+                <a class="pl-btn pl-btn--light pl-btn--lg" asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["Try the AI color preview"]</a>
+            </div>
+        </div>
 
-                <article class="ath-card">
-                    <a class="ath-card-thumb" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@product.Id">
-                        <img src="@imageUrl" alt="@product.Name" asp-append-version="true" />
-                        <div class="ath-card-badges">
-                            <span class="ath-badge">@T["Made in Damietta"]</span>
+        <div class="hm-spec" aria-label="@T["Example request"]">
+            <div class="hm-spec__top"><span>@T["Example request"]</span><partial name="_SiteIcon" model='"ruler"' /></div>
+            <div class="hm-spec__row"><span>@T["Piece"]</span><strong>@T["Oak bookshelf"]</strong></div>
+            <div class="hm-spec__row"><span>@T["Size"]</span><strong dir="ltr">240 × 180 cm</strong></div>
+            <div class="hm-spec__row"><span>@T["Material"]</span><strong>@T["Solid oak, walnut finish"]</strong></div>
+            <div class="hm-spec__row"><span>@T["Delivery"]</span><strong>@T["Damietta, Egypt"]</strong></div>
+            <div class="hm-spec__quote"><span>@T["Best quote received"]</span><strong>9,450 @T["EGP"]</strong></div>
+        </div>
+    </div>
+</section>
+
+@* ===================== How it works ===================== *@
+<section id="how-it-works" class="pl-section" aria-labelledby="how-title">
+    <div class="pl-head">
+        <div>
+            <span class="pl-eyebrow">@T["From workshop to home"]</span>
+            <h2 id="how-title" class="pl-title">@T["How it works"]</h2>
+        </div>
+    </div>
+    <div class="hm-steps">
+        <article class="hm-step">
+            <span class="hm-step__no" aria-hidden="true">01</span>
+            <span class="hm-step__icon"><partial name="_SiteIcon" model='"search"' /></span>
+            <h3>@T["Browse or request custom"]</h3>
+            <p>@T["Choose a piece from the catalog, or start with your own measurements and ideas."]</p>
+        </article>
+        <article class="hm-step">
+            <span class="hm-step__no" aria-hidden="true">02</span>
+            <span class="hm-step__icon"><partial name="_SiteIcon" model='"chat"' /></span>
+            <h3>@T["Chat and get quotes"]</h3>
+            <p>@T["Talk directly with verified workshops about finishes, lead times, and custom prices."]</p>
+        </article>
+        <article class="hm-step">
+            <span class="hm-step__no" aria-hidden="true">03</span>
+            <span class="hm-step__icon"><partial name="_SiteIcon" model='"truck"' /></span>
+            <h3>@T["Pay securely and receive"]</h3>
+            <p>@T["Pay by card and track delivery directly from the workshop."]</p>
+        </article>
+    </div>
+</section>
+
+@* ===================== Workshops ===================== *@
+<section class="pl-section" aria-labelledby="shops-title">
+    <div class="pl-head">
+        <div>
+            <span class="pl-eyebrow">@T["Meet the makers"]</span>
+            <h2 id="shops-title" class="pl-title">@T["Verified Athathi workshops"]</h2>
+        </div>
+        <a class="pl-btn pl-btn--ghost pl-btn--sm" asp-area="" asp-controller="Vendors" asp-action="Index">
+            @T["Explore workshops"] <partial name="_SiteIcon" model='"arrow-forward"' />
+        </a>
+    </div>
+
+    @if (vm.FeaturedWorkshops.Count == 0)
+    {
+        <div class="pl-empty">@T["No verified workshops available yet."]</div>
+    }
+    else
+    {
+        <div class="hm-shops">
+            @foreach (var workshop in vm.FeaturedWorkshops)
+            {
+                var logo = ResolveMedia(workshop.LogoUrl);
+                var count = vm.WorkshopProductCounts.GetValueOrDefault(workshop.Id);
+                <article class="hm-shop">
+                    <div class="hm-shop__head">
+                        <span class="hm-shop__logo" aria-hidden="true">
+                            @if (!string.IsNullOrEmpty(logo))
+                            {
+                                <img src="@logo" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                @(string.IsNullOrWhiteSpace(workshop.StoreName) ? "?" : workshop.StoreName.Trim()[..1].ToUpperInvariant())
+                            }
+                        </span>
+                        <div>
+                            <h3 class="hm-shop__name"><a asp-area="" asp-controller="Vendors" asp-action="Details" asp-route-id="@workshop.Id">@workshop.StoreName</a></h3>
+                            <div class="hm-shop__meta">
+                                <span><partial name="_SiteIcon" model='"pin"' /> @(string.IsNullOrWhiteSpace(workshop.Address) ? T["Damietta, Egypt"].Value : workshop.Address)</span>
+                                @if (workshop.AverageRating > 0)
+                                {
+                                    <span><span class="hm-shop__star" aria-hidden="true">★</span> @workshop.AverageRating.ToString("0.0", culture)</span>
+                                }
+                            </div>
                         </div>
-                    </a>
-                    <div class="ath-card-body">
-                        <a class="ath-chat-link" asp-area="" asp-controller="Chat" asp-action="Index" asp-route-vendorId="@product.VendorProfileId">
-                            💬 @T["Chat with vendor"]
-                        </a>
-                        <div class="ath-card-meta">@(product.VendorProfile?.StoreName ?? T["Damietta Workshop"].Value)</div>
-                        <a class="ath-card-title" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@product.Id">@product.Name</a>
-                        @if (minPrice > 0)
-                        {
-                            <div class="ath-card-price">@minPrice.ToString("N0", culture) EGP</div>
-                        }
-                        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Catalog" asp-action="Details" asp-route-id="@product.Id">@T["View piece"]</a>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(workshop.Description))
+                    {
+                        <p class="hm-shop__desc">@workshop.Description</p>
+                    }
+                    <div class="hm-shop__foot">
+                        <span><b>@count.ToString("N0", culture)</b> @T["pieces"]</span>
+                        <span class="hm-shop__link">@T["View store"] <partial name="_SiteIcon" model='"arrow-forward"' /></span>
                     </div>
                 </article>
             }
@@ -183,82 +277,41 @@
     }
 </section>
 
-<section id="how-it-works" class="ath-section">
-    <div class="ath-how">
-        <div class="ath-eyebrow">@T["From workshop to home"]</div>
-        <h2 style="margin:0;color:#fff;">@T["How it works"]</h2>
-        <div class="ath-how-grid">
-            <div class="ath-how-step">
-                <b>01</b>
-                <h3>@T["Browse or request custom"]</h3>
-                <p style="margin:0;">@T["Choose a piece from the catalog, or start with your own measurements and ideas."]</p>
-            </div>
-            <div class="ath-how-step">
-                <b>02</b>
-                <h3>@T["Chat and get quotes"]</h3>
-                <p style="margin:0;">@T["Talk directly with verified workshops about finishes, lead times, and custom prices."]</p>
-            </div>
-            <div class="ath-how-step">
-                <b>03</b>
-                <h3>@T["Pay securely and receive"]</h3>
-                <p style="margin:0;">@T["Pay by card and track delivery directly from the workshop."]</p>
+@* ===================== Customer reviews (only when real approved reviews exist) ===================== *@
+@if (vm.Reviews.Count > 0)
+{
+    <section class="pl-section" aria-labelledby="reviews-title">
+        <div class="pl-head">
+            <div>
+                <span class="pl-eyebrow">@T["What customers say"]</span>
+                <h2 id="reviews-title" class="pl-title">@T["Loved by our customers"]</h2>
             </div>
         </div>
-    </div>
-</section>
-
-<section class="ath-section">
-    <div class="ath-section-head">
-        <div>
-            <div class="ath-eyebrow">@T["Meet the makers"]</div>
-            <h2>@T["Verified Athathi workshops"]</h2>
-        </div>
-        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Vendors" asp-action="Index">
-            @T["Explore workshops"] @(isArabic ? "←" : "→")
-        </a>
-    </div>
-
-    @if (workshops.Count == 0)
-    {
-        <p class="ath-card-meta">@T["No verified workshops available yet."]</p>
-    }
-    else
-    {
-        <div class="ath-workshops-grid">
-            @foreach (var workshop in workshops)
+        <div class="hm-quotes">
+            @foreach (var review in vm.Reviews)
             {
-                var locationText = string.IsNullOrWhiteSpace(workshop.Address) ? T["Damietta, Egypt"].Value : workshop.Address;
-                if (workshop.AverageRating > 0)
-                {
-                    locationText += $" • ★ {workshop.AverageRating.ToString("0.0", culture)}";
-                }
-
-                <div class="ath-workshop-card">
-                    <div class="ath-workshop-head">
-                        <span class="ath-workshop-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 21h18" />
-                                <path d="M5 21V10l7-5 7 5v11" />
-                                <path d="M9 21v-6h6v6" />
-                                <path d="M10 11h4" />
-                            </svg>
-                        </span>
-                        <div class="ath-workshop-title-wrap">
-                            <strong class="ath-workshop-name">@workshop.StoreName</strong>
-                            <span class="ath-card-meta">@locationText</span>
-                        </div>
-                    </div>
-                    @if (!string.IsNullOrWhiteSpace(workshop.Description))
-                    {
-                        <p class="ath-card-meta" style="margin:0;">@workshop.Description</p>
-                    }
-                    <div style="display:flex;gap:8px;margin-top:auto;">
-                        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Vendors" asp-action="Details" asp-route-id="@workshop.Id">
-                            @T["View store"] @(isArabic ? "←" : "→")
-                        </a>
-                    </div>
-                </div>
+                <figure class="hm-quote">
+                    <div class="hm-quote__stars" role="img" aria-label="@review.Rating / 5">@(new string('★', review.Rating))@(new string('☆', Math.Max(0, 5 - review.Rating)))</div>
+                    <blockquote>@review.Comment</blockquote>
+                    <figcaption>
+                        <span><b>@review.CustomerName</b><a asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@review.ProductId">@review.ProductName</a></span>
+                    </figcaption>
+                </figure>
             }
         </div>
-    }
-</section>
+    </section>
+}
+
+@* ===================== Sell with us ===================== *@
+@if (!isVendor && !isAdmin)
+{
+    <section class="hm-sell" aria-labelledby="sell-title">
+        <div>
+            <h2 id="sell-title">@T["Own a workshop or showroom?"]</h2>
+            <p>@T["Open your store on Athathi, upload your documents once, and start receiving orders and custom requests."]</p>
+        </div>
+        <div class="hm-sell__actions">
+            <a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="" asp-controller="Account" asp-action="RegisterVendor">@T["Join as a Vendor"]</a>
+        </div>
+    </section>
+}

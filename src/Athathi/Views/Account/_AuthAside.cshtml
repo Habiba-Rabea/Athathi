@@ -1,0 +1,18 @@
+@* The brand panel on the left of the sign-in and register cards. Model: the headline. *@
+@model string
+<aside class="au__aside">
+    <a class="pl-brand" asp-area="" asp-controller="Home" asp-action="Index">
+        <span class="pl-brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" /><path d="M4 12h16v5H4z" /><path d="M6 17v2M18 17v2" />
+            </svg>
+        </span>
+        <span>@T["Athathi"]</span>
+    </a>
+    <h2 class="au__aside-title">@Model</h2>
+    <ul class="au__points">
+        <li><partial name="_SiteIcon" model='"check"' /> @T["Original pieces from verified Damietta workshops."]</li>
+        <li><partial name="_SiteIcon" model='"check"' /> @T["Chat directly with makers and get custom quotes."]</li>
+        <li><partial name="_SiteIcon" model='"check"' /> @T["Pay securely by card and track every delivery."]</li>
+    </ul>
+</aside>

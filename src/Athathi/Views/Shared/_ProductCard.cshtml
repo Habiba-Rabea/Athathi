@@ -1,0 +1,62 @@
+@* One product tile. Used on the home page and on a workshop's page. *@
+@model Athathi.Models.ViewModels.Home.ProductTileViewModel
+@using System.Globalization
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var raw = Model.ImageUrl;
+    var imageUrl = string.IsNullOrWhiteSpace(raw) ? Url.Content("~/images/sofa.jpg")
+        : raw.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? raw
+        : Url.Content("~/" + raw.TrimStart('~', '/'));
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+<article class="pc">
+    <div class="pc__media">
+        <img src="@imageUrl" alt="@Model.Name" loading="lazy" width="640" height="480" />
+        <div class="pc__badges">
+            @if (Model.IsNew)
+            {
+                <span class="pc__badge pc__badge--new">@T["New"]</span>
+            }
+            @if (Model.IsCustomizable)
+            {
+                <span class="pc__badge">@T["Customizable"]</span>
+            }
+        </div>
+    </div>
+    <div class="pc__body">
+        <span class="pc__vendor">@Model.VendorName</span>
+        <h3 class="pc__title"><a asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></h3>
+        @if (Model.ReviewCount > 0)
+        {
+            <span class="pc__rating" aria-label="@Model.Rating.ToString("0.0", culture) / 5">
+                <span class="pc__star" aria-hidden="true">★</span> @Model.Rating.ToString("0.0", culture) <small>(@Model.ReviewCount)</small>
+            </span>
+        }
+        <div class="pc__foot">
+            <div class="pc__price">
+                @if (Model.Price > 0)
+                {
+                    <small>@T["From"]</small>
+                    <strong>@Model.Price.ToString("N0", culture) @T["EGP"]</strong>
+                }
+                else
+                {
+                    <small>@T["Price on request"]</small>
+                }
+            </div>
+            @if (isAuthenticated)
+            {
+                <form method="post" asp-area="" asp-controller="Chat" asp-action="Start">
+                    <input type="hidden" name="vendorProfileId" value="@Model.VendorProfileId" />
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <button class="pc__chat" type="submit" title="@T["Chat with vendor"]" aria-label="@T["Chat with vendor"]"><partial name="_SiteIcon" model='"chat"' /></button>
+                </form>
+            }
+            else
+            {
+                <a class="pc__chat" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" title="@T["Chat with vendor"]" aria-label="@T["Chat with vendor"]"><partial name="_SiteIcon" model='"chat"' /></a>
+            }
+        </div>
+    </div>
+</article>

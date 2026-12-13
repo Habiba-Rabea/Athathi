@@ -1,0 +1,78 @@
+@* Footer of every public page. Every link points to a page that exists. *@
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isVendor = User.IsInRole("Vendor");
+    var isCustomer = User.IsInRole("Customer");
+}
+<footer class="pl-footer">
+    <div class="pl-footer__inner">
+        <div class="pl-footer__grid">
+            <div>
+                <a class="pl-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="pl-brand__mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" /><path d="M4 12h16v5H4z" /><path d="M6 17v2M18 17v2" />
+                        </svg>
+                    </span>
+                    <span>@T["Athathi"]</span>
+                </a>
+                <p class="pl-footer__about">@T["Handcrafted furniture directly from Damietta's workshops and showrooms."]</p>
+            </div>
+
+            <div>
+                <h2>@T["Marketplace"]</h2>
+                <ul>
+                    <li><a asp-area="" asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a></li>
+                    <li><a asp-area="" asp-controller="Vendors" asp-action="Index">@T["Workshops & Showrooms"]</a></li>
+                    <li><a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a></li>
+                    <li><a asp-area="" asp-controller="CustomDesign" asp-action="Index">@T["AI color preview"]</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h2>@T["Your account"]</h2>
+                <ul>
+                    @if (isAuthenticated)
+                    {
+                        @if (isCustomer)
+                        {
+                            <li><a asp-area="Customer" asp-controller="Dashboard" asp-action="Index">@T["Customer Dashboard"]</a></li>
+                            <li><a asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a></li>
+                        }
+                        <li><a asp-area="" asp-controller="Chat" asp-action="Index">@T["Messages"]</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-area="" asp-controller="Account" asp-action="Login">@T["Log in"]</a></li>
+                        <li><a asp-area="" asp-controller="Account" asp-action="Register">@T["Create account"]</a></li>
+                    }
+                    <li><a asp-area="" asp-controller="Checkout" asp-action="Index">@T["Cart"]</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h2>@T["For workshops"]</h2>
+                <ul>
+                    @if (isVendor)
+                    {
+                        <li><a asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">@T["Vendor Dashboard"]</a></li>
+                    }
+                    else if (!isAuthenticated)
+                    {
+                        <li><a asp-area="" asp-controller="Account" asp-action="RegisterVendor">@T["Join as a Vendor"]</a></li>
+                    }
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">@T["How it works"]</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="pl-footer__bar">
+            <span>© @DateTime.UtcNow.Year @T["Athathi"]</span>
+            <div class="pl-footer__trust">
+                <span><partial name="_SiteIcon" model='"shield"' /> @T["Verified local makers"]</span>
+                <span><partial name="_SiteIcon" model='"truck"' /> @T["Direct workshop delivery"]</span>
+                <span><partial name="_SiteIcon" model='"card"' /> @T["Secure card payment"]</span>
+            </div>
+        </div>
+    </div>
+</footer>

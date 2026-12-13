@@ -1,0 +1,78 @@
+@model Athathi.Models.ViewModels.Home.WorkshopListViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = T["Workshops & Showrooms"].Value;
+    ViewData["Description"] = T["Meet the verified workshops and showrooms behind every piece."].Value;
+    var culture = CultureInfo.CurrentUICulture;
+    string Media(string? raw) => string.IsNullOrWhiteSpace(raw) ? string.Empty
+        : raw.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? raw : Url.Content("~/" + raw.TrimStart('~', '/'));
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<section class="pl-section" aria-labelledby="page-title">
+    <div class="pl-head">
+        <div>
+            <span class="pl-eyebrow">@T["Meet the makers"]</span>
+            <h1 id="page-title" class="pl-title">@T["Workshops & Showrooms"]</h1>
+            <p class="pl-sub">@T["Every workshop is reviewed by our team before it can sell on Athathi."]</p>
+        </div>
+        <form class="pl-search pl-search--page" method="get" role="search" asp-area="" asp-controller="Vendors" asp-action="Index">
+            <partial name="_SiteIcon" model='"search"' />
+            <input type="search" name="search" value="@Model.Search" placeholder="@T["Search workshops..."]" aria-label="@T["Search workshops..."]" />
+        </form>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="pl-empty">@T["No verified workshops available yet."]</div>
+    }
+    else
+    {
+        <div class="hm-shops">
+            @foreach (var workshop in Model.Items)
+            {
+                var logo = Media(workshop.LogoUrl);
+                <article class="hm-shop">
+                    <div class="hm-shop__head">
+                        <span class="hm-shop__logo" aria-hidden="true">
+                            @if (!string.IsNullOrEmpty(logo)) { <img src="@logo" alt="" loading="lazy" /> }
+                            else { @(string.IsNullOrWhiteSpace(workshop.StoreName) ? "?" : workshop.StoreName.Trim()[..1].ToUpperInvariant()) }
+                        </span>
+                        <div>
+                            <h2 class="hm-shop__name"><a asp-area="" asp-controller="Vendors" asp-action="Details" asp-route-id="@workshop.Id">@workshop.StoreName</a></h2>
+                            <div class="hm-shop__meta">
+                                <span><partial name="_SiteIcon" model='"pin"' /> @(string.IsNullOrWhiteSpace(workshop.Address) ? T["Damietta, Egypt"].Value : workshop.Address)</span>
+                                @if (workshop.AverageRating > 0)
+                                {
+                                    <span><span class="hm-shop__star" aria-hidden="true">★</span> @workshop.AverageRating.ToString("0.0", culture)</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(workshop.Description)) { <p class="hm-shop__desc">@workshop.Description</p> }
+                    <div class="hm-shop__foot">
+                        <span><b>@workshop.ProductCount.ToString("N0", culture)</b> @T["pieces"]</span>
+                        <span class="hm-shop__link">@T["View store"] <partial name="_SiteIcon" model='"arrow-forward"' /></span>
+                    </div>
+                </article>
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pl-pager" aria-label="@T["Pages"]">
+                @if (Model.Page > 1)
+                {
+                    <a class="pl-btn pl-btn--ghost pl-btn--sm" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)"><partial name="_SiteIcon" model='"arrow-back"' /> @T["Previous"]</a>
+                }
+                <span>@Model.Page / @Model.TotalPages</span>
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a class="pl-btn pl-btn--ghost pl-btn--sm" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">@T["Next"] <partial name="_SiteIcon" model='"arrow-forward"' /></a>
+                }
+            </nav>
+        }
+    }
+</section>

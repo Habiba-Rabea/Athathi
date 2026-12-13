@@ -5,141 +5,125 @@
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     var culture = CultureInfo.CurrentUICulture;
     var reasons = new[] { "Damaged", "Wrong item", "Not as described", "Changed my mind", "Other" };
+
+    var notice = new NoticeModel(
+        T["Shipping & Return Coordination"].Value,
+        T["Select the exact order and item quantities below, and coordinate return pickup shipping with the workshop via chat."].Value);
+    var noOrders = new EmptyStateModel(T["No delivered order is inside the return window right now."].Value,
+        T["My orders"].Value, "Index", "Orders");
 }
 
-<section class="ath-section">
-    <div class="ath-section-head">
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
         <div>
             <div class="ath-eyebrow">• @T["Returns & Refunds"]</div>
-            <h2>@T["Ask for a return"]</h2>
-            <p class="ath-card-meta" style="margin:4px 0 0;">
-                @T["Choose a delivered order and the pieces you want to send back."]
-            </p>
+            <h1 id="page-title" class="cx-title">@T["Ask for a return"]</h1>
+            <p class="ath-card-meta cx-lead">@T["Choose a delivered order and the pieces you want to send back."]</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Returns"]</a>
-        </div>
-    </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Chat with Vendor"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["Returns"]
+            </a>
+        </nav>
+    </header>
 
-    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
-        <strong>🚚 @T["Shipping & Return Coordination"]</strong>
-        <p class="ath-card-meta" style="margin:4px 0 0;">
-            @T["Select the exact order and item quantities below, and coordinate return pickup shipping with the workshop via chat."]
-        </p>
-    </div>
+    <partial name="_Notice" model="notice" />
 
     @if (Model.Orders.Count == 0)
     {
-        <div class="ath-workshop-card" style="padding:24px;">
-            <p class="ath-card-meta" style="margin:0 0 12px;">@T["No delivered order is inside the return window right now."]</p>
-            <a class="ath-btn ath-btn-ghost" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["My orders"]</a>
-        </div>
+        <partial name="_EmptyState" model="noOrders" />
     }
     else
     {
-        <form method="post" asp-action="Create" style="display:flex;flex-direction:column;gap:20px;">
-            @Html.AntiForgeryToken()
+        <form method="post" asp-action="Create" class="cx-page">
+            <partial name="_Validation" />
 
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div class="ath-workshop-card" style="border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
-                    <div asp-validation-summary="ModelOnly"></div>
-                </div>
-            }
+            <section class="ath-workshop-card cx-panel" aria-labelledby="order-title">
+                <h2 id="order-title" class="cx-panel__title">1. @T["The order"]</h2>
+                <p class="cx-hint">@T["Pick the order, then enter how many of each piece you are sending back."]</p>
 
-            <div class="ath-workshop-card" style="padding:20px;">
-                <h3 style="margin-top:0;">1. @T["The order"]</h3>
-                <div class="table-wrap">
-                    <table class="table" style="margin:0;">
-                        <thead>
-                            <tr>
-                                <th style="width:40px;"></th>
-                                <th>@T["Order"]</th>
-                                <th>@T["Vendor"]</th>
-                                <th>@T["Delivered at"]</th>
-                                <th>@T["Returns until"]</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var order in Model.Orders)
-                            {
-                                <tr>
-                                    <td><input type="radio" name="OrderId" value="@order.Id" required checked="@(Model.OrderId == order.Id)" /></td>
-                                    <td><strong>#@order.OrderNumber</strong></td>
-                                    <td>@order.VendorName</td>
-                                    <td>@order.DeliveredAt.ToLocalTime().ToString("dd MMM yyyy", culture)</td>
-                                    <td>@(order.WindowEndsAt?.ToLocalTime().ToString("dd MMM yyyy", culture) ?? "—")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                <div class="cx-choices">
+                    @foreach (var order in Model.Orders)
+                    {
+                        <div class="cx-choice">
+                            <label class="cx-choice__head">
+                                <input type="radio" name="OrderId" value="@order.Id" required checked="@(Model.OrderId == order.Id || Model.Orders.Count == 1)" />
+                                <span class="cx-choice__title">
+                                    <strong>#@order.OrderNumber &middot; @order.VendorName</strong>
+                                    <span class="ath-card-meta">
+                                        @T["Delivered at"]: @order.DeliveredAt.ToLocalTime().ToString("dd MMM yyyy", culture)
+                                        &middot; @T["Returns until"]: @(order.WindowEndsAt?.ToLocalTime().ToString("dd MMM yyyy", culture) ?? "—")
+                                    </span>
+                                </span>
+                            </label>
 
-            <div class="ath-workshop-card" style="padding:20px;">
-                <h3 style="margin-top:0;">2. @T["The pieces"]</h3>
-                @foreach (var order in Model.Orders)
-                {
-                    <div style="margin-bottom:16px;">
-                        <div style="font-weight:600;margin-bottom:8px;">#@order.OrderNumber — @order.VendorName</div>
-                        <div class="table-wrap">
-                            <table class="table" style="margin:0;">
-                                <thead>
-                                    <tr>
-                                        <th>@T["Piece"]</th>
-                                        <th>@T["Ordered"]</th>
-                                        <th>@T["Return quantity"]</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in order.Items)
-                                    {
-                                        <tr>
-                                            <td>
-                                                <strong>@item.Name</strong>
-                                                @if (!string.IsNullOrWhiteSpace(item.Variant))
-                                                {
-                                                    <div class="ath-card-meta">@item.Variant</div>
-                                                }
-                                            </td>
-                                            <td>@item.OrderedQuantity</td>
-                                            <td>
-                                                <input type="number" name="qty_@item.OrderItemId" min="0" max="@item.OrderedQuantity" value="0" class="form-control" style="width:96px;" />
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                            <div class="cx-choice__body">
+                                <div class="ath-table-wrap">
+                                    <table class="ath-table">
+                                        <caption class="cx-sr-only">@T["The pieces"] #@order.OrderNumber</caption>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">@T["Piece"]</th>
+                                                <th scope="col">@T["Ordered"]</th>
+                                                <th scope="col">@T["Return quantity"]</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in order.Items)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@item.Name</strong>
+                                                        @if (!string.IsNullOrWhiteSpace(item.Variant))
+                                                        {
+                                                            <div class="ath-card-meta">@item.Variant</div>
+                                                        }
+                                                    </td>
+                                                    <td>@item.OrderedQuantity</td>
+                                                    <td>
+                                                        <input type="number" name="qty_@item.OrderItemId" min="0" max="@item.OrderedQuantity" value="0"
+                                                               class="ath-input cx-qty" aria-label="@T["Return quantity"] - @item.Name" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                }
-            </div>
-
-            <div class="ath-workshop-card" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
-                <h3 style="margin:0;">3. @T["Why?"]</h3>
-
-                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                    <span style="font-weight:600;">@T["Reason"]</span>
-                    <select name="Reason" required class="form-control">
-                        <option value="">@T["Choose a reason"]</option>
-                        @foreach (var reason in reasons)
-                        {
-                            <option value="@reason" selected="@(Model.Reason == reason)">@T[reason]</option>
-                        }
-                    </select>
-                </label>
-
-                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                    <span style="font-weight:600;">@T["Describe the problem"]</span>
-                    <textarea name="Description" rows="4" required maxlength="1000" class="form-control">@Model.Description</textarea>
-                </label>
-
-                <div style="display:flex;gap:10px;padding-top:4px;flex-wrap:wrap;">
-                    <button class="ath-btn ath-btn-brass" type="submit">@T["Send the request"]</button>
-                    <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Cancel"]</a>
+                    }
                 </div>
-            </div>
+            </section>
+
+            <section class="ath-workshop-card cx-panel" aria-labelledby="why-title">
+                <h2 id="why-title" class="cx-panel__title">2. @T["Why?"]</h2>
+
+                <div class="cx-form">
+                    <div class="ath-field">
+                        <label for="Reason">@T["Reason"]</label>
+                        <select id="Reason" name="Reason" required class="ath-input">
+                            <option value="">@T["Choose a reason"]</option>
+                            @foreach (var reason in reasons)
+                            {
+                                <option value="@reason" selected="@(Model.Reason == reason)">@T[reason]</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="ath-field">
+                        <label for="Description">@T["Describe the problem"]</label>
+                        <textarea id="Description" name="Description" rows="4" required maxlength="1000" class="ath-input ath-textarea">@Model.Description</textarea>
+                    </div>
+
+                    <div class="cx-form-actions">
+                        <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Send the request"]</button>
+                        <a class="ath-btn ath-btn-ghost cx-btn-md" asp-action="Index">@T["Cancel"]</a>
+                    </div>
+                </div>
+            </section>
         </form>
     }
 </section>

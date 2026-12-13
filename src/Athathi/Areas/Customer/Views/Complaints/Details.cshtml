@@ -6,29 +6,32 @@
     var culture = CultureInfo.CurrentUICulture;
 }
 
-<section class="ath-section">
-    <div class="ath-section-head">
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
         <div>
             <div class="ath-eyebrow">• @T["Complaint Details"]</div>
-            <h2>@Model.Subject</h2>
-            <p class="ath-card-meta" style="margin:4px 0 0;">
-                @Model.Type &middot; @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)
+            <h1 id="page-title" class="cx-title">@Model.Subject</h1>
+            <p class="ath-card-meta cx-meta-line">
+                <span>@T[Model.Type.ToString()]</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)</span>
+                <partial name="_StatusBadge" model="Model.Status.ToString()" />
             </p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Complaints"]</a>
-        </div>
-    </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Chat with Vendor"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["Complaints"]
+            </a>
+        </nav>
+    </header>
 
-    <div class="ath-workshop-card" style="max-width:760px;padding:24px;">
-        <dl class="kv">
+    <div class="ath-workshop-card cx-panel--form cx-panel--form-wide">
+        <dl class="ath-kv">
             <dt>@T["Status"]</dt>
-            <dd>
-                <span class="ath-badge status-@Model.Status.ToString().ToLowerInvariant()">
-                    @T[Model.Status.ToString()]
-                </span>
-            </dd>
+            <dd><partial name="_StatusBadge" model="Model.Status.ToString()" /></dd>
 
             <dt>@T["Description"]</dt>
             <dd>@Model.Description</dd>
@@ -36,11 +39,13 @@
             @if (Model.Attachments.Count > 0)
             {
                 <dt>@T["Attachments"]</dt>
-                <dd style="display:flex;gap:10px;flex-wrap:wrap;">
-                    @foreach (var attachment in Model.Attachments)
-                    {
-                        <a class="ath-btn ath-btn-ghost ath-btn-sm" href="@attachment.FileUrl" target="_blank">@T["Attachment"]</a>
-                    }
+                <dd>
+                    <div class="ath-actions">
+                        @foreach (var attachment in Model.Attachments)
+                        {
+                            <a class="ath-btn ath-btn-ghost ath-btn-sm" href="@attachment.FileUrl" target="_blank" rel="noopener">@T["Attachment"]</a>
+                        }
+                    </div>
                 </dd>
             }
 

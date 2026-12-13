@@ -34,7 +34,7 @@ public class ComplaintsController : Controller
         {
             if (file.Length == 0) continue;
             var saved = await _files.SavePublicImageAsync(file, "complaints");
-            if (!saved.Ok) { ModelState.AddModelError(string.Empty, saved.Error!); return View(); }
+            if (!saved.Ok) { ModelState.AddModelError(string.Empty, saved.Error!); return BackToForm(type, subject, description); }
             urls.Add(saved.Url!);
             types.Add(file.ContentType.StartsWith("image/") ? "image" : "file");
         }
@@ -48,8 +48,17 @@ public class ComplaintsController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            return View();
+            return BackToForm(type, subject, description);
         }
+    }
+
+    // Shows the form again with the values the customer already typed.
+    private IActionResult BackToForm(string type, string subject, string description)
+    {
+        ViewData["Type"] = type;
+        ViewData["Subject"] = subject;
+        ViewData["Description"] = description;
+        return View();
     }
 
     public async Task<IActionResult> Details(Guid id)

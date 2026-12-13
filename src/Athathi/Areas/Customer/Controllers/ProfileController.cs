@@ -35,7 +35,7 @@ public class ProfileController : Controller
             if (!saved.Ok)
             {
                 ModelState.AddModelError(string.Empty, saved.Error!);
-                return View(await _accounts.GetCustomerProfileAsync(CurrentUserId));
+                return await BackWithValuesAsync(fullName, phoneNumber);
             }
             avatarUrl = saved.Url;
         }
@@ -44,10 +44,20 @@ public class ProfileController : Controller
         if (!ok)
         {
             ModelState.AddModelError(string.Empty, error!);
-            return View(await _accounts.GetCustomerProfileAsync(CurrentUserId));
+            return await BackWithValuesAsync(fullName, phoneNumber);
         }
 
         TempData["Success"] = "Your profile was saved.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // Shows the form again with the name and phone the customer already typed (the picture and email stay as saved).
+    private async Task<IActionResult> BackWithValuesAsync(string fullName, string? phoneNumber)
+    {
+        var profile = await _accounts.GetCustomerProfileAsync(CurrentUserId);
+        if (profile is null) return NotFound();
+        profile.FullName = fullName;
+        profile.PhoneNumber = phoneNumber;
+        return View(profile);
     }
 }

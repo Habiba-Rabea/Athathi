@@ -50,7 +50,7 @@ public class ReviewsController : Controller
             if (!saved.Ok)
             {
                 ModelState.AddModelError(string.Empty, saved.Error!);
-                return await BackToFormAsync(productId);
+                return await BackToFormAsync(productId, rating, comment);
             }
             imageUrls.Add(saved.Url!);
         }
@@ -64,15 +64,15 @@ public class ReviewsController : Controller
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            return await BackToFormAsync(productId);
+            return await BackToFormAsync(productId, rating, comment);
         }
     }
 
-    private async Task<IActionResult> BackToFormAsync(Guid productId)
+    private async Task<IActionResult> BackToFormAsync(Guid productId, byte rating, string? comment)
     {
         var product = await _products.GetAsync(productId);
         if (product is null) return NotFound();
         ViewBag.Product = product;
-        return View(new Review { ProductId = productId });
+        return View(new Review { ProductId = productId, Rating = rating, Comment = comment });
     }
 }

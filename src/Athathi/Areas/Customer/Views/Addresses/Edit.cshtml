@@ -4,61 +4,26 @@
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
 }
 
-<section class="ath-section">
-    <div class="ath-section-head">
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
         <div>
             <div class="ath-eyebrow">• @T["Delivery"]</div>
-            <h2>@T["Edit the address"]</h2>
+            <h1 id="page-title" class="cx-title">@T["Edit the address"]</h1>
         </div>
-        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Addresses"]</a>
-    </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+            <partial name="_Icon" model='"arrow-back"' /> @T["Addresses"]
+        </a>
+    </header>
 
-    @if (TempData["Error"] is string errorMessage)
-    {
-        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
-            <strong>! @T[errorMessage]</strong>
-        </div>
-    }
+    <partial name="_Flash" />
 
-    <div class="ath-workshop-card" style="max-width:640px;padding:24px;">
-        <form method="post" asp-action="Edit" style="display:flex;flex-direction:column;gap:14px;">
-            @Html.AntiForgeryToken()
+    <div class="ath-workshop-card cx-panel--form">
+        <form method="post" asp-action="Edit" class="cx-form">
             <input type="hidden" name="Id" value="@Model.Id" />
-
-            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-weight:600;">@T["City"]</span>
-                <input name="City" value="@Model.City" required maxlength="100" class="form-control" />
-            </label>
-
-            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-weight:600;">@T["Area"]</span>
-                <input name="Area" value="@Model.Area" required maxlength="100" class="form-control" />
-            </label>
-
-            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-weight:600;">@T["Street"]</span>
-                <input name="Street" value="@Model.Street" required maxlength="200" class="form-control" />
-            </label>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                    <span style="font-weight:600;">@T["Building number"]</span>
-                    <input name="BuildingNumber" value="@Model.BuildingNumber" required maxlength="20" class="form-control" />
-                </label>
-                <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                    <span style="font-weight:600;">@T["Apartment (optional)"]</span>
-                    <input name="ApartmentNumber" value="@Model.ApartmentNumber" maxlength="20" class="form-control" />
-                </label>
-            </div>
-
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                <input type="checkbox" name="IsDefault" value="true" checked="@Model.IsDefault" />
-                <span>@T["Use as the default address"]</span>
-            </label>
-
-            <div style="display:flex;gap:10px;padding-top:6px;">
-                <button class="ath-btn ath-btn-brass" type="submit">@T["Save"]</button>
-                <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Cancel"]</a>
+            <partial name="_AddressFields" model="Model" />
+            <div class="cx-form-actions">
+                <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Save"]</button>
+                <a class="ath-btn ath-btn-ghost cx-btn-md" asp-action="Index">@T["Cancel"]</a>
             </div>
         </form>
     </div>

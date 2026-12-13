@@ -58,8 +58,9 @@ public class AddressesController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
-        TempData[await _addresses.DeleteAsync(id, CurrentUserId) ? "Success" : "Error"] =
-            "The address was removed.";
+        var removed = await _addresses.DeleteAsync(id, CurrentUserId);
+        TempData[removed ? "Success" : "Error"] =
+            removed ? "The address was removed." : "The address could not be removed.";
         return RedirectToAction(nameof(Index));
     }
 

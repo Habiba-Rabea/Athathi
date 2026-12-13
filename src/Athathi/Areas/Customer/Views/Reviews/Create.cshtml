@@ -3,53 +3,51 @@
     var product = ViewBag.Product as Athathi.Models.Entities.Catalog.Product;
     ViewData["Title"] = T["Write a review"].Value;
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var selectedRating = Model.Rating is >= 1 and <= 5 ? (int)Model.Rating : 5;
 }
 
-<section class="ath-section">
-    <div class="ath-section-head">
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
         <div>
             <div class="ath-eyebrow">• @T["Feedback"]</div>
-            <h2>@T["Write a review"]</h2>
-            <p class="ath-card-meta" style="margin:4px 0 0;">@product?.Name</p>
+            <h1 id="page-title" class="cx-title">@T["Write a review"]</h1>
+            <p class="ath-card-meta cx-lead">@product?.Name</p>
         </div>
-        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["My reviews"]</a>
-    </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+            <partial name="_Icon" model='"arrow-back"' /> @T["My reviews"]
+        </a>
+    </header>
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
-            <div asp-validation-summary="All"></div>
-        </div>
-    }
+    <partial name="_Validation" />
 
-    <div class="ath-workshop-card" style="max-width:660px;padding:24px;">
-        <form method="post" enctype="multipart/form-data" asp-action="Create" asp-route-productId="@Model.ProductId" style="display:flex;flex-direction:column;gap:14px;">
-            @Html.AntiForgeryToken()
+    <div class="ath-workshop-card cx-panel--form">
+        <form method="post" enctype="multipart/form-data" asp-action="Create" asp-route-productId="@Model.ProductId" class="cx-form">
             <input type="hidden" name="productId" value="@Model.ProductId" />
 
-            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-weight:600;">@T["Rating"]</span>
-                <select id="rating" name="rating" class="form-control">
+            <fieldset class="ath-field">
+                <legend class="cx-legend">@T["Rating"]</legend>
+                <div class="cx-stars">
                     @for (var i = 5; i >= 1; i--)
                     {
-                        <option value="@i">@i / 5</option>
+                        <input type="radio" id="rating-@i" name="rating" value="@i" checked="@(i == selectedRating)" required />
+                        <label for="rating-@i" title="@i / 5"><span class="cx-sr-only">@i / 5</span>★</label>
                     }
-                </select>
-            </label>
+                </div>
+            </fieldset>
 
-            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-weight:600;">@T["Comment"]</span>
-                <textarea id="comment" name="comment" rows="5" class="form-control" placeholder="@T["What did you like or dislike?"]"></textarea>
-            </label>
+            <div class="ath-field">
+                <label for="comment">@T["Comment"]</label>
+                <textarea id="comment" name="comment" rows="5" class="ath-input ath-textarea" placeholder="@T["What did you like or dislike?"]">@Model.Comment</textarea>
+            </div>
 
-            <label class="field" style="display:flex;flex-direction:column;gap:6px;">
-                <span style="font-weight:600;">@T["Photos (optional)"]</span>
-                <input type="file" id="images" name="images" accept="image/*" multiple class="form-control" />
-            </label>
+            <div class="ath-field">
+                <label for="images">@T["Photos (optional)"]</label>
+                <input type="file" id="images" name="images" accept="image/*" multiple class="ath-input" />
+            </div>
 
-            <div style="display:flex;gap:10px;padding-top:6px;flex-wrap:wrap;">
-                <button class="ath-btn ath-btn-brass" type="submit">@T["Send for approval"]</button>
-                <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Cancel"]</a>
+            <div class="cx-form-actions">
+                <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Send for approval"]</button>
+                <a class="ath-btn ath-btn-ghost cx-btn-md" asp-action="Index">@T["Cancel"]</a>
             </div>
         </form>
     </div>

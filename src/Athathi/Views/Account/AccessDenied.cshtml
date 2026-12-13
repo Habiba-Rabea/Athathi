@@ -1,7 +1,13 @@
 @* Shown when a signed-in user opens a page their role is not allowed to see. No logic. *@
 @{ ViewData["Title"] = T["Access denied"].Value; }
-<div class="auth">
-    <h1>@T["Not allowed"]</h1>
-    <p>@T["Your account does not have access to this page."]</p>
-    <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">@T["Back to home"]</a>
-</div>
+
+<section class="au" aria-labelledby="au-title">
+    <div class="au__card au__card--narrow">
+        <div class="au__main au__state">
+            <div><span class="au__icon"><partial name="_SiteIcon" model='"lock"' /></span></div>
+            <h1 id="au-title" class="au__title">@T["Not allowed"]</h1>
+            <p class="au__lead">@T["Your account does not have access to this page."]</p>
+            <a class="pl-btn pl-btn--brass" asp-area="" asp-controller="Home" asp-action="Index">@T["Back to home"]</a>
+        </div>
+    </div>
+</section>

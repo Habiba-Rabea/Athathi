@@ -1,0 +1,8 @@
+@model EmptyStateModel
+<div class="ath-workshop-card cx-empty">
+    <p class="ath-card-meta">@Model.Message</p>
+    @if (!string.IsNullOrEmpty(Model.ActionText) && !string.IsNullOrEmpty(Model.Action))
+    {
+        <a class="ath-btn ath-btn-brass ath-btn-sm" href="@Url.Action(Model.Action, Model.Controller, new { area = Model.Area })">@Model.ActionText</a>
+    }
+</div>

@@ -23,8 +23,9 @@ public class DesignsController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
-        TempData[await _designs.DeleteSavedAsync(CurrentUserId, id) ? "Success" : "Error"] =
-            "The saved design was removed.";
+        var removed = await _designs.DeleteSavedAsync(CurrentUserId, id);
+        TempData[removed ? "Success" : "Error"] =
+            removed ? "The saved design was removed." : "The saved design could not be removed.";
         return RedirectToAction(nameof(Index));
     }
 }

@@ -1,0 +1,80 @@
+@model Athathi.Models.ViewModels.Home.WorkshopDetailsViewModel
+@using System.Globalization
+@{
+    var shop = Model.Workshop;
+    ViewData["Title"] = shop.StoreName;
+    ViewData["Description"] = string.IsNullOrWhiteSpace(shop.Description) ? shop.StoreName : shop.Description;
+    var culture = CultureInfo.CurrentUICulture;
+    var logo = string.IsNullOrWhiteSpace(shop.LogoUrl) ? string.Empty
+        : shop.LogoUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? shop.LogoUrl : Url.Content("~/" + shop.LogoUrl.TrimStart('~', '/'));
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<section class="pl-section" aria-labelledby="page-title">
+    <nav class="pl-crumbs" aria-label="@T["Breadcrumb"]">
+        <a asp-area="" asp-controller="Vendors" asp-action="Index"><partial name="_SiteIcon" model='"arrow-back"' /> @T["Workshops & Showrooms"]</a>
+    </nav>
+
+    <div class="pl-shophead">
+        <span class="hm-shop__logo pl-shophead__logo" aria-hidden="true">
+            @if (!string.IsNullOrEmpty(logo)) { <img src="@logo" alt="" /> }
+            else { @(string.IsNullOrWhiteSpace(shop.StoreName) ? "?" : shop.StoreName.Trim()[..1].ToUpperInvariant()) }
+        </span>
+        <div class="pl-shophead__text">
+            <h1 id="page-title" class="pl-title">@shop.StoreName</h1>
+            <div class="hm-shop__meta">
+                <span><partial name="_SiteIcon" model='"shield"' /> @T["Verified workshop"]</span>
+                <span><partial name="_SiteIcon" model='"pin"' /> @(string.IsNullOrWhiteSpace(shop.Address) ? T["Damietta, Egypt"].Value : shop.Address)</span>
+                @if (shop.AverageRating > 0)
+                {
+                    <span><span class="hm-shop__star" aria-hidden="true">★</span> @shop.AverageRating.ToString("0.0", culture)</span>
+                }
+                <span>@T["Member since"] @Model.MemberSince.ToString("MMM yyyy", culture)</span>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(shop.Description))
+            {
+                <p class="pl-sub">@shop.Description</p>
+            }
+        </div>
+        <div class="pl-shophead__actions">
+            @if (isAuthenticated)
+            {
+                <form method="post" asp-area="" asp-controller="Chat" asp-action="Start">
+                    <input type="hidden" name="vendorProfileId" value="@shop.Id" />
+                    <button class="pl-btn pl-btn--brass" type="submit"><partial name="_SiteIcon" model='"chat"' /> @T["Chat with vendor"]</button>
+                </form>
+            }
+            else
+            {
+                <a class="pl-btn pl-btn--brass" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl"><partial name="_SiteIcon" model='"chat"' /> @T["Chat with vendor"]</a>
+            }
+            <a class="pl-btn pl-btn--ghost" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Request a custom piece"]</a>
+        </div>
+    </div>
+</section>
+
+<section class="pl-section" aria-labelledby="products-title">
+    <div class="pl-head">
+        <div>
+            <span class="pl-eyebrow">@shop.ProductCount.ToString("N0", culture) @T["pieces"]</span>
+            <h2 id="products-title" class="pl-title">@T["Pieces from this workshop"]</h2>
+        </div>
+    </div>
+    @if (Model.Products.Count == 0)
+    {
+        <div class="pl-empty">@T["This workshop has not published any piece yet."]</div>
+    }
+    else
+    {
+        <div class="pc-grid">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</section>

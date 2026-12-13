@@ -1,61 +1,76 @@
 @*
-  Unified login view for Athathi (customers and vendors).
-  Matches the Athathi theme, preserves returnUrl, displays external login errors,
-  and renders configured external providers (Google / Facebook).
+  Sign in (customers, vendors and admins).
+  Keeps returnUrl, shows external-login errors, and offers "Continue with Google" when Google is configured.
 *@
 @model Athathi.Models.ViewModels.Account.LoginViewModel
 @{
+    var headline = T["Furniture with a story."].Value;
     ViewData["Title"] = T["Sign in"].Value;
     var returnUrl = ViewData["ReturnUrl"] as string;
     var externalError = TempData["ExternalError"] as string;
 }
 
-<section class="ath-section" style="padding-top:28px;">
-    <div class="ath-auth-card">
-        <div class="ath-eyebrow">• @T["Athathi Account"]</div>
-        <h2 style="margin:0 0 6px;">@T["Welcome back"]</h2>
-        <p class="ath-card-meta" style="margin:0 0 18px;">
-            @T["Sign in to track orders, manage your Damietta workshop, or chat with sellers."]
-        </p>
+<section class="au" aria-labelledby="au-title">
+    <div class="au__card">
+        <partial name="_AuthAside" model="headline" />
 
-        @if (!string.IsNullOrWhiteSpace(externalError))
-        {
-            <div class="ath-alert ath-alert-error" role="alert">@externalError</div>
-        }
-
-        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="ath-auth-form">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="ModelOnly" class="ath-alert ath-alert-error" role="alert"></div>
-
-            <label class="ath-field">
-                <span>@T["Email"]</span>
-                <input asp-for="Email" type="email" class="ath-input" autocomplete="email" required placeholder="name@example.com" />
-                <span asp-validation-for="Email" class="ath-field-error"></span>
-            </label>
-
-            <label class="ath-field">
-                <span>@T["Password"]</span>
-                <input asp-for="Password" type="password" class="ath-input" autocomplete="current-password" required placeholder="••••••••" />
-                <span asp-validation-for="Password" class="ath-field-error"></span>
-            </label>
-
-            <div class="ath-auth-row">
-                <label class="ath-check">
-                    <input asp-for="RememberMe" type="checkbox" />
-                    <span>@T["Remember me"]</span>
-                </label>
+        <div class="au__main">
+            <div class="au__head">
+                <span class="pl-eyebrow">@T["Athathi Account"]</span>
+                <h1 id="au-title" class="au__title">@T["Welcome back"]</h1>
+                <p class="au__lead">@T["Sign in to track orders, manage your Damietta workshop, or chat with sellers."]</p>
             </div>
 
-            <button type="submit" class="ath-btn ath-btn-brass" style="width:100%;">@T["Sign in"]</button>
-        </form>
+            @if (!string.IsNullOrWhiteSpace(externalError))
+            {
+                <div class="au-alert" role="alert"><partial name="_SiteIcon" model='"alert"' /><span>@externalError</span></div>
+            }
 
-        <partial name="_ExternalLogins" view-data="ViewData" />
+            <partial name="_ExternalLogins" view-data="ViewData" />
 
-        <div class="ath-auth-footer">
-            <span>@T["New to Athathi?"]</span>
-            <a asp-controller="Account" asp-action="Register">@T["Create customer account"]</a>
-            <span>•</span>
-            <a asp-controller="Account" asp-action="RegisterVendor">@T["Join as a Vendor"]</a>
+            <form asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" class="au__form" novalidate>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="au-alert" role="alert"><partial name="_SiteIcon" model='"alert"' /><div asp-validation-summary="ModelOnly"></div></div>
+                }
+
+                <div class="au-field">
+                    <label for="Email">@T["Email"]</label>
+                    <div class="au-input">
+                        <partial name="_SiteIcon" model='"mail"' />
+                        <input asp-for="Email" type="email" autocomplete="email" inputmode="email" required autofocus placeholder="name@example.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="au-error"></span>
+                </div>
+
+                <div class="au-field">
+                    <label for="Password">@T["Password"]</label>
+                    <div class="au-input">
+                        <partial name="_SiteIcon" model='"lock"' />
+                        <input asp-for="Password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+                        <button type="button" class="au-eye" data-toggle-password="Password" aria-label="@T["Show or hide password"]">
+                            <partial name="_SiteIcon" model='"eye"' />
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="au-error"></span>
+                </div>
+
+                <div class="au__meta">
+                    <label class="au-check">
+                        <input asp-for="RememberMe" type="checkbox" />
+                        <span>@T["Remember me"]</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="pl-btn pl-btn--brass pl-btn--lg pl-btn--block">@T["Sign in"]</button>
+            </form>
+
+            <div class="au__foot">
+                <span>@T["New to Athathi?"]</span>
+                <a asp-area="" asp-controller="Account" asp-action="Register">@T["Create customer account"]</a>
+                <span aria-hidden="true">•</span>
+                <a asp-area="" asp-controller="Account" asp-action="RegisterVendor">@T["Join as a Vendor"]</a>
+            </div>
         </div>
     </div>
 </section>

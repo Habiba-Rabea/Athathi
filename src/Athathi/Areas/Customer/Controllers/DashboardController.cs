@@ -17,10 +17,11 @@ public class DashboardController : Controller
     private readonly IDesignService _designs;
     private readonly ICustomRequestService _requests;
     private readonly IReturnService _returns;
+    private readonly IAccountService _accounts;
 
     public DashboardController(IOrderService orders, INotificationService notifications, IDesignService designs,
-        ICustomRequestService requests, IReturnService returns)
-    { _orders = orders; _notifications = notifications; _designs = designs; _requests = requests; _returns = returns; }
+        ICustomRequestService requests, IReturnService returns, IAccountService accounts)
+    { _orders = orders; _notifications = notifications; _designs = designs; _requests = requests; _returns = returns; _accounts = accounts; }
 
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -30,9 +31,11 @@ public class DashboardController : Controller
         var designs = await _designs.ListSavedAsync(CurrentUserId);
         var requests = await _requests.ListForCustomerAsync(CurrentUserId);
         var returns = await _returns.ListForCustomerAsync(CurrentUserId);
+        var profile = await _accounts.GetCustomerProfileAsync(CurrentUserId);
 
         return View(new CustomerDashboardViewModel
         {
+            FullName = profile?.FullName,
             OrdersCount = orders.Count,
             RecentOrders = orders.Take(5).ToList(),
             UnreadNotifications = await _notifications.CountUnreadAsync(CurrentUserId),

@@ -6,63 +6,63 @@
     Layout = "~/Views/Shared/_CustomerLayout.cshtml";
     var culture = CultureInfo.CurrentUICulture;
     var payment = Model.Payment;
+    var confirmReceived = T["Confirm that you received this order?"].Value;
 }
 
-<section class="ath-section">
-    <div class="ath-section-head">
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
         <div>
             <div class="ath-eyebrow">• @T["Order Details"]</div>
-            <h2>@T["Order"] #@Model.OrderNumber</h2>
-            <p class="ath-card-meta" style="margin:4px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h1 id="page-title" class="cx-title">@T["Order"] #@Model.OrderNumber</h1>
+            <p class="ath-card-meta cx-meta-line">
                 <span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm", culture)</span>
-                <span class="ath-badge status-@Model.OrderStatus.ToString().ToLowerInvariant()">@T[Model.OrderStatus.ToString()]</span>
+                <partial name="_StatusBadge" model="Model.OrderStatus.ToString()" />
             </p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Chat with Vendor"]</a>
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["My orders"]</a>
-        </div>
-    </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Chat with Vendor"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["My orders"]
+            </a>
+        </nav>
+    </header>
 
-    @if (TempData["Success"] is string okMessage)
-    {
-        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#2e7d32;background:#f1f8f1;color:#1b5e20;">
-            <strong>✓ @T[okMessage]</strong>
-        </div>
-    }
-    @if (TempData["Error"] is string errorMessage)
-    {
-        <div class="ath-workshop-card" style="margin-bottom:16px;border-color:#c62828;background:#fdf2f2;color:#b71c1c;">
-            <strong>! @T[errorMessage]</strong>
-        </div>
-    }
+    <partial name="_Flash" />
 
-    <div class="ath-workshop-card" style="margin-bottom:20px;border-inline-start:4px solid var(--ath-brass, #c59b63);">
-        <strong>🚚 @T["Shipping & Return / Refund Guidelines"]</strong>
-        <p class="ath-card-meta" style="margin:4px 0 8px;">
+    <aside class="ath-workshop-card cx-notice" role="note">
+        <strong class="cx-notice__title">
+            <partial name="_Icon" model='"truck"' />
+            @T["Shipping & Return / Refund Guidelines"]
+        </strong>
+        <p class="ath-card-meta">
             @T["Before completing payment or scheduling delivery, message the workshop to confirm shipping costs, assembly/access notes, and return/refund eligibility."]
             @if (Model.ReturnWindowEndsAt is { } returnEnd)
             {
                 <text> — <strong>@T["Returns until"]: @returnEnd.ToLocalTime().ToString("dd MMM yyyy", culture)</strong></text>
             }
         </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">💬 @T["Coordinate shipping & returns"]</a>
+        <div class="ath-actions">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Coordinate shipping & returns"]
+            </a>
             <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Returns" asp-action="Create" asp-route-orderId="@Model.Id">@T["Request Return"]</a>
         </div>
-    </div>
+    </aside>
 
-    <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start;">
-        <div class="ath-workshop-card" style="padding:20px;">
-            <h3 style="margin-top:0;">@T["Pieces"]</h3>
-            <div class="table-wrap">
-                <table class="table">
+    <div class="ath-two-col">
+        <section class="ath-workshop-card cx-panel" aria-labelledby="pieces-title">
+            <h2 id="pieces-title" class="cx-panel__title">@T["Pieces"]</h2>
+            <div class="ath-table-wrap">
+                <table class="ath-table">
+                    <caption class="cx-sr-only">@T["Pieces"]</caption>
                     <thead>
                         <tr>
-                            <th>@T["Piece"]</th>
-                            <th>@T["Price"]</th>
-                            <th>@T["Quantity"]</th>
-                            <th>@T["Total"]</th>
+                            <th scope="col">@T["Piece"]</th>
+                            <th scope="col">@T["Price"]</th>
+                            <th scope="col">@T["Quantity"]</th>
+                            <th scope="col">@T["Total"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -76,49 +76,51 @@
                                         <div class="ath-card-meta">@item.VariantSnapshot</div>
                                     }
                                 </td>
-                                <td class="money">@item.UnitPrice.ToString("0.00") @Model.Currency</td>
+                                <td class="ath-money">@item.UnitPrice.ToString("0.00") @Model.Currency</td>
                                 <td>@item.Quantity</td>
-                                <td class="money">@item.LineTotal.ToString("0.00") @Model.Currency</td>
+                                <td class="ath-money">@item.LineTotal.ToString("0.00") @Model.Currency</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
 
-            <dl class="kv" style="margin-top:16px;">
+            <dl class="ath-kv">
                 <dt>@T["Subtotal"]</dt>
-                <dd class="money">@Model.Subtotal.ToString("0.00") @Model.Currency</dd>
+                <dd class="ath-money">@Model.Subtotal.ToString("0.00") @Model.Currency</dd>
                 <dt>@T["Shipping"]</dt>
-                <dd class="money">@Model.ShippingCost.ToString("0.00") @Model.Currency</dd>
+                <dd class="ath-money">@Model.ShippingCost.ToString("0.00") @Model.Currency</dd>
                 <dt><strong>@T["Total"]</strong></dt>
-                <dd class="money"><strong>@Model.TotalAmount.ToString("0.00") @Model.Currency</strong></dd>
+                <dd class="ath-money"><strong>@Model.TotalAmount.ToString("0.00") @Model.Currency</strong></dd>
             </dl>
 
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-                @if (Model.OrderStatus == OrderStatus.Shipped)
-                {
-                    <form method="post" asp-action="ConfirmDelivery" asp-route-id="@Model.Id">
-                        @Html.AntiForgeryToken()
-                        <button class="ath-btn ath-btn-brass" type="submit">@T["I received the order"]</button>
-                    </form>
-                }
-                @if (payment is { PaymentStatus: PaymentStatus.Pending })
-                {
-                    <a class="ath-btn ath-btn-ghost" asp-area="" asp-controller="Payments" asp-action="Index" asp-route-orderId="@Model.Id">@T["Complete the payment"]</a>
-                }
-            </div>
-        </div>
+            @if (Model.OrderStatus == OrderStatus.Shipped || payment is { PaymentStatus: PaymentStatus.Pending })
+            {
+                <div class="ath-actions">
+                    @if (Model.OrderStatus == OrderStatus.Shipped)
+                    {
+                        <form method="post" asp-action="ConfirmDelivery" asp-route-id="@Model.Id" onsubmit='return confirm(@Json.Serialize(confirmReceived))'>
+                            <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["I received the order"]</button>
+                        </form>
+                    }
+                    @if (payment is { PaymentStatus: PaymentStatus.Pending })
+                    {
+                        <a class="ath-btn ath-btn-ghost cx-btn-md" asp-area="" asp-controller="Payments" asp-action="Index" asp-route-orderId="@Model.Id">@T["Complete the payment"]</a>
+                    }
+                </div>
+            }
+        </section>
 
-        <div style="display:flex;flex-direction:column;gap:20px;">
-            <div class="ath-workshop-card" style="padding:20px;">
-                <h3 style="margin-top:0;">@T["Delivery"]</h3>
-                <dl class="kv">
+        <div class="cx-stack">
+            <section class="ath-workshop-card cx-panel" aria-labelledby="delivery-title">
+                <h2 id="delivery-title" class="cx-panel__title">@T["Delivery"]</h2>
+                <dl class="ath-kv">
                     <dt>@T["Vendor"]</dt>
                     <dd>@Model.VendorProfile.StoreName</dd>
                     <dt>@T["Recipient"]</dt>
                     <dd>@Model.RecipientName</dd>
                     <dt>@T["Phone"]</dt>
-                    <dd>@Model.RecipientPhone</dd>
+                    <dd><bdi>@Model.RecipientPhone</bdi></dd>
                     <dt>@T["Address"]</dt>
                     <dd>
                         @Model.ShippingStreet, @T["Bldg"] @Model.ShippingBuilding
@@ -147,8 +149,8 @@
                     {
                         <dt>@T["Payment"]</dt>
                         <dd>
-                            @T[payment.PaymentMethod.ToString()] -
-                            <span class="ath-badge status-@payment.PaymentStatus.ToString().ToLowerInvariant()">@T[payment.PaymentStatus.ToString()]</span>
+                            @T[payment.PaymentMethod.ToString()] &middot;
+                            <partial name="_StatusBadge" model="payment.PaymentStatus.ToString()" />
                         </dd>
                     }
                     @if (Model.ReturnWindowEndsAt is { } rEnd)
@@ -157,32 +159,24 @@
                         <dd>@rEnd.ToLocalTime().ToString("dd MMM yyyy", culture)</dd>
                     }
                 </dl>
-            </div>
+            </section>
 
-            <div class="ath-workshop-card" style="padding:20px;">
-                <h3 style="margin-top:0;">@T["Journey"]</h3>
-                <div class="table-wrap">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>@T["Date"]</th>
-                                <th>@T["Status"]</th>
-                                <th>@T["Notes"]</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var change in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+            <section class="ath-workshop-card cx-panel" aria-labelledby="journey-title">
+                <h2 id="journey-title" class="cx-panel__title">@T["Journey"]</h2>
+                <ol class="cx-timeline">
+                    @foreach (var change in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+                    {
+                        <li>
+                            <strong>@T[change.NewStatus.ToString()]</strong>
+                            <span class="ath-card-meta">@change.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm", culture)</span>
+                            @if (!string.IsNullOrWhiteSpace(change.Notes))
                             {
-                                <tr>
-                                    <td>@change.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm", culture)</td>
-                                    <td>@T[change.NewStatus.ToString()]</td>
-                                    <td class="ath-card-meta">@change.Notes</td>
-                                </tr>
+                                <span class="ath-card-meta">@change.Notes</span>
                             }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                        </li>
+                    }
+                </ol>
+            </section>
         </div>
     </div>
 </section>

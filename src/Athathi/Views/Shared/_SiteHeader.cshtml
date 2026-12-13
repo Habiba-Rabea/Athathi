@@ -1,0 +1,147 @@
+@*
+  Header of every public page: brand, main links, search, cart, language, and the account area.
+  Links that are not reachable by the visitor (for example a role dashboard) are simply not drawn.
+*@
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var isArabic = culture.TwoLetterISOLanguageName == "ar";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var isVendor = User.IsInRole("Vendor");
+    var isCustomer = User.IsInRole("Customer");
+
+    var dashboardArea = isAdmin ? "Admin" : isVendor ? "Vendor" : isCustomer ? "Customer" : null;
+    var dashboardLabel = isAdmin ? T["Admin panel"].Value : isVendor ? T["Vendor Dashboard"].Value : T["My Dashboard"].Value;
+
+    var identityName = User.Identity?.Name ?? string.Empty;
+    var displayName = identityName.Contains('@') ? identityName[..identityName.IndexOf('@')] : identityName;
+    var initial = string.IsNullOrWhiteSpace(displayName) ? "?" : displayName.Trim()[..1];
+
+    var routes = ViewContext.RouteData.Values;
+    var currentController = routes["controller"]?.ToString();
+    var currentArea = routes["area"]?.ToString() ?? string.Empty;
+    string? Current(string controller, string area = "") =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+
+<header class="pl-nav">
+    <div class="pl-nav__inner">
+        <a class="pl-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="@T["Athathi"] - @T["Home"]">
+            <span class="pl-brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" /><path d="M4 12h16v5H4z" /><path d="M6 17v2M18 17v2" />
+                </svg>
+            </span>
+            <span>@T["Athathi"]</span>
+        </a>
+
+        <nav class="pl-links" aria-label="@T["Main navigation"]">
+            <a asp-area="" asp-controller="Catalog" asp-action="Index" aria-current="@Current("Catalog")">@T["Catalog"]</a>
+            <a asp-area="" asp-controller="Vendors" asp-action="Index" aria-current="@Current("Vendors")">@T["Workshops & Showrooms"]</a>
+            <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
+            <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">@T["How it works"]</a>
+        </nav>
+
+        <div class="pl-actions">
+            <form class="pl-search" method="get" role="search" asp-area="" asp-controller="Catalog" asp-action="Index">
+                <partial name="_SiteIcon" model='"search"' />
+                <input type="search" name="SearchText" placeholder="@T["Search furniture..."]" aria-label="@T["Search furniture..."]" autocomplete="off" />
+            </form>
+
+            <a class="pl-iconbtn" asp-area="" asp-controller="Checkout" asp-action="Index" title="@T["Cart"]" aria-label="@T["Cart"]">
+                <partial name="_SiteIcon" model='"cart"' />
+                <span class="pl-badge" data-cart-count>0</span>
+            </a>
+
+            <form method="post" asp-area="" asp-controller="Home" asp-action="SetLanguage">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <input type="hidden" name="culture" value="@(isArabic ? "en" : "ar")" />
+                <button class="pl-lang" type="submit" lang="@(isArabic ? "en" : "ar")">
+                    <partial name="_SiteIcon" model='"globe"' />
+                    @(isArabic ? "English" : "العربية")
+                </button>
+            </form>
+
+            @if (isAuthenticated)
+            {
+                <details class="pl-user">
+                    <summary>
+                        <span class="pl-avatar" aria-hidden="true">@initial</span>
+                        <span class="pl-user__name">@displayName</span>
+                        <partial name="_SiteIcon" model='"chevron-down"' />
+                    </summary>
+                    <div class="pl-menu">
+                        <div class="pl-menu__who">
+                            <strong>@displayName</strong>
+                            <span>@identityName</span>
+                        </div>
+                        @if (dashboardArea is not null)
+                        {
+                            <a asp-area="@dashboardArea" asp-controller="Dashboard" asp-action="Index"><partial name="_SiteIcon" model='"dashboard"' /> @dashboardLabel</a>
+                        }
+                        @if (isCustomer)
+                        {
+                            <a asp-area="Customer" asp-controller="Orders" asp-action="Index"><partial name="_SiteIcon" model='"package"' /> @T["My orders"]</a>
+                        }
+                        <a asp-area="" asp-controller="Chat" asp-action="Index"><partial name="_SiteIcon" model='"chat"' /> @T["Messages"]</a>
+                        <hr />
+                        <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                            <button type="submit"><partial name="_SiteIcon" model='"logout"' /> @T["Log out"]</button>
+                        </form>
+                    </div>
+                </details>
+            }
+            else
+            {
+                <span class="pl-auth">
+                    <a class="pl-btn pl-btn--ghost pl-btn--sm" asp-area="" asp-controller="Account" asp-action="Login">@T["Log in"]</a>
+                    <a class="pl-btn pl-btn--brass pl-btn--sm" asp-area="" asp-controller="Account" asp-action="Register">@T["Register / Sign up"]</a>
+                </span>
+            }
+
+            <details class="pl-mobile">
+                <summary aria-label="@T["Menu"]">
+                    <partial name="_SiteIcon" model='"menu"' />
+                    <partial name="_SiteIcon" model='"x"' />
+                </summary>
+                <div class="pl-mobile__panel">
+                    <form class="pl-search" method="get" role="search" asp-area="" asp-controller="Catalog" asp-action="Index">
+                        <partial name="_SiteIcon" model='"search"' />
+                        <input type="search" name="SearchText" placeholder="@T["Search furniture..."]" aria-label="@T["Search furniture..."]" />
+                    </form>
+                    <nav aria-label="@T["Main navigation"]">
+                        <a asp-area="" asp-controller="Catalog" asp-action="Index" aria-current="@Current("Catalog")">@T["Catalog"]</a>
+                        <a asp-area="" asp-controller="Vendors" asp-action="Index" aria-current="@Current("Vendors")">@T["Workshops & Showrooms"]</a>
+                        <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
+                        <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">@T["How it works"]</a>
+                    </nav>
+                    <div class="pl-mobile__row">
+                        @if (!isAuthenticated)
+                        {
+                            <a class="pl-btn pl-btn--ghost" asp-area="" asp-controller="Account" asp-action="Login">@T["Log in"]</a>
+                            <a class="pl-btn pl-btn--brass" asp-area="" asp-controller="Account" asp-action="Register">@T["Register / Sign up"]</a>
+                        }
+                        else if (dashboardArea is not null)
+                        {
+                            <a class="pl-btn pl-btn--brass" asp-area="@dashboardArea" asp-controller="Dashboard" asp-action="Index">@dashboardLabel</a>
+                        }
+                        <form method="post" asp-area="" asp-controller="Home" asp-action="SetLanguage">
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <input type="hidden" name="culture" value="@(isArabic ? "en" : "ar")" />
+                            <button class="pl-btn pl-btn--ghost pl-btn--block" type="submit">@(isArabic ? "English" : "العربية")</button>
+                        </form>
+                        @if (isAuthenticated)
+                        {
+                            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                                <button class="pl-btn pl-btn--ghost pl-btn--block" type="submit">@T["Log out"]</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </details>
+        </div>
+    </div>
+</header>
