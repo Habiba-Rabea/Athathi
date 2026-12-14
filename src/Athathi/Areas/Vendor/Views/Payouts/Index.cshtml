@@ -1,0 +1,50 @@
+@model IReadOnlyList<Athathi.Models.Entities.Orders.VendorPayout>
+@{
+    ViewData["Title"] = T["Payouts"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Payouts"]</h1>
+    <p>@T["What the platform owes the store, after the commission."]</p>
+</section>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="muted">@T["No payout yet. A payout is created when a delivered order is confirmed."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Order"]</th>
+                        <th>@T["Gross"]</th>
+                        <th>@T["Commission rate"]</th>
+                        <th>@T["Commission"]</th>
+                        <th>@T["Net"]</th>
+                        <th>@T["Status"]</th>
+                        <th>@T["Paid out at"]</th>
+                        <th>@T["Reference"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payout in Model)
+                    {
+                        <tr>
+                            <td>@(payout.Order?.OrderNumber ?? "-")</td>
+                            <td class="money">@payout.GrossAmount.ToString("0.00")</td>
+                            <td>@payout.CommissionRate.ToString("0.##")%</td>
+                            <td class="money">@payout.CommissionAmount.ToString("0.00")</td>
+                            <td class="money"><strong>@payout.NetAmount.ToString("0.00")</strong></td>
+                            <td><span class="status status-@payout.Status.ToString().ToLowerInvariant()">@payout.Status</span></td>
+                            <td>@(payout.PaidOutAt?.ToLocalTime().ToString("dd MMM yyyy") ?? "-")</td>
+                            <td class="muted">@payout.PayoutReference</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

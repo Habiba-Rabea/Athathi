@@ -22,6 +22,12 @@ public class ProductCardViewModel
     public decimal AverageRating { get; set; }
     public int ReviewCount { get; set; }
     public string VendorName { get; set; } = string.Empty;
+
+    // Added for the new catalog cards.
+    public Guid VendorProfileId { get; set; }
+    public bool IsCustomizable { get; set; }
+    public bool IsNew { get; set; }
+    public bool InStock { get; set; }            // at least one variant has stock
 }
 
 // One entry of the category drop-down.

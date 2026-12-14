@@ -1,0 +1,62 @@
+@model Athathi.Models.Entities.ReviewsReports.Complaint
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Subject;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
+}
+
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Complaint Details"]</div>
+            <h1 id="page-title" class="cx-title">@Model.Subject</h1>
+            <p class="ath-card-meta cx-meta-line">
+                <span>@T[Model.Type.ToString()]</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)</span>
+                <partial name="_StatusBadge" model="Model.Status.ToString()" />
+            </p>
+        </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Chat with Vendor"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["Complaints"]
+            </a>
+        </nav>
+    </header>
+
+    <div class="ath-workshop-card cx-panel--form cx-panel--form-wide">
+        <dl class="ath-kv">
+            <dt>@T["Status"]</dt>
+            <dd><partial name="_StatusBadge" model="Model.Status.ToString()" /></dd>
+
+            <dt>@T["Description"]</dt>
+            <dd>@Model.Description</dd>
+
+            @if (Model.Attachments.Count > 0)
+            {
+                <dt>@T["Attachments"]</dt>
+                <dd>
+                    <div class="ath-actions">
+                        @foreach (var attachment in Model.Attachments)
+                        {
+                            <a class="ath-btn ath-btn-ghost ath-btn-sm" href="@attachment.FileUrl" target="_blank" rel="noopener">@T["Attachment"]</a>
+                        }
+                    </div>
+                </dd>
+            }
+
+            @if (Model.ResolvedAt is not null)
+            {
+                <dt>@T["Resolved"]</dt>
+                <dd>@Model.ResolvedAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm", culture)</dd>
+
+                <dt>@T["Resolution"]</dt>
+                <dd>@Model.ResolutionNotes</dd>
+            }
+        </dl>
+    </div>
+</section>

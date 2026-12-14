@@ -1,0 +1,87 @@
+@model IReadOnlyList<Athathi.Models.Entities.ReviewsReports.Report>
+@using Athathi.Models.Enums
+@{
+    ViewData["Title"] = T["Reports"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var current = ViewBag.Status as ReportStatus?;
+}
+<section class="page-head">
+    <h1>@T["Reports"]</h1>
+    <p>@T["Review user reports about products, reviews or vendors."]</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="tabs">
+    <a class="@(current is null ? "active" : "")" asp-action="Index">@T["All"]</a>
+    @foreach (var status in Enum.GetValues<ReportStatus>())
+    {
+        <a class="@(current == status ? "active" : "")" asp-action="Index" asp-route-status="@status">@T[status.ToString()]</a>
+    }
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="muted">@T["No report with this status."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Report"]</th>
+                        <th>@T["Reporter"]</th>
+                        <th>@T["About"]</th>
+                        <th>@T["Date"]</th>
+                        <th>@T["Status"]</th>
+                        <th>@T["Decision"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model)
+                    {
+                        <tr>
+                            <td>@report.Description</td>
+                            <td>@report.Reporter.FullName</td>
+                            <td>
+                                @if (report.RelatedEntityType is not null)
+                                {
+                                    <span>@report.RelatedEntityType</span>
+                                    <div class="muted"><small>@report.RelatedEntityId</small></div>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>@report.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="status status-@report.Status.ToString().ToLowerInvariant()">@T[report.Status.ToString()]</span>
+                                @if (!string.IsNullOrWhiteSpace(report.ResolutionNotes))
+                                {
+                                    <div class="muted"><small>@report.ResolutionNotes</small></div>
+                                }
+                            </td>
+                            <td>
+                                <form class="inline-form" method="post" asp-action="UpdateStatus">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@report.Id" />
+                                    <select name="status">
+                                        <option value="@ReportStatus.UnderReview">@T["Under review"]</option>
+                                        <option value="@ReportStatus.Resolved">@T["Resolved"]</option>
+                                        <option value="@ReportStatus.Rejected">@T["Rejected"]</option>
+                                    </select>
+                                    <input type="text" name="notes" placeholder="@T["Note (optional)"]" />
+                                    <button class="btn btn-brass" type="submit">@T["Save"]</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

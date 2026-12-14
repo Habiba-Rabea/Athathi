@@ -1,0 +1,47 @@
+@model IReadOnlyList<Athathi.Models.Entities.System.AuditLog>
+@{
+    ViewData["Title"] = T["Audit log"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Audit log"]</h1>
+    <p>@T["The record of sensitive actions: approvals, refunds, moderation decisions..."]</p>
+</section>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="muted">@T["No recorded action yet."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Time"]</th>
+                        <th>@T["User"]</th>
+                        <th>@T["Action"]</th>
+                        <th>@T["Record"]</th>
+                        <th>@T["Details"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr>
+                            <td>@log.Timestamp.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                            <td>@(log.User?.FullName ?? T["System"].Value)</td>
+                            <td><strong>@log.Action</strong></td>
+                            <td>
+                                @log.EntityName
+                                <div class="muted"><small>@log.EntityId</small></div>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(log.Details) ? "—" : log.Details)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

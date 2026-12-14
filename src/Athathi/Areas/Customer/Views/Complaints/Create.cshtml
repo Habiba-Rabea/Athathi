@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = T["New complaint"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+
+    // When the form is sent back with an error, the controller returns what the customer typed.
+    var selectedType = ViewData["Type"] as string ?? "Order";
+    var subject = ViewData["Subject"] as string;
+    var description = ViewData["Description"] as string;
+    var types = new[] { "Order", "Payment", "Product", "Vendor", "Other" };
+}
+
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Support"]</div>
+            <h1 id="page-title" class="cx-title">@T["New complaint"]</h1>
+            <p class="ath-card-meta cx-lead">@T["Tell the admin what happened and attach screenshots if you have any."]</p>
+        </div>
+        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+            <partial name="_Icon" model='"arrow-back"' /> @T["Complaints"]
+        </a>
+    </header>
+
+    <partial name="_Validation" />
+
+    <div class="ath-workshop-card cx-panel--form">
+        <form method="post" enctype="multipart/form-data" asp-action="Create" class="cx-form">
+            <div class="ath-field">
+                <label for="type">@T["Type"]</label>
+                <select id="type" name="type" class="ath-input">
+                    @foreach (var type in types)
+                    {
+                        <option value="@type" selected="@(type == selectedType)">@T[type]</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ath-field">
+                <label for="subject">@T["Subject"]</label>
+                <input id="subject" name="subject" value="@subject" maxlength="150" required class="ath-input" />
+            </div>
+
+            <div class="ath-field">
+                <label for="description">@T["Description"]</label>
+                <textarea id="description" name="description" rows="6" required class="ath-input ath-textarea">@description</textarea>
+            </div>
+
+            <div class="ath-field">
+                <label for="attachments">@T["Attachments (optional)"]</label>
+                <input id="attachments" name="attachments" type="file" multiple class="ath-input" />
+            </div>
+
+            <div class="cx-form-actions">
+                <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Send"]</button>
+                <a class="ath-btn ath-btn-ghost cx-btn-md" asp-action="Index">@T["Cancel"]</a>
+            </div>
+        </form>
+    </div>
+</section>

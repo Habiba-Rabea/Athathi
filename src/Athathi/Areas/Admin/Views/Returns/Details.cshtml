@@ -1,0 +1,129 @@
+@model Athathi.Models.Entities.Returns.ReturnRequest
+@using Athathi.Models.Enums
+@{
+    ViewData["Title"] = T["Return request"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Return request"] - @Model.Order.OrderNumber</h1>
+    <p>
+        @Model.RequestedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm") -
+        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
+    </p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="two-col">
+    <div class="card">
+        <h2>@T["The pieces"]</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>@T["Piece"]</th><th>@T["Quantity"]</th><th>@T["Price"]</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.OrderItem.ProductNameSnapshot</strong>
+                                <div class="muted">@item.OrderItem.VariantSnapshot</div>
+                            </td>
+                            <td>@item.Quantity</td>
+                            <td class="money">@((item.OrderItem.UnitPrice * item.Quantity).ToString("0.00")) @Model.Order.Currency</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h2>@T["The reason"]</h2>
+        <p><strong>@Model.Reason</strong></p>
+        <p class="muted">@Model.Description</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.VendorResponse))
+        {
+            <h2>@T["The vendor's answer"]</h2>
+            <p>@Model.VendorResponse</p>
+            @if (Model.ProposedResolution is { } proposed) { <p>@T["Proposed resolution"]: <strong>@T[proposed.ToString()]</strong></p> }
+        }
+
+        @if (Model.Status != ReturnStatus.Closed)
+        {
+            <h2>@T["Your decision"]</h2>
+            <form method="post" asp-action="Decide" asp-route-id="@Model.Id">
+                <label class="field">
+                    <span>@T["Resolution"]</span>
+                    <select name="resolution">
+                        <option value="">@T["Reject the return"]</option>
+                        @foreach (var resolution in Enum.GetValues<ReturnResolution>())
+                        {
+                            <option value="@resolution">@T["Approve"]: @T[resolution.ToString()]</option>
+                        }
+                    </select>
+                </label>
+                <label class="field">
+                    <span>@T["Decision"]</span>
+                    <textarea name="decision" rows="3" required maxlength="1000"></textarea>
+                </label>
+                <button class="btn btn-brass" type="submit">@T["Save the decision"]</button>
+            </form>
+
+            <form method="post" asp-action="Close" asp-route-id="@Model.Id" style="margin-top:10px">
+                <button class="btn btn-ghost" type="submit">@T["Close the request"]</button>
+            </form>
+        }
+    </div>
+
+    <div class="card">
+        <h2>@T["Details"]</h2>
+        <dl class="kv">
+            <dt>@T["Customer"]</dt><dd>@Model.Order.Customer.FullName (@Model.Order.Customer.Email)</dd>
+            <dt>@T["Vendor"]</dt><dd>@Model.Order.VendorProfile.StoreName</dd>
+            <dt>@T["Order total"]</dt><dd class="money">@Model.Order.TotalAmount.ToString("0.00") @Model.Order.Currency</dd>
+            <dt>@T["Escalated at"]</dt><dd>@(Model.EscalatedAt?.ToLocalTime().ToString("dd MMM yyyy, HH:mm") ?? "-")</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.AdminDecision))
+            {
+                <dt>@T["Decision"]</dt><dd>@Model.AdminDecision</dd>
+            }
+        </dl>
+
+        @if (Model.Refunds.Count > 0)
+        {
+            <h2>@T["Refunds"]</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>@T["Amount"]</th><th>@T["Status"]</th><th>@T["Reference"]</th><th>@T["Date"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var refund in Model.Refunds.OrderByDescending(r => r.CreatedAt))
+                        {
+                            <tr>
+                                <td class="money">@refund.Amount.ToString("0.00") @Model.Order.Currency</td>
+                                <td><span class="status status-@refund.RefundStatus.ToString().ToLowerInvariant()">@T[refund.RefundStatus.ToString()]</span></td>
+                                <td class="muted">@refund.GatewayRefundReference</td>
+                                <td>@(refund.ProcessedAt?.ToLocalTime().ToString("dd MMM yyyy") ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <h2>@T["Journey"]</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>@T["Date"]</th><th>@T["Status"]</th><th>@T["Notes"]</th></tr></thead>
+                <tbody>
+                    @foreach (var change in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+                    {
+                        <tr>
+                            <td>@change.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                            <td>@T[change.NewStatus.ToString()]</td>
+                            <td class="muted">@change.Notes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

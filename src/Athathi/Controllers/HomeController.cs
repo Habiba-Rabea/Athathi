@@ -128,7 +128,9 @@ public class HomeController : Controller
         Rating = p.AverageRating,
         ReviewCount = p.ReviewCount,
         IsCustomizable = p.IsCustomizable,
-        IsNew = p.CreatedAt > DateTime.UtcNow.AddDays(-14)
+        IsNew = p.CreatedAt > DateTime.UtcNow.AddDays(-14),
+        DefaultVariantId = p.Variants.Where(v => v.StockQuantity > 0).OrderBy(v => v.Price).Select(v => (Guid?)v.Id).FirstOrDefault(),
+        InStock = p.Variants.Any(v => v.StockQuantity > 0)
     };
 
     // "Ahmed Hassan Ali" -> "Ahmed H." (a review shows a first name, never the full name).

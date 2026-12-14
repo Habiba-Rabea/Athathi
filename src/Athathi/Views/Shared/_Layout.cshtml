@@ -29,7 +29,10 @@
     <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="ath-body">
+<body class="ath-body"
+      data-msg-added="@T["Added to cart"]"
+      data-msg-view-cart="@T["View cart"]"
+      data-checkout-url="@Url.Action("Index", "Checkout", new { area = "" })">
     <a class="pl-skip" href="#main">@T["Skip to content"]</a>
 
     <partial name="_SiteHeader" />

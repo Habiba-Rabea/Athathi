@@ -1,0 +1,59 @@
+@*
+  Vendor > Dashboard page.
+  Logic: shows a banner that depends on the verification status (pending / rejected / approved)
+  and the latest 5 notifications, each with a "Mark as read" button. Sales numbers arrive with the order module.
+*@
+@using Athathi.Models.Enums
+@using Athathi.Models.ViewModels.Vendor
+@model VendorDashboardViewModel
+@{
+    ViewData["Title"] = T["Dashboard"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Dashboard"]</h1>
+    <p>@Model.StoreName</p>
+</section>
+
+@if (Model.Status == VendorVerificationStatus.Pending)
+{
+    <div class="card">
+        <h3>@T["Complete your verification"]</h3>
+        <p class="muted">@T["Upload your documents. The admin will review them soon."]</p>
+        <a class="btn btn-brass" asp-controller="Documents" asp-action="Index">@T["Go to documents"]</a>
+    </div>
+}
+else if (Model.Status == VendorVerificationStatus.Rejected)
+{
+    <div class="alert alert-error">@T["Your verification was rejected. Upload new documents to try again."]</div>
+    <a class="btn btn-brass" asp-controller="Documents" asp-action="Index">@T["Go to documents"]</a>
+}
+else
+{
+    <div class="alert alert-success">@T["Your store is verified. You can add products and receive orders."]</div>
+}
+
+<div class="card">
+    <h3>@T["Latest notifications"]</h3>
+    @if (Model.Notifications.Count == 0)
+    {
+        <p class="muted">@T["No notifications yet."]</p>
+    }
+    else
+    {
+        foreach (var n in Model.Notifications)
+        {
+            <div class="note @(n.IsRead ? "" : "note-unread")">
+                <strong>@n.Title</strong>
+                <div>@n.Message</div>
+                <small class="muted">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                @if (!n.IsRead)
+                {
+                    <form class="inline-form" asp-action="MarkRead" asp-route-id="@n.Id" method="post">
+                        <button class="btn-link" type="submit">@T["Mark as read"]</button>
+                    </form>
+                }
+            </div>
+        }
+    }
+</div>

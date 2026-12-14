@@ -1,0 +1,117 @@
+@model IReadOnlyList<Athathi.Models.Entities.CustomManufacturing.CustomRequest>
+@using Athathi.Models.Entities.CustomManufacturing
+@using Athathi.Models.Enums
+@{
+    ViewData["Title"] = T["Quotes"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+    var myQuotes = ViewBag.MyQuotes as IReadOnlyList<Quote> ?? new List<Quote>();
+}
+<section class="page-head">
+    <h1>@T["Quotes"]</h1>
+    <p>@T["Open custom requests, and the quotes you already sent."]</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="card">
+    <h2>@T["Open requests"]</h2>
+    @if (Model.Count == 0)
+    {
+        <p class="muted">@T["No open request right now."]</p>
+    }
+    else
+    {
+        @foreach (var request in Model)
+        {
+            var alreadyQuoted = request.Quotes.Any(q => q.VendorProfileId == (Guid)ViewBag.VendorProfileId);
+            <details class="note">
+                <summary>
+                    <strong>@request.Title</strong> - @request.Width x @request.Height cm -
+                    @request.DeliveryCity - @request.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                    @if (alreadyQuoted) { <span class="status status-pending">@T["You quoted"]</span> }
+                </summary>
+                <p>@request.Description</p>
+                <dl class="kv">
+                    @if (!string.IsNullOrWhiteSpace(request.Material)) { <dt>@T["Material"]</dt><dd>@request.Material</dd> }
+                    @if (!string.IsNullOrWhiteSpace(request.PreferredColor)) { <dt>@T["Preferred color"]</dt><dd>@request.PreferredColor</dd> }
+                    @if (request.BudgetMin is not null || request.BudgetMax is not null)
+                    {
+                        <dt>@T["Budget"]</dt><dd>@request.BudgetMin?.ToString("0.00") - @request.BudgetMax?.ToString("0.00") @T["EGP"]</dd>
+                    }
+                    @if (request.RequiredDate is { } required) { <dt>@T["Required date"]</dt><dd>@required.ToString("dd MMM yyyy")</dd> }
+                </dl>
+
+                @if (!alreadyQuoted)
+                {
+                    <form method="post" asp-action="Submit">
+                        <input type="hidden" name="customRequestId" value="@request.Id" />
+                        <div class="form-row">
+                            <label class="field">
+                                <span>@T["Price"]</span>
+                                <input type="number" step="0.01" min="0.01" name="Price" required />
+                            </label>
+                            <label class="field">
+                                <span>@T["Production days"]</span>
+                                <input type="number" min="1" max="365" name="EstimatedProductionDays" required />
+                            </label>
+                            <label class="field">
+                                <span>@T["Valid until"]</span>
+                                <input type="date" name="ValidUntil" required />
+                            </label>
+                        </div>
+                        <label class="field">
+                            <span>@T["What you will build exactly"]</span>
+                            <textarea name="AgreedSpecifications" rows="2" required maxlength="1000"></textarea>
+                        </label>
+                        <label class="field">
+                            <span>@T["Terms (optional)"]</span>
+                            <input name="Terms" maxlength="500" />
+                        </label>
+                        <label class="field">
+                            <span>@T["Return conditions"]</span>
+                            <input name="ReturnConditions" required maxlength="500" />
+                        </label>
+                        <button class="btn btn-brass" type="submit">@T["Send the quote"]</button>
+                    </form>
+                }
+            </details>
+        }
+    }
+</div>
+
+<div class="card">
+    <h2>@T["My quotes"]</h2>
+    @if (myQuotes.Count == 0)
+    {
+        <p class="muted">@T["You have not sent a quote yet."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Request"]</th>
+                        <th>@T["Price"]</th>
+                        <th>@T["Days"]</th>
+                        <th>@T["Sent"]</th>
+                        <th>@T["Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var quote in myQuotes)
+                    {
+                        <tr>
+                            <td><strong>@quote.CustomRequest.Title</strong></td>
+                            <td class="money">@quote.Price.ToString("0.00") @T["EGP"]</td>
+                            <td>@quote.EstimatedProductionDays</td>
+                            <td>@quote.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td><span class="status status-@quote.Status.ToString().ToLowerInvariant()">@T[quote.Status.ToString()]</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

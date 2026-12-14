@@ -1,0 +1,75 @@
+@model IReadOnlyList<Athathi.Models.Entities.Identity.Address>
+@using Athathi.Models.Entities.Identity
+@{
+    ViewData["Title"] = T["Addresses"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var confirmDelete = T["Delete this address?"].Value;
+}
+
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Delivery"]</div>
+            <h1 id="page-title" class="cx-title">@T["Addresses"]</h1>
+            <p class="ath-card-meta cx-lead">@T["Save the places you order to, and choose which one is the default."]</p>
+        </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Confirm shipping in chat"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["Dashboard"]
+            </a>
+        </nav>
+    </header>
+
+    <partial name="_Flash" />
+
+    <div class="ath-two-col">
+        <section class="ath-workshop-card cx-panel" aria-labelledby="saved-title">
+            <h2 id="saved-title" class="cx-panel__title">@T["Saved addresses"]</h2>
+
+            @if (Model.Count == 0)
+            {
+                <p class="ath-card-meta">@T["No address saved yet."]</p>
+            }
+            else
+            {
+                <ul class="cx-address-list">
+                    @foreach (var address in Model)
+                    {
+                        <li class="cx-address @(address.IsDefault ? "cx-address--default" : "")">
+                            <address>@address.FullAddress</address>
+                            @if (address.IsDefault)
+                            {
+                                <div><span class="cx-status cx-status--success">@T["Default"]</span></div>
+                            }
+                            <div class="ath-actions">
+                                <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Edit" asp-route-id="@address.Id">@T["Edit"]</a>
+                                @if (!address.IsDefault)
+                                {
+                                    <form method="post" asp-action="SetDefault" asp-route-id="@address.Id">
+                                        <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">@T["Make default"]</button>
+                                    </form>
+                                }
+                                <form method="post" asp-action="Delete" asp-route-id="@address.Id" onsubmit='return confirm(@Json.Serialize(confirmDelete))'>
+                                    <button class="ath-btn ath-btn-ghost cx-btn-danger ath-btn-sm" type="submit">@T["Delete"]</button>
+                                </form>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="ath-workshop-card cx-panel" aria-labelledby="add-title">
+            <h2 id="add-title" class="cx-panel__title">@T["Add an address"]</h2>
+            <form method="post" asp-action="Create" class="cx-form">
+                <partial name="_AddressFields" model="new Address()" />
+                <div class="cx-form-actions">
+                    <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Add the address"]</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</section>

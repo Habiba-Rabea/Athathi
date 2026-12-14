@@ -1,0 +1,16 @@
+@* One place that decides the colour of every status chip in the customer area.
+   Usage: <partial name="_StatusBadge" model="order.OrderStatus.ToString()" /> *@
+@model string
+@if (!string.IsNullOrWhiteSpace(Model))
+{
+    var tone = Model.ToLowerInvariant() switch
+    {
+        "delivered" or "approved" or "resolved" or "paid" or "successful" or "completed" or "accepted" or "open" or "published" => "success",
+        "pending" or "processing" or "inprogress" or "underreview" or "partiallyrefunded" => "warning",
+        "confirmed" => "info",
+        "shipped" => "violet",
+        "rejected" or "cancelled" or "failed" => "danger",
+        _ => "neutral"
+    };
+    <span class="cx-status cx-status--@tone">@T[Model]</span>
+}

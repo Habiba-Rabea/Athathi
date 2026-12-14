@@ -1,0 +1,74 @@
+@model Athathi.Models.ViewModels.Account.AdminUserListViewModel
+@{
+    ViewData["Title"] = T["Users"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Users"]</h1>
+    <p>@T["List, search and deactivate user accounts."]</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="card">
+    <form method="get" asp-action="Index" class="inline-form" style="margin-bottom:16px">
+        <input name="search" value="@Model.Search" placeholder="@T["Search by name, email or phone"]" />
+        <button class="btn btn-brass" type="submit">@T["Search"]</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a class="btn-link" asp-action="Index">@T["Clear"]</a>
+        }
+    </form>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="muted">@T["No account matches the search."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Name"]</th>
+                        <th>@T["Email"]</th>
+                        <th>@T["Phone"]</th>
+                        <th>@T["Roles"]</th>
+                        <th>@T["Joined"]</th>
+                        <th>@T["Last login"]</th>
+                        <th>@T["Status"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@user.FullName</strong></td>
+                            <td>@user.Email</td>
+                            <td>@(string.IsNullOrWhiteSpace(user.PhoneNumber) ? "—" : user.PhoneNumber)</td>
+                            <td>@user.Roles</td>
+                            <td>@user.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>@(user.LastLoginAt is null ? "—" : user.LastLoginAt.Value.ToLocalTime().ToString("dd MMM yyyy HH:mm"))</td>
+                            <td>
+                                <span class="status @(user.IsActive ? "status-approved" : "status-rejected")">
+                                    @(user.IsActive ? T["Active"].Value : T["Deactivated"].Value)
+                                </span>
+                            </td>
+                            <td>
+                                <form method="post" asp-action="Toggle">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <input type="hidden" name="active" value="@((!user.IsActive).ToString().ToLowerInvariant())" />
+                                    <input type="hidden" name="search" value="@Model.Search" />
+                                    <button class="btn-link" type="submit">@(user.IsActive ? T["Deactivate"].Value : T["Activate"].Value)</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

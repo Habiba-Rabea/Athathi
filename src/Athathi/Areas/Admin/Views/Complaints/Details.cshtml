@@ -1,0 +1,71 @@
+@model Athathi.Models.Entities.ReviewsReports.Complaint
+@{
+    ViewData["Title"] = Model.Subject;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<section class="page-head">
+    <p><a asp-action="Index">&larr; @T["Complaints"]</a></p>
+    <h1>@Model.Subject</h1>
+    <p class="muted">@Model.User.FullName &middot; @Model.Type &middot; @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="card">
+    <div class="kv">
+        <span>@T["Status"]</span>
+        <span class="status status-@Model.Status.ToString().ToLowerInvariant()">@T[Model.Status.ToString()]</span>
+    </div>
+    <div class="kv">
+        <span>@T["Description"]</span>
+        <span>@Model.Description</span>
+    </div>
+    @if (Model.Attachments.Count > 0)
+    {
+        <div class="kv">
+            <span>@T["Attachments"]</span>
+            <span>
+                @foreach (var attachment in Model.Attachments)
+                {
+                    <a href="@attachment.FileUrl" target="_blank">@T["Attachment"]</a>
+                }
+            </span>
+        </div>
+    }
+    @if (Model.ResolvedAt is not null)
+    {
+        <div class="kv">
+            <span>@T["Resolution"]</span>
+            <span>@Model.ResolutionNotes</span>
+        </div>
+    }
+</div>
+
+@if (Model.Status == Athathi.Models.Enums.ComplaintStatus.Pending)
+{
+    <div class="card" style="margin-top:16px">
+        <h3>@T["Start working on it"]</h3>
+        <form method="post" asp-action="Start">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button class="btn btn-ghost" type="submit">@T["Mark as in progress"]</button>
+        </form>
+    </div>
+}
+
+@if (Model.Status != Athathi.Models.Enums.ComplaintStatus.Resolved)
+{
+    <div class="card" style="margin-top:16px">
+        <h3>@T["Resolve"]</h3>
+        <form method="post" asp-action="Resolve">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="field">
+                <label for="notes">@T["Resolution notes (shown to the customer)"]</label>
+                <textarea id="notes" name="notes" rows="4"></textarea>
+            </div>
+            <button class="btn btn-brass" type="submit">@T["Resolve and notify"]</button>
+        </form>
+    </div>
+}

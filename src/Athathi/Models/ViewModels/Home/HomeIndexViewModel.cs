@@ -47,6 +47,8 @@ public class ProductTileViewModel
     public int ReviewCount { get; init; }
     public bool IsCustomizable { get; init; }
     public bool IsNew { get; init; }
+    public Guid? DefaultVariantId { get; init; } // the cheapest variant that is in stock; null = cannot be added to the cart
+    public bool InStock { get; init; }
 }
 
 // One approved customer review.

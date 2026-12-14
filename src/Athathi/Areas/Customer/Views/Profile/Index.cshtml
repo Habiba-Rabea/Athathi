@@ -1,0 +1,79 @@
+@model Athathi.Models.ViewModels.Account.CustomerProfileViewModel
+@{
+    ViewData["Title"] = T["Profile"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+
+    string ResolveAvatarUrl(string? rawUrl)
+    {
+        if (string.IsNullOrWhiteSpace(rawUrl))
+            return string.Empty;
+
+        if (rawUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            rawUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return rawUrl;
+
+        return Url.Content("~/" + rawUrl.TrimStart('~', '/'));
+    }
+
+    var avatarSrc = ResolveAvatarUrl(Model?.AvatarUrl);
+    var initial = string.IsNullOrWhiteSpace(Model?.FullName) ? "?" : Model!.FullName.Trim()[..1].ToUpperInvariant();
+}
+
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Account Settings"]</div>
+            <h1 id="page-title" class="cx-title">@T["Profile"]</h1>
+            <p class="ath-card-meta cx-lead">@T["Edit name, phone number and profile picture."]</p>
+        </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Addresses" asp-action="Index">@T["Manage Addresses"]</a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["Dashboard"]
+            </a>
+        </nav>
+    </header>
+
+    <partial name="_Flash" />
+    <partial name="_Validation" />
+
+    <div class="ath-workshop-card cx-panel--form">
+        <form method="post" enctype="multipart/form-data" asp-area="Customer" asp-controller="Profile" asp-action="Index" class="cx-form">
+            <div class="cx-avatar-row">
+                @if (!string.IsNullOrWhiteSpace(avatarSrc))
+                {
+                    <img class="cx-avatar" src="@avatarSrc" alt="@Model?.FullName" />
+                }
+                else
+                {
+                    <div class="cx-avatar" role="img" aria-label="@T["No photo"]">@initial</div>
+                }
+                <div class="ath-field">
+                    <label for="avatar">@T["Profile picture"]</label>
+                    <input id="avatar" name="avatar" type="file" accept="image/*" class="ath-input" />
+                </div>
+            </div>
+
+            <div class="ath-field">
+                <label for="fullName">@T["Full name"]</label>
+                <input id="fullName" name="fullName" value="@Model?.FullName" required maxlength="100" autocomplete="name" class="ath-input" />
+            </div>
+
+            <div class="ath-field">
+                <label for="email">@T["Email"]</label>
+                <input id="email" value="@Model?.Email" disabled class="ath-input" />
+                <small class="cx-hint">@T["The email is used to sign in and cannot be changed here."]</small>
+            </div>
+
+            <div class="ath-field">
+                <label for="phoneNumber">@T["Phone number"]</label>
+                <input id="phoneNumber" name="phoneNumber" type="tel" value="@Model?.PhoneNumber" maxlength="20" autocomplete="tel" class="ath-input" />
+            </div>
+
+            <div class="cx-form-actions">
+                <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Save"]</button>
+                <a class="ath-btn ath-btn-ghost cx-btn-md" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">@T["Cancel"]</a>
+            </div>
+        </form>
+    </div>
+</section>

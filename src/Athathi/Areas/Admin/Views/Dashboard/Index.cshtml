@@ -1,0 +1,84 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["AdminDashboard"].Value;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">@Localizer["AdminDashboard"]</h1>
+            <p class="text-muted mb-0">@Localizer["ManageVendorsOrdersSubtitle"]</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-controller="Vendors" asp-action="Index" class="btn btn-outline-primary">
+                @Localizer["VendorRequests"]
+            </a>
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn btn-primary">
+                @Localizer["Products"]
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">@Localizer["PendingVendors"]</div>
+                    <div class="fs-3 fw-bold mt-1">@(ViewBag.PendingVendorsCount ?? 0)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">@Localizer["ActiveProducts"]</div>
+                    <div class="fs-3 fw-bold mt-1">@(ViewBag.ProductsCount ?? 0)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">@Localizer["OrdersCount"]</div>
+                    <div class="fs-3 fw-bold mt-1">@(ViewBag.OrdersCount ?? 0)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">@Localizer["PlatformRevenue"]</div>
+                    <div class="fs-3 fw-bold mt-1">@(ViewBag.TotalRevenue ?? 0)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">@Localizer["VendorVerificationQueue"]</h2>
+            <span class="badge text-bg-warning">@Localizer["NeedsReview"]</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>@Localizer["StoreName"]</th>
+                        <th>@Localizer["Owner"]</th>
+                        <th>@Localizer["Status"]</th>
+                        <th class="text-end">@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            @Localizer["ConnectPendingVendorsModel"]
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

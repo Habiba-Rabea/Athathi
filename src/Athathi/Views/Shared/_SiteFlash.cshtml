@@ -1,0 +1,15 @@
+@* Success / error messages that controllers put in TempData (public pages). *@
+@if (TempData["Success"] is string okMessage)
+{
+    <div class="pl-flash pl-flash--ok" role="status">
+        <partial name="_SiteIcon" model='"check"' />
+        <span>@T[okMessage]</span>
+    </div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="pl-flash pl-flash--error" role="alert">
+        <partial name="_SiteIcon" model='"alert"' />
+        <span>@T[errorMessage]</span>
+    </div>
+}

@@ -1,0 +1,61 @@
+@model IReadOnlyList<Athathi.Models.Entities.Orders.Order>
+@using Athathi.Models.Enums
+@{
+    ViewData["Title"] = T["Orders"].Value;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var current = ViewBag.Status as OrderStatus?;
+}
+<section class="page-head">
+    <h1>@T["Orders"]</h1>
+    <p>@T["Every order on the platform, with its status history."]</p>
+</section>
+
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="tabs">
+    <a class="@(current is null ? "active" : "")" asp-action="Index">@T["All"]</a>
+    @foreach (var status in Enum.GetValues<OrderStatus>())
+    {
+        <a class="@(current == status ? "active" : "")" asp-action="Index" asp-route-status="@status">@T[status.ToString()]</a>
+    }
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p class="muted">@T["No order with this status."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>@T["Order"]</th>
+                        <th>@T["Date"]</th>
+                        <th>@T["Customer"]</th>
+                        <th>@T["Vendor"]</th>
+                        <th>@T["Total"]</th>
+                        <th>@T["Status"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td><strong>@order.OrderNumber</strong></td>
+                            <td>@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>@order.Customer.FullName</td>
+                            <td>@order.VendorProfile.StoreName</td>
+                            <td class="money">@order.TotalAmount.ToString("0.00") @order.Currency</td>
+                            <td><span class="status status-@order.OrderStatus.ToString().ToLowerInvariant()">@T[order.OrderStatus.ToString()]</span></td>
+                            <td><a class="btn-link" asp-action="Details" asp-route-id="@order.Id">@T["Details"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

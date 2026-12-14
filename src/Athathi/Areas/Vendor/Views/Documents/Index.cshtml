@@ -1,0 +1,92 @@
+@*
+  Vendor > Documents page.
+  Logic: shows where the store stands in verification (Pending / Approved / Rejected, with the admin's reason when rejected),
+  lets the vendor upload documents (saved privately, never as public files), and lists the uploaded files.
+  A document can be deleted only while it is still Pending. Uploading again after a rejection puts the store back in the review queue.
+*@
+@using Athathi.Models.Enums
+@using Athathi.Models.ViewModels.Vendor
+@model VendorDocumentsViewModel
+@{
+    ViewData["Title"] = T["Documents"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["Documents"]</h1>
+    <p>@T["Upload verification documents and track their review status."]</p>
+</section>
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<div class="card">
+    <h3>@Model.StoreName</h3>
+    <p>@T["Verification status"]: <span class="status status-@Model.Status.ToString().ToLower()">@T[Model.Status.ToString()]</span></p>
+    @if (Model.Status == VendorVerificationStatus.Approved)
+    {
+        <p>@T["Your store is verified. You can add products and receive orders."]</p>
+    }
+    else if (Model.Status == VendorVerificationStatus.Rejected && !string.IsNullOrWhiteSpace(Model.LastReviewNotes))
+    {
+        <p class="muted">@T["Reason from the admin"]: @Model.LastReviewNotes</p>
+    }
+    else
+    {
+        <p class="muted">@T["Upload your documents. The admin will review them soon."]</p>
+    }
+</div>
+
+<div class="card">
+    <h3>@T["Upload a document"]</h3>
+    <form asp-action="Upload" method="post" enctype="multipart/form-data" class="form-row">
+        <div class="field">
+            <label for="documentType">@T["Document type"]</label>
+            <select id="documentType" name="documentType">
+                @foreach (var type in VendorDocumentTypes.All)
+                {
+                    <option value="@type">@T[VendorDocumentTypes.Label(type)]</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="file">@T["File (PDF, JPG or PNG, up to 10 MB)"]</label>
+            <input id="file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+        </div>
+        <button class="btn btn-brass" type="submit">@T["Upload"]</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>@T["Your documents"]</h3>
+    @if (Model.Documents.Count == 0)
+    {
+        <p class="muted">@T["No documents yet."]</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>@T["Type"]</th><th>@T["File name"]</th><th>@T["Status"]</th><th>@T["Uploaded"]</th><th>@T["Actions"]</th></tr></thead>
+                <tbody>
+                @foreach (var d in Model.Documents)
+                {
+                    <tr>
+                        <td>@T[VendorDocumentTypes.Label(d.DocumentType)]</td>
+                        <td>@d.FileName</td>
+                        <td><span class="status status-@d.Status.ToString().ToLower()">@T[d.Status.ToString()]</span></td>
+                        <td>@d.UploadedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <a asp-action="Download" asp-route-id="@d.Id">@T["Download"]</a>
+                            @if (d.Status == DocumentStatus.Pending)
+                            {
+                                <form class="inline-form" asp-action="Delete" asp-route-id="@d.Id" method="post">
+                                    <button class="btn-link" type="submit">@T["Delete"]</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

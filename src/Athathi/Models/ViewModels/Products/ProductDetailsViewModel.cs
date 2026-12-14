@@ -7,6 +7,7 @@ public class ProductDetailsViewModel
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
+    public Guid CategoryId { get; set; }
     public string VendorName { get; set; } = string.Empty;
     public bool IsCustomizable { get; set; }
     public decimal AverageRating { get; set; }

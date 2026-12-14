@@ -21,6 +21,7 @@ public class ProductsController : Controller
             Id = product.Id,
             Name = product.Name,
             Description = product.Description,
+            CategoryId = product.Category.Id,
             CategoryName = product.Category.Name,
             VendorName = product.VendorProfile.StoreName,
             VendorProfileId = product.VendorProfileId,
@@ -33,10 +34,14 @@ public class ProductsController : Controller
                 Id = v.Id, Sku = v.Sku, ColorName = v.ColorName, ColorHex = v.ColorHex,
                 Width = v.Width, Height = v.Height, Price = v.Price, InStock = v.StockQuantity > 0
             }).ToList(),
-            Reviews = product.Reviews.OrderByDescending(r => r.CreatedAt).Select(r => new ProductReviewViewModel
-            {
-                UserName = r.User.FullName, Rating = r.Rating, Comment = r.Comment, CreatedAt = r.CreatedAt
-            }).ToList()
+            // Only approved reviews are public (pending and rejected ones stay hidden).
+            Reviews = product.Reviews
+                .Where(r => r.Status == ReviewStatus.Approved)
+                .OrderByDescending(r => r.CreatedAt)
+                .Select(r => new ProductReviewViewModel
+                {
+                    UserName = r.User.FullName, Rating = r.Rating, Comment = r.Comment, CreatedAt = r.CreatedAt
+                }).ToList()
         });
     }
 }

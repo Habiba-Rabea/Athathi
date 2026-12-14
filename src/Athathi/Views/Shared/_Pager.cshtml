@@ -1,0 +1,42 @@
+@* Page numbers under a list. Keeps every filter in the links. Model: PagerModel. *@
+@model Athathi.Models.ViewModels.Home.PagerModel
+@using Microsoft.AspNetCore.Routing
+@{
+    string Href(int page)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var pair in Model.Route) values[pair.Key] = pair.Value;
+        if (page > 1) values[Model.PageParam] = page.ToString();
+        return Url.Action(Model.Action, Model.Controller, values) ?? "#";
+    }
+
+    // 1 … 4 5 [6] 7 8 … 20
+    var pages = new List<int>();
+    for (var i = 1; i <= Model.TotalPages; i++)
+        if (i == 1 || i == Model.TotalPages || Math.Abs(i - Model.Page) <= 2) pages.Add(i);
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="ct-pager" aria-label="@T["Pages"]">
+        @if (Model.Page > 1)
+        {
+            <a class="ct-pager__step" href="@Href(Model.Page - 1)" rel="prev"><partial name="_SiteIcon" model='"arrow-back"' /> <span>@T["Previous"]</span></a>
+        }
+        <ol>
+            @for (var i = 0; i < pages.Count; i++)
+            {
+                if (i > 0 && pages[i] - pages[i - 1] > 1)
+                {
+                    <li class="ct-pager__gap" aria-hidden="true">…</li>
+                }
+                <li>
+                    <a href="@Href(pages[i])" aria-label="@T["Page"] @pages[i]" aria-current="@(pages[i] == Model.Page ? "page" : null)" class="@(pages[i] == Model.Page ? "is-current" : "")">@pages[i]</a>
+                </li>
+            }
+        </ol>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="ct-pager__step" href="@Href(Model.Page + 1)" rel="next"><span>@T["Next"]</span> <partial name="_SiteIcon" model='"arrow-forward"' /></a>
+        }
+    </nav>
+}

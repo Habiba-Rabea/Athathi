@@ -39,7 +39,7 @@
         </a>
 
         <nav class="pl-links" aria-label="@T["Main navigation"]">
-            <a asp-area="" asp-controller="Catalog" asp-action="Index" aria-current="@Current("Catalog")">@T["Catalog"]</a>
+            <a asp-area="" asp-controller="Catalog" asp-action="Index" aria-current="@(Current("Catalog") ?? Current("Products"))">@T["Catalog"]</a>
             <a asp-area="" asp-controller="Vendors" asp-action="Index" aria-current="@Current("Vendors")">@T["Workshops & Showrooms"]</a>
             <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
             <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">@T["How it works"]</a>
@@ -113,7 +113,7 @@
                         <input type="search" name="SearchText" placeholder="@T["Search furniture..."]" aria-label="@T["Search furniture..."]" />
                     </form>
                     <nav aria-label="@T["Main navigation"]">
-                        <a asp-area="" asp-controller="Catalog" asp-action="Index" aria-current="@Current("Catalog")">@T["Catalog"]</a>
+                        <a asp-area="" asp-controller="Catalog" asp-action="Index" aria-current="@(Current("Catalog") ?? Current("Products"))">@T["Catalog"]</a>
                         <a asp-area="" asp-controller="Vendors" asp-action="Index" aria-current="@Current("Vendors")">@T["Workshops & Showrooms"]</a>
                         <a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a>
                         <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">@T["How it works"]</a>

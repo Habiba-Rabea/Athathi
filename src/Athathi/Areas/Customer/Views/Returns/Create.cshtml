@@ -1,0 +1,129 @@
+@model ReturnCreateViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = T["Ask for a return"].Value;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    var culture = CultureInfo.CurrentUICulture;
+    var reasons = new[] { "Damaged", "Wrong item", "Not as described", "Changed my mind", "Other" };
+
+    var notice = new NoticeModel(
+        T["Shipping & Return Coordination"].Value,
+        T["Select the exact order and item quantities below, and coordinate return pickup shipping with the workshop via chat."].Value);
+    var noOrders = new EmptyStateModel(T["No delivered order is inside the return window right now."].Value,
+        T["My orders"].Value, "Index", "Orders");
+}
+
+<section class="ath-section cx-page" aria-labelledby="page-title">
+    <header class="ath-section-head">
+        <div>
+            <div class="ath-eyebrow">• @T["Returns & Refunds"]</div>
+            <h1 id="page-title" class="cx-title">@T["Ask for a return"]</h1>
+            <p class="ath-card-meta cx-lead">@T["Choose a delivered order and the pieces you want to send back."]</p>
+        </div>
+        <nav class="ath-actions" aria-label="@T["Quick actions"]">
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
+                <partial name="_Icon" model='"chat"' /> @T["Chat with Vendor"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">
+                <partial name="_Icon" model='"arrow-back"' /> @T["Returns"]
+            </a>
+        </nav>
+    </header>
+
+    <partial name="_Notice" model="notice" />
+
+    @if (Model.Orders.Count == 0)
+    {
+        <partial name="_EmptyState" model="noOrders" />
+    }
+    else
+    {
+        <form method="post" asp-action="Create" class="cx-page">
+            <partial name="_Validation" />
+
+            <section class="ath-workshop-card cx-panel" aria-labelledby="order-title">
+                <h2 id="order-title" class="cx-panel__title">1. @T["The order"]</h2>
+                <p class="cx-hint">@T["Pick the order, then enter how many of each piece you are sending back."]</p>
+
+                <div class="cx-choices">
+                    @foreach (var order in Model.Orders)
+                    {
+                        <div class="cx-choice">
+                            <label class="cx-choice__head">
+                                <input type="radio" name="OrderId" value="@order.Id" required checked="@(Model.OrderId == order.Id || Model.Orders.Count == 1)" />
+                                <span class="cx-choice__title">
+                                    <strong>#@order.OrderNumber &middot; @order.VendorName</strong>
+                                    <span class="ath-card-meta">
+                                        @T["Delivered at"]: @order.DeliveredAt.ToLocalTime().ToString("dd MMM yyyy", culture)
+                                        &middot; @T["Returns until"]: @(order.WindowEndsAt?.ToLocalTime().ToString("dd MMM yyyy", culture) ?? "—")
+                                    </span>
+                                </span>
+                            </label>
+
+                            <div class="cx-choice__body">
+                                <div class="ath-table-wrap">
+                                    <table class="ath-table">
+                                        <caption class="cx-sr-only">@T["The pieces"] #@order.OrderNumber</caption>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">@T["Piece"]</th>
+                                                <th scope="col">@T["Ordered"]</th>
+                                                <th scope="col">@T["Return quantity"]</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in order.Items)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <strong>@item.Name</strong>
+                                                        @if (!string.IsNullOrWhiteSpace(item.Variant))
+                                                        {
+                                                            <div class="ath-card-meta">@item.Variant</div>
+                                                        }
+                                                    </td>
+                                                    <td>@item.OrderedQuantity</td>
+                                                    <td>
+                                                        <input type="number" name="qty_@item.OrderItemId" min="0" max="@item.OrderedQuantity" value="0"
+                                                               class="ath-input cx-qty" aria-label="@T["Return quantity"] - @item.Name" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <section class="ath-workshop-card cx-panel" aria-labelledby="why-title">
+                <h2 id="why-title" class="cx-panel__title">2. @T["Why?"]</h2>
+
+                <div class="cx-form">
+                    <div class="ath-field">
+                        <label for="Reason">@T["Reason"]</label>
+                        <select id="Reason" name="Reason" required class="ath-input">
+                            <option value="">@T["Choose a reason"]</option>
+                            @foreach (var reason in reasons)
+                            {
+                                <option value="@reason" selected="@(Model.Reason == reason)">@T[reason]</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="ath-field">
+                        <label for="Description">@T["Describe the problem"]</label>
+                        <textarea id="Description" name="Description" rows="4" required maxlength="1000" class="ath-input ath-textarea">@Model.Description</textarea>
+                    </div>
+
+                    <div class="cx-form-actions">
+                        <button class="ath-btn ath-btn-brass cx-btn-md" type="submit">@T["Send the request"]</button>
+                        <a class="ath-btn ath-btn-ghost cx-btn-md" asp-action="Index">@T["Cancel"]</a>
+                    </div>
+                </div>
+            </section>
+        </form>
+    }
+</section>

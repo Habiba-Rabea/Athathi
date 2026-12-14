@@ -1,196 +1,171 @@
 @*
-  Catalog page for Athathi.
-  Matches the unified Athathi theme, supports room & search filtering,
-  vendor chat links, and localStorage cart persistence (athathi_cart_v1).
+  Catalog: every published product, with search, category, price filters and page numbers.
+  The filter fields are the ones ProductFilterViewModel binds: SearchText, CategoryId, MinPrice, MaxPrice, Page.
+  Add to cart is handled by wwwroot/js/public.js (it reads the data-cart-add attributes of the cards).
 *@
 @model Athathi.Models.ViewModels.Products.ProductListViewModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Routing
+@using Athathi.Models.ViewModels.Home
 @{
     ViewData["Title"] = T["Catalog"].Value;
-    var currentRoom = (Context.Request.Query["room"].ToString() ?? "").ToLowerInvariant();
-    var currentQuery = Context.Request.Query["q"].ToString() ?? "";
+    ViewData["Description"] = T["Browse handcrafted furniture from verified Damietta workshops and showrooms."].Value;
+
+    var culture = CultureInfo.CurrentUICulture;
+    var inv = CultureInfo.InvariantCulture;
+    var filter = Model.Filter;
+    var total = Model.Pagination.TotalCount;
+    var currentCategory = Model.Categories.FirstOrDefault(c => c.Id == filter.CategoryId);
+    var hasSearch = !string.IsNullOrWhiteSpace(filter.SearchText);
+    var hasPrice = filter.MinPrice.HasValue || filter.MaxPrice.HasValue;
+    var isFiltered = hasSearch || hasPrice || filter.CategoryId.HasValue;
+
+    // The filters that must survive a click on a category, a chip or a page number.
+    Dictionary<string, string?> Route(bool category = true, bool search = true, bool price = true) => new()
+    {
+        ["CategoryId"] = category ? filter.CategoryId?.ToString() : null,
+        ["SearchText"] = search && hasSearch ? filter.SearchText!.Trim() : null,
+        ["MinPrice"] = price ? filter.MinPrice?.ToString("0", inv) : null,
+        ["MaxPrice"] = price ? filter.MaxPrice?.ToString("0", inv) : null
+    };
+    string Href(Dictionary<string, string?> values) => Url.Action("Index", "Catalog", new RouteValueDictionary(values.ToDictionary(p => p.Key, p => (object?)p.Value))) ?? "#";
+
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
 }
 
-<section class="ath-section" style="padding-top:24px;">
-    <div class="ath-section-head">
+<section class="pl-section ct" aria-labelledby="page-title">
+    <nav class="pl-crumbs" aria-label="@T["Breadcrumb"]">
+        <a asp-area="" asp-controller="Home" asp-action="Index">@T["Home"]</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@T["Catalog"]</span>
+    </nav>
+
+    <div class="pl-head">
         <div>
-            <div class="ath-eyebrow">• @T["Damietta Furniture"]</div>
-            <h2>@T["Catalog"]</h2>
+            <span class="pl-eyebrow">@T["Damietta Furniture"]</span>
+            <h1 id="page-title" class="pl-title">@(currentCategory?.Name ?? T["Catalog"].Value)</h1>
+            <p class="pl-sub">@T["Browse handcrafted furniture from verified Damietta workshops and showrooms."]</p>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Checkout" asp-action="Index">
-                🛒 @T["Cart & Checkout"] (<span id="ath-cart-count">0</span>)
-            </a>
-            <a class="ath-btn ath-btn-brass ath-btn-sm" asp-controller="CustomRequests" asp-action="Create">
-                @T["Request Custom Furniture"]
-            </a>
-        </div>
-    </div>
-
-    <div class="ath-rooms-grid" style="margin-bottom:16px;">
-        <a class="ath-room-pill @(string.IsNullOrEmpty(currentRoom) ? "is-active" : "")" asp-controller="Catalog" asp-action="Index">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="7" rx="1" />
-                    <rect x="14" y="3" width="7" height="7" rx="1" />
-                    <rect x="3" y="14" width="7" height="7" rx="1" />
-                    <rect x="14" y="14" width="7" height="7" rx="1" />
-                </svg>
-                <span>@T["All Pieces"]</span>
-            </span>
-            <span>→</span>
-        </a>
-        <a class="ath-room-pill @(currentRoom == "living" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="living">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M4 13V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4" />
-                    <path d="M2 13h20v5H2v-5Z" />
-                    <path d="M5 18v2M19 18v2" />
-                </svg>
-                <span>@T["Living Room"]</span>
-            </span>
-            <span>→</span>
-        </a>
-        <a class="ath-room-pill @(currentRoom == "bedroom" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="bedroom">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7" />
-                    <path d="M3 15h18" />
-                    <path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3" />
-                </svg>
-                <span>@T["Bedrooms"]</span>
-            </span>
-            <span>→</span>
-        </a>
-        <a class="ath-room-pill @(currentRoom == "dining" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="dining">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path d="M3 10h18" />
-                    <path d="M6 10v9M18 10v9" />
-                    <path d="M8 10V6h8v4" />
-                </svg>
-                <span>@T["Dining"]</span>
-            </span>
-            <span>→</span>
-        </a>
-        <a class="ath-room-pill @(currentRoom == "office" ? "is-active" : "")" asp-controller="Catalog" asp-action="Index" asp-route-room="office">
-            <span class="ath-room-label">
-                <svg class="ath-room-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <rect x="3" y="10" width="18" height="3" rx="1" />
-                    <path d="M6 13v7M18 13v7M9 10V6h6v4" />
-                </svg>
-                <span>@T["Office"]</span>
-            </span>
-            <span>→</span>
+        <a class="pl-btn pl-btn--ghost" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">
+            <partial name="_SiteIcon" model='"sparkles"' /> @T["Request Custom Furniture"]
         </a>
     </div>
 
-    <form method="get" asp-controller="Catalog" asp-action="Index" class="ath-filter-form">
-        @if (!string.IsNullOrEmpty(currentRoom))
+    @* ---------- categories ---------- *@
+    <nav class="ct-cats" aria-label="@T["Categories"]">
+        <a class="ct-cat @(filter.CategoryId.HasValue ? "" : "is-active")" href="@Href(Route(category: false))" aria-current="@(filter.CategoryId.HasValue ? null : "true")">
+            <partial name="_SiteIcon" model='"grid"' /> <span>@T["All Pieces"]</span>
+        </a>
+        @foreach (var category in Model.Categories)
         {
-            <input type="hidden" name="room" value="@currentRoom" />
+            var active = filter.CategoryId == category.Id;
+            var route = Route(category: false);
+            route["CategoryId"] = category.Id.ToString();
+            <a class="ct-cat @(active ? "is-active" : "")" href="@Href(route)" aria-current="@(active ? "true" : null)">
+                <partial name="_SiteIcon" model="PublicUi.CategoryIcon(category.Name)" /> <span>@category.Name</span>
+            </a>
         }
-        <input type="search" name="q" value="@currentQuery" class="ath-search" style="flex:1;min-width:220px;" placeholder="@T["Search furniture, wood, workshop..."]" />
-        <button type="submit" class="ath-btn ath-btn-brass ath-btn-sm">@T["Filter"]</button>
-        @if (!string.IsNullOrEmpty(currentRoom) || !string.IsNullOrEmpty(currentQuery))
+    </nav>
+
+    @* ---------- search + price ---------- *@
+    <form class="ct-bar" method="get" role="search" asp-area="" asp-controller="Catalog" asp-action="Index">
+        @if (filter.CategoryId.HasValue)
         {
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Reset"]</a>
+            <input type="hidden" name="CategoryId" value="@filter.CategoryId" />
+        }
+        <label class="ct-bar__search">
+            <span class="pl-sr-only">@T["Search furniture, wood, workshop..."]</span>
+            <partial name="_SiteIcon" model='"search"' />
+            <input type="search" name="SearchText" value="@filter.SearchText" placeholder="@T["Search furniture, wood, workshop..."]" maxlength="100" />
+        </label>
+        <label class="ct-bar__price">
+            <span>@T["Min price"]</span>
+            <input type="number" name="MinPrice" min="0" step="1" inputmode="numeric" value="@(filter.MinPrice?.ToString("0", inv))" placeholder="0" />
+        </label>
+        <label class="ct-bar__price">
+            <span>@T["Max price"]</span>
+            <input type="number" name="MaxPrice" min="0" step="1" inputmode="numeric" value="@(filter.MaxPrice?.ToString("0", inv))" placeholder="∞" />
+        </label>
+        <button type="submit" class="pl-btn pl-btn--brass">@T["Filter"]</button>
+        @if (isFiltered)
+        {
+            <a class="pl-btn pl-btn--ghost" asp-area="" asp-controller="Catalog" asp-action="Index">@T["Reset"]</a>
         }
     </form>
 
-    <div id="ath-catalog-grid" class="ath-cards-grid">
-        @foreach (var item in Model.Items)
+    @* ---------- active filters + count ---------- *@
+    <div class="ct-meta">
+        <p class="ct-count" role="status">
+            <strong>@total.ToString("N0", culture)</strong> @T["pieces"]
+            @if (Model.Pagination.TotalPages > 1)
+            {
+                <span>&middot; @T["Page"] @Model.Pagination.Page / @Model.Pagination.TotalPages</span>
+            }
+        </p>
+        @if (isFiltered)
         {
-            var img = item.PrimaryImageUrl ?? "/images/sofa.jpg";
-            var hasVariant = item.DefaultVariantId.HasValue;
-
-            <article class="ath-card"
-                     data-id="@(item.DefaultVariantId?.ToString() ?? "")"
-                     data-title="@item.Name"
-                     data-vendor="@item.VendorName"
-                     data-price="@item.StartingPrice"
-                     data-img="@img">
-                <div class="ath-card-thumb">
-                    <img src="@img" alt="@item.Name" asp-append-version="true" onerror="this.style.display='none'" />
-                </div>
-                <div class="ath-card-body">
-                    <a class="ath-chat-link" asp-controller="Chat" asp-action="Index" asp-route-vendor="@item.VendorName">
-                        💬 @T["Chat with vendor"]
-                    </a>
-                    <div class="ath-card-meta">@item.VendorName</div>
-                    <div class="ath-card-title">@item.Name</div>
-                    <div class="ath-card-price">@item.StartingPrice.ToString("N0") EGP</div>
-                    <button type="button"
-                            class="ath-btn ath-btn-ghost ath-btn-sm ath-add-cart"
-                            @(hasVariant ? "" : "disabled")>
-                        @(hasVariant ? T["Add to cart"] : T["Out of stock"])
-                    </button>
-                </div>
-            </article>
+            <ul class="ct-chips" aria-label="@T["Active filters"]">
+                @if (currentCategory is not null)
+                {
+                    <li><a class="ct-chip" href="@Href(Route(category: false))" aria-label="@T["Remove filter"]: @currentCategory.Name">@currentCategory.Name <partial name="_SiteIcon" model='"x"' /></a></li>
+                }
+                @if (hasSearch)
+                {
+                    <li><a class="ct-chip" href="@Href(Route(search: false))" aria-label="@T["Remove filter"]: @filter.SearchText">“@(filter.SearchText!.Trim())” <partial name="_SiteIcon" model='"x"' /></a></li>
+                }
+                @if (hasPrice)
+                {
+                    <li>
+                        <a class="ct-chip" href="@Href(Route(price: false))" aria-label="@T["Remove filter"]: @T["Price"]">
+                            @(filter.MinPrice?.ToString("N0", culture) ?? "0") – @(filter.MaxPrice?.ToString("N0", culture) ?? "∞") @T["EGP"] <partial name="_SiteIcon" model='"x"' />
+                        </a>
+                    </li>
+                }
+            </ul>
         }
     </div>
 
-    <div id="ath-catalog-empty" class="ath-workshop-card" style="@(Model.Items.Any() ? "display:none;" : "")text-align:center;padding:32px;margin-top:16px;">
-        <strong>@T["No matching furniture pieces found."]</strong>
-        <div style="margin-top:10px;">
-            <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-controller="Catalog" asp-action="Index">@T["Show all pieces"]</a>
+    @* ---------- results ---------- *@
+    @if (Model.Items.Count == 0)
+    {
+        <div class="ct-empty">
+            <span class="ct-empty__icon"><partial name="_SiteIcon" model='"search"' /></span>
+            <h2>@T["No matching furniture pieces found."]</h2>
+            <p>@T["Try a different word, widen the price range, or ask a workshop to build it for you."]</p>
+            <div class="pl-shophead__actions">
+                @if (isFiltered)
+                {
+                    <a class="pl-btn pl-btn--brass" asp-area="" asp-controller="Catalog" asp-action="Index">@T["Show all pieces"]</a>
+                }
+                <a class="pl-btn pl-btn--ghost" asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Request Custom Furniture"]</a>
+            </div>
         </div>
-    </div>
-</section>
-
-<script>
-    (() => {
-        const KEY = "athathi_cart_v1";
-        const guidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-        const getCart = () => {
-            try {
-                const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
-                return Array.isArray(raw) ? raw.filter(x => x && guidRegex.test(String(x.id || ""))) : [];
-            } catch {
-                return [];
+    }
+    else
+    {
+        <div class="pc-grid">
+            @foreach (var item in Model.Items)
+            {
+                <partial name="_ProductCard" model="@(new ProductTileViewModel
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    ImageUrl = item.PrimaryImageUrl,
+                    VendorName = item.VendorName,
+                    VendorProfileId = item.VendorProfileId,
+                    Price = item.StartingPrice,
+                    Rating = item.AverageRating,
+                    ReviewCount = item.ReviewCount,
+                    IsCustomizable = item.IsCustomizable,
+                    IsNew = item.IsNew,
+                    DefaultVariantId = item.DefaultVariantId,
+                    InStock = item.InStock
+                })" />
             }
-        };
+        </div>
 
-        const saveCart = (items) => {
-            localStorage.setItem(KEY, JSON.stringify(items));
-            const compact = items.map(x => ({ v: x.id, q: Number(x.qty || 1) }));
-            document.cookie = `athathi_cart=${encodeURIComponent(JSON.stringify(compact))}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-            updateBadge();
-        };
-
-        const updateBadge = () => {
-            const el = document.getElementById("ath-cart-count");
-            if (!el) return;
-            el.textContent = String(getCart().reduce((s, i) => s + Number(i.qty || 0), 0));
-        };
-
-        document.querySelectorAll(".ath-add-cart").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const card = btn.closest(".ath-card");
-                const id = (card?.dataset.id || "").trim();
-                if (!guidRegex.test(id)) return;
-
-                const item = {
-                    id,
-                    title: card.dataset.title,
-                    vendor: card.dataset.vendor,
-                    price: Number(card.dataset.price),
-                    img: card.dataset.img,
-                    qty: 1
-                };
-
-                const cart = getCart();
-                const found = cart.find(x => x.id === item.id);
-                if (found) found.qty += 1;
-                else cart.push(item);
-                saveCart(cart);
-
-                const prev = btn.textContent;
-                btn.textContent = "✓ @T["Added"]";
-                setTimeout(() => { btn.textContent = prev; }, 900);
-            });
-        });
-
-        saveCart(getCart());
-    })();
-</script>
+        <partial name="_Pager" model="@(new PagerModel(Model.Pagination.Page, Model.Pagination.TotalPages, "Index", "Catalog", Route()))" />
+    }
+</section>

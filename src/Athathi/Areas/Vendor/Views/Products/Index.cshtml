@@ -1,0 +1,73 @@
+@*
+  Vendor > My products page.
+  Logic: lists the store's products with their status. A draft or a rejected product can be sent for approval;
+  every product links to its variants page (colors, sizes, price and stock) and to the edit form.
+*@
+@using Athathi.Models.Enums
+@using Athathi.Models.ViewModels.Products
+@model VendorProductListViewModel
+@{
+    ViewData["Title"] = T["My products"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+}
+<section class="page-head">
+    <h1>@T["My products"]</h1>
+    <p>@T["Add and edit the store's products and send them for approval."]</p>
+</section>
+@if (TempData["Success"] is string okMessage) { <div class="alert alert-success">@okMessage</div> }
+@if (TempData["Error"] is string errorMessage) { <div class="alert alert-error">@errorMessage</div> }
+
+<p><a class="btn btn-brass" asp-action="Create">@T["Add a product"]</a></p>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="card muted">@T["You have not added any products yet."]</div>
+}
+else
+{
+    <div class="card table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th></th><th>@T["Product"]</th><th>@T["Category"]</th><th>@T["Status"]</th>
+                    <th>@T["Starting price"]</th><th>@T["Stock"]</th><th>@T["Variants"]</th><th>@T["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Items)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(p.ImageUrl)) { <img class="thumb-small" src="@p.ImageUrl" alt="" /> }
+                    </td>
+                    <td>@p.Name</td>
+                    <td>@p.CategoryName</td>
+                    <td>
+                        <span class="status @(p.Status == ProductStatus.Published ? "status-approved" : p.Status == ProductStatus.Rejected ? "status-rejected" : "status-pending")">@T[p.Status.ToString()]</span>
+                        @if (!string.IsNullOrWhiteSpace(p.ModerationNote))
+                        {
+                            <div class="muted" style="font-size:.8rem">@p.ModerationNote</div>
+                        }
+                    </td>
+                    <td class="money">@p.StartingPrice.ToString("0.00") EGP</td>
+                    <td>@p.TotalStock</td>
+                    <td>@p.VariantCount</td>
+                    <td>
+                        <div class="actions">
+                            <a asp-action="Edit" asp-route-id="@p.Id">@T["Edit"]</a>
+                            <a asp-controller="Variants" asp-action="Index" asp-route-productId="@p.Id">@T["Variants"]</a>
+                            @if (p.Status is ProductStatus.Draft or ProductStatus.Rejected)
+                            {
+                                <form asp-action="Submit" method="post">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <button class="btn-link" type="submit">@T["Send for approval"]</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
