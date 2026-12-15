@@ -1,17 +1,18 @@
 using Athathi;
 using Athathi.Authorization;
+using Athathi.Data;
 using Athathi.Filters;
+using Athathi.Hubs;
 using Athathi.Integrations.AI;
 using Athathi.Integrations.Email;
 using Athathi.Integrations.Payments;
 using Athathi.Integrations.Shipping;
 using Athathi.Middleware;
-using Athathi.Data;
-using Athathi.Hubs;
 using Athathi.Models.Entities.Identity;
 using Athathi.Services.Background;
 using Athathi.Services.Implementations;
 using Athathi.Services.Interfaces;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,14 @@ builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/Account/Login";            // where anonymous users are sent
     o.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+// Forwarded headers for reverse proxy / HTTPS termination on hosting
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
 });
 
 // Our services (Interface -> Implementation)
@@ -112,6 +121,7 @@ if (!string.IsNullOrWhiteSpace(facebookId) && !string.IsNullOrWhiteSpace(faceboo
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionHandlingMiddleware>();   // logs unhandled errors, then shows the friendly error page
 if (!app.Environment.IsDevelopment()) app.UseHsts();
 
@@ -129,9 +139,12 @@ app.UseRouting();
 app.UseAuthentication();   // who are you?
 app.UseAuthorization();    // are you allowed?
 
-// Seed roles and optional Admin user from User Secrets / Environment Variables
+// Apply pending EF Core migrations, then seed roles and optional Admin user
 using (var scope = app.Services.CreateScope())
 {
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     await DbInitializer.InitializeAsync(scope.ServiceProvider);
     await DbInitializer.SeedAdminAsync(scope.ServiceProvider);
 }
