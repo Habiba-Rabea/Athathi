@@ -1,42 +1,66 @@
-using System.Security.Claims;
-using System.Text.Json;
 using Athathi.Integrations.Payments;
+using Athathi.Models.Enums;
+using Athathi.Models.ViewModels.Orders;
 using Athathi.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using System.Text.Json;
 
 namespace Athathi.Controllers;
 
-// Card payment pages + the endpoints Paymob calls. All the rules live in IPaymentService; Paymob itself
-// is only reached through IPaymobCardService.
 [Authorize]
 public class PaymentsController : Controller
 {
+    private const string PaymobIframeTempKey = "PaymobIframeUrl";
+
     private readonly IPaymentService _payments;
     private readonly IPaymobCardService _paymob;
     private readonly ILogger<PaymentsController> _log;
 
     public PaymentsController(IPaymentService payments, IPaymobCardService paymob, ILogger<PaymentsController> log)
-    { _payments = payments; _paymob = paymob; _log = log; }
+    {
+        _payments = payments;
+        _paymob = paymob;
+        _log = log;
+    }
 
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    // The payment page: pending (pay now), paid, or cancelled. It always shows what the DATABASE says.
     public async Task<IActionResult> Index(Guid? orderId, bool placed = false, bool returned = false)
     {
-        if (orderId is not { } id) return RedirectToAction("Index", "Orders", new { area = "Customer" });
+        if (orderId is not { } id)
+            return RedirectToAction("Index", "Orders", new { area = "Customer" });
+
         var page = await _payments.GetPayPageAsync(id, CurrentUserId, placed, returned);
-        return page is null ? NotFound() : View(page);
+        if (page is null) return NotFound();
+
+        if (!returned && page.State == PayPageState.Unpaid
+                      && TempData.TryGetValue(PaymobIframeTempKey, out var urlObj)
+                      && urlObj is string iframeUrl
+                      && !string.IsNullOrWhiteSpace(iframeUrl))
+        {
+            ViewBag.PaymobIframeUrl = iframeUrl;
+            TempData.Keep(PaymobIframeTempKey);
+        }
+        else
+        {
+            TempData.Remove(PaymobIframeTempKey);
+        }
+
+        return View(page);
     }
 
-    // Opens (or re-opens) the Paymob card page for the whole checkout.
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Start(Guid orderId)
     {
         try
         {
             var cardPage = await _payments.StartPaymentAsync(orderId, CurrentUserId);
-            return cardPage is null ? RedirectToAction(nameof(Index), new { orderId }) : Redirect(cardPage);
+            if (!string.IsNullOrWhiteSpace(cardPage))
+                TempData[PaymobIframeTempKey] = cardPage;
+
+            return RedirectToAction(nameof(Index), new { orderId });
         }
         catch (InvalidOperationException ex)
         {
@@ -45,8 +69,6 @@ public class PaymentsController : Controller
         }
     }
 
-    // Paymob sends the customer back here (the "transaction response callback" set in the Paymob dashboard).
-    // The query string is NOT trusted: we only find the order and show the real status from the database.
     [HttpGet]
     public async Task<IActionResult> Return([FromQuery(Name = "merchant_order_id")] string? merchantOrderId)
     {
@@ -56,7 +78,6 @@ public class PaymentsController : Controller
             : RedirectToAction(nameof(Index), new { orderId, returned = true });
     }
 
-    // Development only: no Paymob keys, so the payment can be simulated. Unavailable otherwise.
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Simulate(Guid orderId)
     {
@@ -72,9 +93,6 @@ public class PaymentsController : Controller
         return RedirectToAction(nameof(Index), new { orderId });
     }
 
-    // Paymob's server-to-server notification: no sign-in, no antiforgery, authenticated by the HMAC.
-    //   200 = received (processed, duplicate, ignored or unknown: Paymob must not retry)
-    //   401 = bad signature,  500 = a temporary problem on our side: Paymob will retry.
     [HttpPost, AllowAnonymous, IgnoreAntiforgeryToken]
     [RequestSizeLimit(256 * 1024)]
     public async Task<IActionResult> Webhook()

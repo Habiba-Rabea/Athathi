@@ -17,6 +17,9 @@ public class ShipmentConfiguration : IEntityTypeConfiguration<Shipment>
         // Columns: lengths, decimal precision, enums stored as text
         builder.Property(e => e.ShippingCompany).HasMaxLength(100);
         builder.Property(e => e.TrackingNumber).HasMaxLength(100);
+        builder.Property(e => e.DriverName).HasMaxLength(100);
+        builder.Property(e => e.DriverPhone).HasMaxLength(20);
+        builder.Property(e => e.ShippingCost).HasPrecision(18, 2);
         builder.Property(e => e.ShippingStatus).HasConversion<string>().HasMaxLength(30);
         builder.Property(e => e.Notes).HasMaxLength(500);
 

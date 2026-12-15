@@ -1,0 +1,173 @@
+@using Athathi.Models.ViewModels.Vendor
+@model VendorShippingRatesViewModel
+@{
+    ViewData["Title"] = T["Shipping rates"].Value;
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+    var totalCount = Model.Rates.Count;
+    var enabledCount = Model.Rates.Count(r => r.IsEnabled);
+    var disabledCount = totalCount - enabledCount;
+    var avgFee = enabledCount > 0
+        ? Model.Rates.Where(r => r.IsEnabled).Average(r => r.Price)
+        : 0m;
+}
+
+<section class="ath-dashboard-section">
+    <div class="ath-dashboard-head">
+        <div>
+            <div class="ath-eyebrow">@T["VENDOR AREA"]</div>
+            <h1 class="ath-section-title">@T["Shipping rates"]</h1>
+            <p class="ath-card-meta ath-m-0">@T["Set delivery availability, fees, and estimated days per governorate."]</p>
+        </div>
+        <div class="ath-dashboard-actions">
+            <a class="ath-btn ath-btn-sm ath-btn-ghost" asp-area="Vendor" asp-controller="Store" asp-action="Index">@T["My store"]</a>
+            <button type="submit" form="shipping-rates-form" class="ath-btn ath-btn-sm ath-btn-brass">@T["Save rates"]</button>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="ath-alert ath-alert-success">@successMsg</div>
+    }
+
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="ath-alert ath-alert-error">@errorMsg</div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="ath-alert ath-alert-error"></div>
+
+    <div class="ath-kpi-grid">
+        <div class="ath-kpi-card">
+            <span class="ath-card-meta">@T["Governorates"]</span>
+            <div class="ath-kpi-value">@totalCount</div>
+        </div>
+        <div class="ath-kpi-card">
+            <span class="ath-card-meta">@T["Supported"]</span>
+            <div class="ath-kpi-value">@enabledCount</div>
+        </div>
+        <div class="ath-kpi-card">
+            <span class="ath-card-meta">@T["Disabled"]</span>
+            <div class="ath-kpi-value">@disabledCount</div>
+        </div>
+        <div class="ath-kpi-card">
+            <span class="ath-card-meta">@T["Avg. fee"]</span>
+            <div class="ath-kpi-value ath-money">@avgFee.ToString("0.00")</div>
+        </div>
+    </div>
+
+    <div class="card ath-mb-3">
+        <div class="ath-section-head">
+            <div>
+                <h3 class="ath-card-title">@T["Add governorate"]</h3>
+                <p class="ath-card-meta ath-m-0">@T["Add a governorate and configure your direct workshop shipping fee."]</p>
+            </div>
+        </div>
+
+        <form asp-area="Vendor" asp-controller="Store" asp-action="AddGovernorate" method="post" class="ath-form-row">
+            @Html.AntiForgeryToken()
+
+            <label class="ath-field">
+                <span>@T["Name (Arabic)"]</span>
+                <input class="ath-input" type="text" name="nameAr" placeholder="دمياط" />
+            </label>
+
+            <label class="ath-field">
+                <span>@T["Name (English)"]</span>
+                <input class="ath-input" type="text" name="nameEn" placeholder="Damietta" />
+            </label>
+
+            <label class="ath-field">
+                <span>@T["Shipping fee"]</span>
+                <input class="ath-input ath-input-sm" type="number" step="0.01" min="0" name="shippingFee" value="0" />
+            </label>
+
+            <label class="ath-field">
+                <span>@T["Estimated days"]</span>
+                <input class="ath-input ath-input-sm" type="number" min="1" max="365" name="estimatedDays" placeholder="3" />
+            </label>
+
+            <label class="ath-check">
+                <input type="checkbox" name="isSupported" value="true" checked />
+                <span>@T["Enabled"]</span>
+            </label>
+
+            <button type="submit" class="ath-btn ath-btn-sm ath-btn-brass">@T["Add governorate"]</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="ath-section-head">
+            <div>
+                <h3 class="ath-card-title">@T["Governorate shipping matrix"]</h3>
+                <p class="ath-card-meta ath-m-0">@T["Customers see these rates during checkout based on your workshop coverage."]</p>
+            </div>
+        </div>
+
+        <form id="shipping-rates-form" asp-area="Vendor" asp-controller="Store" asp-action="ShippingRates" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="ath-table-wrap">
+                <table class="ath-table">
+                    <thead>
+                        <tr>
+                            <th>@T["Governorate"]</th>
+                            <th>@T["Status"]</th>
+                            <th>@T["Shipping fee"]</th>
+                            <th>@T["Estimated days"]</th>
+                            <th>@T["Available"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Rates.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="ath-card-meta">@T["No governorates configured yet. Use the form above to add one."]</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @for (var i = 0; i < Model.Rates.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" asp-for="Rates[i].GovernorateId" />
+                                        <input type="hidden" asp-for="Rates[i].GovernorateName" />
+                                        <strong>@Model.Rates[i].GovernorateName</strong>
+                                    </td>
+                                    <td>
+                                        <span class="ath-status @(Model.Rates[i].IsEnabled ? "is-approved" : "is-cancelled")">
+                                            @(Model.Rates[i].IsEnabled ? T["Supported"] : T["Unavailable"])
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <input class="ath-input ath-input-sm" asp-for="Rates[i].Price" type="number" step="0.01" min="0" />
+                                        <span asp-validation-for="Rates[i].Price" class="ath-field-error"></span>
+                                    </td>
+                                    <td>
+                                        <input class="ath-input ath-input-sm" asp-for="Rates[i].EstimatedDays" type="number" min="0" max="365" />
+                                        <span asp-validation-for="Rates[i].EstimatedDays" class="ath-field-error"></span>
+                                    </td>
+                                    <td>
+                                        <label class="ath-check">
+                                            <input asp-for="Rates[i].IsEnabled" type="checkbox" />
+                                            <span>@T["Enabled"]</span>
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ath-actions ath-actions-between ath-mt-3">
+                <span class="ath-card-meta">@T["Changes apply immediately to new orders."]</span>
+                <button type="submit" class="ath-btn ath-btn-sm ath-btn-brass">@T["Save rates"]</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

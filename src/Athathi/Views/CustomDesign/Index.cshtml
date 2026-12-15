@@ -1,96 +1,87 @@
-@model IReadOnlyList<Athathi.Models.Entities.AI.DesignGeneration>
+@using Athathi.Models.Entities.AI
+@model IEnumerable<DesignGeneration>
 @{
-    ViewData["Title"] = T["Custom design"].Value;
-    var presets = new (string Name, string Hex)[]
-    {
-        ("Walnut", "#8b5e34"), ("Oak", "#c8a26a"), ("Charcoal", "#3b3b3b"),
-        ("Ivory", "#f1e9da"), ("Sage", "#8a9a7b"), ("Terracotta", "#b96b4a")
-    };
+    ViewData["Title"] = "AI Custom Design";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var recentList = Model?.ToList() ?? new List<DesignGeneration>();
+    var defaultHex = ViewBag.DefaultHex as string ?? "#8b5e34";
 }
 
-<section class="ath-section" style="padding-top:24px;">
-    <div class="ath-section-head">
+<section class="ath-cd-shell" dir="ltr">
+    <div class="ath-cd-head">
         <div>
-            <div class="ath-eyebrow">• @T["AI Studio"]</div>
-            <h2>@T["Custom design"]</h2>
-            <p class="ath-card-meta">@T["Upload a photo of a piece and preview it in another color."]</p>
+            <span class="ath-cd-tag">Athathi · Custom Design</span>
+            <h1>AI Furniture Color Preview</h1>
+            <p>Upload a furniture photo, pick a color name and HEX shade to generate a preview, then save it to your designs.</p>
         </div>
+        <a asp-action="Saved" asp-controller="CustomDesign" class="ath-cd-btn-ghost">Saved Designs</a>
     </div>
 
-    @if (TempData["Success"] is string okMessage)
+    @if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
     {
-        <div class="ath-alert ath-alert-success" role="status">@okMessage</div>
-    }
-    @if (TempData["Error"] is string errorMessage)
-    {
-        <div class="ath-alert ath-alert-error" role="alert">@errorMessage</div>
+        <div class="ath-cd-alert is-error">@err</div>
     }
 
-    <div class="ath-cart-layout">
-        <div class="ath-workshop-card">
-            <h3>@T["New preview"]</h3>
-            <form id="ath-design-form" method="post" asp-action="Generate" enctype="multipart/form-data">
-                @Html.AntiForgeryToken()
+    <div class="ath-cd-grid">
+        <form asp-action="Generate" asp-controller="CustomDesign" method="post" enctype="multipart/form-data" class="ath-cd-card ath-cd-form">
+            @Html.AntiForgeryToken()
 
-                <label class="ath-field">
-                    <span>@T["Photo of the piece"]</span>
-                    <input id="ath-design-file" type="file" name="image" accept="image/*" class="ath-input" required />
-                </label>
+            <div class="ath-cd-field">
+                <label for="cdPhotoInput">Piece Photo</label>
+                <input name="Photo" type="file" accept="image/*" id="cdPhotoInput" required />
+            </div>
 
-                <div id="ath-file-preview-wrap" style="display:none;margin:10px 0;">
-                    <img id="ath-file-preview" alt="@T["Uploaded photo"]" style="max-height:180px;border-radius:10px;object-fit:cover;" />
+            <div class="ath-cd-preview-box" id="cdPreviewBox">
+                <span>No photo selected yet</span>
+            </div>
+
+            <div class="ath-cd-row">
+                <div class="ath-cd-field">
+                    <label for="cdColorName">Color Name</label>
+                    <input name="SelectedColorName" id="cdColorName" type="text" placeholder="e.g. Walnut / Charcoal" required />
                 </div>
 
-                <div class="ath-form-grid">
-                    <label class="ath-field">
-                        <span>@T["Color"]</span>
-                        <input id="ath-color-hex" type="color" name="colorHex" value="#8b5e34" class="ath-input" />
-                    </label>
-                    <label class="ath-field">
-                        <span>@T["Color name"]</span>
-                        <input id="ath-color-name" name="colorName" maxlength="50" class="ath-input" required placeholder="Walnut" />
-                    </label>
-                </div>
-
-                <div class="ath-field" style="margin-top:10px;">
-                    <span>@T["Quick presets"]</span>
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                        @foreach (var preset in presets)
-                        {
-                            <button type="button"
-                                    class="ath-btn ath-btn-ghost ath-btn-sm ath-preset"
-                                    data-name="@preset.Name"
-                                    data-hex="@preset.Hex">
-                                <span class="swatch" style="background:@preset.Hex"></span>
-                                @preset.Name
-                            </button>
-                        }
+                <div class="ath-cd-field">
+                    <label for="cdHexInput">Color Shade (HEX)</label>
+                    <div class="ath-cd-hex-group">
+                        <input type="color" id="cdColorPicker" value="@defaultHex" />
+                        <input name="ColorHex" type="text" id="cdHexInput" value="@defaultHex" required />
                     </div>
                 </div>
+            </div>
 
-                <div style="margin-top:14px;">
-                    <button id="ath-generate-btn" class="ath-btn ath-btn-brass" type="submit">@T["Generate the preview"]</button>
-                </div>
-            </form>
-        </div>
+            <div class="ath-cd-presets">
+                <button type="button" class="ath-cd-chip" data-name="Walnut" data-hex="#6f4726"><i style="background:#6f4726"></i>Walnut</button>
+                <button type="button" class="ath-cd-chip" data-name="Warm Oak" data-hex="#b88952"><i style="background:#b88952"></i>Warm Oak</button>
+                <button type="button" class="ath-cd-chip" data-name="Cream" data-hex="#e7dcc8"><i style="background:#e7dcc8"></i>Cream</button>
+                <button type="button" class="ath-cd-chip" data-name="Charcoal" data-hex="#36393f"><i style="background:#36393f"></i>Charcoal</button>
+            </div>
 
-        <aside class="ath-workshop-card">
-            <h3>@T["Recent previews"]</h3>
-            @if (Model.Count == 0)
+            <button type="submit" class="ath-cd-btn-main">Generate Preview</button>
+        </form>
+
+        <aside class="ath-cd-card ath-cd-history">
+            <div class="ath-cd-history-head">
+                <h2>Recent Attempts</h2>
+                <span>@recentList.Count</span>
+            </div>
+
+            @if (recentList.Count == 0)
             {
-                <p class="ath-card-meta">@T["No preview yet."]</p>
+                <p class="ath-cd-muted">No attempts yet.</p>
             }
             else
             {
-                <div class="gallery">
-                    @foreach (var generation in Model)
+                <div class="ath-cd-history-list">
+                    @foreach (var item in recentList)
                     {
-                        <a asp-action="Result" asp-route-id="@generation.Id" title="@generation.SelectedColorName">
-                            <div class="thumb-wrap" style="--tint:@generation.ColorHex">
-                                <img src="@(generation.OutputImageUrl ?? generation.InputImageUrl)" alt="@generation.SelectedColorName" loading="lazy" />
-                                <span class="thumb-tint"></span>
+                        <a asp-action="Result" asp-controller="CustomDesign" asp-route-id="@item.Id" class="ath-cd-history-item">
+                            <img src="@(string.IsNullOrWhiteSpace(item.OutputImageUrl) ? item.InputImageUrl : item.OutputImageUrl)" alt="@item.SelectedColorName" />
+                            <div>
+                                <strong>@item.SelectedColorName</strong>
+                                <small><i style="background:@item.ColorHex"></i>@item.ColorHex</small>
+                                <em>@item.Status</em>
                             </div>
-                            <div class="ath-card-meta">@generation.SelectedColorName - @generation.Status</div>
                         </a>
                     }
                 </div>
@@ -99,51 +90,280 @@
     </div>
 </section>
 
+<style>
+    .ath-cd-shell {
+        --line: rgba(29,23,18,.12);
+        --accent: #9f7238;
+        --accent-dark: #785222;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 18px 56px;
+    }
+
+    .ath-cd-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .ath-cd-tag {
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--accent-dark);
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .ath-cd-head h1 {
+        margin: 4px 0;
+        font-size: 1.8rem;
+    }
+
+    .ath-cd-head p {
+        margin: 0;
+        color: #6c6157;
+    }
+
+    .ath-cd-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .ath-cd-card {
+        background: #fffdf9;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .ath-cd-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+
+        .ath-cd-field label {
+            font-weight: 600;
+            font-size: .92rem;
+        }
+
+        .ath-cd-field input[type="text"], .ath-cd-field input[type="file"] {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #fff;
+        }
+
+    .ath-cd-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .ath-cd-hex-group {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+        .ath-cd-hex-group input[type="color"] {
+            width: 48px;
+            height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 2px;
+            background: #fff;
+        }
+
+        .ath-cd-hex-group input[type="text"] {
+            flex: 1;
+        }
+
+    .ath-cd-preview-box {
+        min-height: 220px;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+        overflow: hidden;
+        background: #f4efe6;
+        color: #6c6157;
+    }
+
+        .ath-cd-preview-box img {
+            max-height: 320px;
+            width: 100%;
+            object-fit: contain;
+        }
+
+    .ath-cd-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .ath-cd-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+        font-size: .85rem;
+    }
+
+        .ath-cd-chip i {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+    .ath-cd-btn-main, .ath-cd-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+
+    .ath-cd-btn-main {
+        width: 100%;
+        background: var(--accent);
+        color: #fff;
+    }
+
+    .ath-cd-btn-ghost {
+        background: #fffdf9;
+        color: #1d1712;
+        border-color: var(--line);
+    }
+
+    .ath-cd-history-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }
+
+        .ath-cd-history-head h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+    .ath-cd-history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .ath-cd-history-item {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        background: #fff;
+    }
+
+        .ath-cd-history-item img {
+            width: 58px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .ath-cd-history-item small {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #6c6157;
+        }
+
+            .ath-cd-history-item small i {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+
+        .ath-cd-history-item em {
+            font-style: normal;
+            font-size: .78rem;
+            color: var(--accent-dark);
+        }
+
+    .ath-cd-alert.is-error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+    }
+
+    .ath-cd-muted {
+        color: #6c6157;
+    }
+
+    @@media (max-width: 900px) {
+        .ath-cd-grid, .ath-cd-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
 <script>
     (() => {
-        const form = document.getElementById("ath-design-form");
-        const submitBtn = document.getElementById("ath-generate-btn");
-        const fileInput = document.getElementById("ath-design-file");
-        const previewWrap = document.getElementById("ath-file-preview-wrap");
-        const previewImg = document.getElementById("ath-file-preview");
-        const hexInput = document.getElementById("ath-color-hex");
-        const nameInput = document.getElementById("ath-color-name");
+        const fileInput = document.getElementById('cdPhotoInput');
+        const previewBox = document.getElementById('cdPreviewBox');
+        const picker = document.getElementById('cdColorPicker');
+        const hexInput = document.getElementById('cdHexInput');
+        const nameInput = document.getElementById('cdColorName');
 
-        document.querySelectorAll(".ath-preset").forEach(btn => {
-            btn.addEventListener("click", () => {
-                if (hexInput && btn.dataset.hex) hexInput.value = btn.dataset.hex;
-                if (nameInput && btn.dataset.name) nameInput.value = btn.dataset.name;
-            });
+        fileInput?.addEventListener('change', () => {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                previewBox.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+            };
+            reader.readAsDataURL(file);
         });
 
-        fileInput?.addEventListener("change", () => {
-            const file = fileInput.files && fileInput.files[0];
-            if (!file || !previewWrap || !previewImg) return;
-            previewImg.src = URL.createObjectURL(file);
-            previewWrap.style.display = "";
+        picker?.addEventListener('input', () => {
+            if (hexInput) hexInput.value = picker.value;
         });
 
-        form?.addEventListener("submit", () => {
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.setAttribute("aria-busy", "true");
+        hexInput?.addEventListener('input', () => {
+            if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value.trim()) && picker) {
+                picker.value = hexInput.value.trim();
             }
+        });
+
+        document.querySelectorAll('.ath-cd-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (nameInput) nameInput.value = btn.dataset.name || '';
+                if (hexInput) hexInput.value = btn.dataset.hex || '#8b5e34';
+                if (picker && btn.dataset.hex) picker.value = btn.dataset.hex;
+            });
         });
     })();
 </script>
-```[cite: 13]
-
-<Steps>
-  <Step subtitle="Views/CustomDesign/Index.cshtml" title="تحديث شاشة التوليد والـ Presets">
-    استبدلي محتوى `Index.cshtml` بالكود أعلاه وتأكدي من وجود `@Html.AntiForgeryToken()` في طلب الـ `Generate`[cite: 12, 13].
-    *Verification:* الضغط على أي Preset يملأ `colorHex` و`colorName` فورًا، واختيار صورة يظهر معاينة قبل الإرسال.
-  </Step>
-  <Step subtitle="Views/CustomDesign/Result.cshtml" title="توحيد شاشة النتيجة وربط الطلب المخصص">
-    حدّثي كلاسات `Result.cshtml` لتطابق `athathi-theme.css`، وتأكدي من أن `CustomRequests/Create` يستقبل مرجع التصميم إن كنتِ تنوين نقله تلقائيًا[cite: 14].
-    *Verification:* بعد اكتمال التوليد، يظهر زر الحفظ في `Customer/Designs` وتعمل أزرار الانتقال دون أخطاء.
-  </Step>
-  <Step subtitle="CustomDesignController.cs" title="فحص حدود الرفع قبل النشر">
-    تأكدي في `IFileStorageService.SavePublicImageAsync` من التحقق من امتداد الصورة وحجمها الأقصى حتى لا تفشل الرفعات الكبيرة على الهوست[cite: 12].
-    *Verification:* رفع ملف غير مدعوم يعرض رسالة خطأ واضحة في `TempData["Error"]` بدل `500`[cite: 12, 13].
-  </Step>
-</Steps>

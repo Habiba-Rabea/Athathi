@@ -8,11 +8,29 @@ public class CheckoutPageViewModel
     public CheckoutViewModel Form { get; set; } = new();
     public IReadOnlyList<CartLineViewModel> Lines { get; set; } = Array.Empty<CartLineViewModel>();
     public IReadOnlyList<Address> Addresses { get; set; } = Array.Empty<Address>();
+    public IReadOnlyList<GovernorateOptionViewModel> Governorates { get; set; } = Array.Empty<GovernorateOptionViewModel>();
+    public IReadOnlyList<VendorShippingSummaryViewModel> VendorShipping { get; set; } = Array.Empty<VendorShippingSummaryViewModel>();
     public decimal ShippingCost { get; set; }
 
     public decimal Subtotal => Lines.Sum(l => l.LineTotal);
     public decimal Total => Subtotal + ShippingCost;
     public bool IsEmpty => Lines.Count == 0;
+}
+
+public class GovernorateOptionViewModel
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}
+
+public class VendorShippingSummaryViewModel
+{
+    public Guid VendorProfileId { get; set; }
+    public string VendorName { get; set; } = string.Empty;
+    public decimal ItemsSubtotal { get; set; }
+    public decimal ShippingCost { get; set; }
+    public int? EstimatedDays { get; set; }
+    public bool IsAvailable { get; set; } = true;
 }
 
 // One cart line, re-read from the database (never from the cookie).

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Athathi.Data;
 using Athathi.Models.Entities.Catalog;
@@ -15,13 +16,20 @@ public class CheckoutService : ICheckoutService
     private readonly IStockService _stock;
     private readonly IConfiguration _config;
     private readonly IAddressService _addresses;
+    private readonly IShippingCalculationService _shipping;
 
-    public CheckoutService(ApplicationDbContext db, IStockService stock, IConfiguration config, IAddressService addresses)
+    public CheckoutService(
+        ApplicationDbContext db,
+        IStockService stock,
+        IConfiguration config,
+        IAddressService addresses,
+        IShippingCalculationService shipping)
     {
         _db = db;
         _stock = stock;
         _config = config;
         _addresses = addresses;
+        _shipping = shipping;
     }
 
     public async Task<IReadOnlyList<Guid>> PlaceOrderAsync(Guid customerId, CheckoutViewModel model)
@@ -32,6 +40,8 @@ public class CheckoutService : ICheckoutService
 
         string city = model.ShippingCity, area = model.ShippingArea, street = model.ShippingStreet;
         string building = model.ShippingBuilding, apartment = model.ShippingApartment ?? "", details = model.ShippingDetails ?? "";
+        int? governorateId = model.GovernorateId;
+
         if (model.AddressId is { } addressId)
         {
             var address = await _db.Addresses
@@ -44,9 +54,12 @@ public class CheckoutService : ICheckoutService
             apartment = address.ApartmentNumber ?? "";
         }
 
+        governorateId ??= await ResolveGovernorateIdAsync(city);
+        if (governorateId is null)
+            throw new InvalidOperationException("Please select a governorate to calculate direct workshop shipping.");
+
         var requestedIds = cart.Keys.ToList();
 
-        // Match by Variant.Id first; if none match, allow fallback by ProductId (default/first variant).
         var variants = await _db.ProductVariants.AsNoTracking()
             .Include(v => v.Product)
             .Where(v => requestedIds.Contains(v.Id) || requestedIds.Contains(v.ProductId))
@@ -72,7 +85,24 @@ public class CheckoutService : ICheckoutService
         if (lines.Count == 0)
             throw new InvalidOperationException("Your cart is empty.");
 
-        decimal shippingCost = _config.GetValue("Platform:ShippingCost", 50m);
+        var vendorGroups = lines.GroupBy(l => l.Variant.Product.VendorProfileId).ToList();
+        var vendorIds = vendorGroups.Select(g => g.Key).ToList();
+
+        var quotes = (await _shipping.CalculateForVendorsAsync(vendorIds, governorateId.Value))
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        var unsupportedVendors = quotes.Values.Where(q => !q.IsSupported).ToList();
+        if (unsupportedVendors.Count > 0)
+        {
+            var names = await _db.VendorProfiles.AsNoTracking()
+                .Where(v => unsupportedVendors.Select(u => u.VendorProfileId).Contains(v.Id))
+                .Select(v => v.StoreName)
+                .ToListAsync();
+
+            throw new InvalidOperationException(
+                $"Shipping is not available for the selected governorate from: {string.Join(", ", names)}.");
+        }
+
         var now = DateTime.UtcNow;
         var checkoutGroupId = Guid.NewGuid();
         var orders = new List<Order>();
@@ -80,8 +110,12 @@ public class CheckoutService : ICheckoutService
         await using var tx = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
         try
         {
-            foreach (var vendorGroup in lines.GroupBy(l => l.Variant.Product.VendorProfileId))
+            foreach (var vendorGroup in vendorGroups)
             {
+                var quote = quotes[vendorGroup.Key];
+                var vendorShippingCost = quote.ShippingFee;
+                var estimatedDays = quote.EstimatedDays;
+
                 var order = new Order
                 {
                     Id = Guid.NewGuid(),
@@ -89,6 +123,7 @@ public class CheckoutService : ICheckoutService
                     CheckoutGroupId = checkoutGroupId,
                     CustomerId = customerId,
                     VendorProfileId = vendorGroup.Key,
+                    GovernorateId = governorateId,
                     RecipientName = model.RecipientName.Trim(),
                     RecipientPhone = model.RecipientPhone.Trim(),
                     ShippingCity = city,
@@ -97,7 +132,7 @@ public class CheckoutService : ICheckoutService
                     ShippingBuilding = building,
                     ShippingApartment = string.IsNullOrWhiteSpace(apartment) ? null : apartment,
                     ShippingDetails = string.IsNullOrWhiteSpace(details) ? null : details,
-                    ShippingCost = shippingCost,
+                    ShippingCost = vendorShippingCost,
                     OrderStatus = OrderStatus.Pending,
                     CreatedAt = now,
                     UpdatedAt = now
@@ -115,6 +150,14 @@ public class CheckoutService : ICheckoutService
                     });
                 }
 
+                order.Shipment = new Shipment
+                {
+                    ShippingCompany = "Direct Vendor",
+                    ShippingCost = vendorShippingCost,
+                    EstimatedDaysSnapshot = estimatedDays,
+                    ShippingStatus = ShipmentStatus.Preparing
+                };
+
                 order.StatusHistory.Add(new OrderStatusHistory
                 {
                     NewStatus = OrderStatus.Pending,
@@ -122,10 +165,10 @@ public class CheckoutService : ICheckoutService
                     ChangedAt = now
                 });
 
-                var subtotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
+                var itemsSubtotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
                 order.Payment = new Payment
                 {
-                    Amount = subtotal + shippingCost,
+                    Amount = itemsSubtotal + vendorShippingCost,
                     PaymentMethod = PaymentMethod.Card,
                     PaymentStatus = PaymentStatus.Pending,
                     IdempotencyKey = "chk-" + Guid.NewGuid().ToString("N"),
@@ -158,6 +201,17 @@ public class CheckoutService : ICheckoutService
         var addresses = await _addresses.ListAsync(customerId);
         var lines = await ReadCartLinesAsync(cartJson);
 
+        var isArabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+        var governorates = await _db.Governorates.AsNoTracking()
+            .Where(g => g.IsActive)
+            .OrderBy(g => isArabic ? g.NameAr : g.NameEn)
+            .Select(g => new GovernorateOptionViewModel
+            {
+                Id = g.Id,
+                Name = isArabic ? g.NameAr : g.NameEn
+            })
+            .ToListAsync();
+
         if (form is null)
         {
             var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == customerId);
@@ -178,14 +232,91 @@ public class CheckoutService : ICheckoutService
             form.AddressId = addresses.Any(a => a.Id == form.AddressId) ? form.AddressId : null;
         }
 
-        var vendorCount = lines.Select(l => l.VendorName).Distinct().Count();
+        var govId = form.GovernorateId ?? await ResolveGovernorateIdAsync(form.ShippingCity);
+        if (govId is not null && governorates.Any(g => g.Id == govId.Value))
+            form.GovernorateId = govId;
+
+        var vendorShipping = new List<VendorShippingSummaryViewModel>();
+        decimal totalShipping = 0m;
+
+        if (lines.Count > 0)
+        {
+            var productVendors = await _db.Products.AsNoTracking()
+                .Where(p => lines.Select(l => l.ProductId).Contains(p.Id))
+                .Select(p => new { p.Id, p.VendorProfileId, StoreName = p.VendorProfile.StoreName })
+                .ToListAsync();
+
+            var productToVendor = productVendors.ToDictionary(x => x.Id, x => x.VendorProfileId);
+            var groupedLines = lines
+                .Where(l => productToVendor.ContainsKey(l.ProductId))
+                .GroupBy(l => productToVendor[l.ProductId])
+                .ToList();
+
+            var vendorIds = groupedLines.Select(g => g.Key).ToList();
+            var vendorNames = productVendors
+                .GroupBy(x => x.VendorProfileId)
+                .ToDictionary(g => g.Key, g => g.First().StoreName);
+
+            if (govId is { } gId)
+            {
+                var quotes = await _shipping.CalculateForVendorsAsync(vendorIds, gId);
+                foreach (var grp in groupedLines)
+                {
+                    var hasQuote = quotes.TryGetValue(grp.Key, out var q);
+                    var isAvailable = hasQuote && q!.IsSupported;
+                    var fee = isAvailable ? q!.ShippingFee : 0m;
+
+                    vendorShipping.Add(new VendorShippingSummaryViewModel
+                    {
+                        VendorProfileId = grp.Key,
+                        VendorName = vendorNames.GetValueOrDefault(grp.Key, grp.First().VendorName),
+                        ItemsSubtotal = grp.Sum(x => x.LineTotal),
+                        ShippingCost = fee,
+                        EstimatedDays = isAvailable ? q!.EstimatedDays : null,
+                        IsAvailable = isAvailable
+                    });
+
+                    if (isAvailable)
+                        totalShipping += fee;
+                }
+            }
+            else
+            {
+                foreach (var grp in groupedLines)
+                {
+                    vendorShipping.Add(new VendorShippingSummaryViewModel
+                    {
+                        VendorProfileId = grp.Key,
+                        VendorName = vendorNames.GetValueOrDefault(grp.Key, grp.First().VendorName),
+                        ItemsSubtotal = grp.Sum(x => x.LineTotal),
+                        ShippingCost = 0m,
+                        EstimatedDays = null,
+                        IsAvailable = false
+                    });
+                }
+            }
+        }
+
         return new CheckoutPageViewModel
         {
             Form = form,
             Lines = lines,
             Addresses = addresses,
-            ShippingCost = _config.GetValue("Platform:ShippingCost", 50m) * vendorCount
+            Governorates = governorates,
+            VendorShipping = vendorShipping,
+            ShippingCost = totalShipping
         };
+    }
+
+    private async Task<int?> ResolveGovernorateIdAsync(string? city)
+    {
+        if (string.IsNullOrWhiteSpace(city)) return null;
+        var normalized = city.Trim();
+
+        return await _db.Governorates.AsNoTracking()
+            .Where(g => g.IsActive && (g.NameAr == normalized || g.NameEn == normalized))
+            .Select(g => (int?)g.Id)
+            .FirstOrDefaultAsync();
     }
 
     private async Task<IReadOnlyList<CartLineViewModel>> ReadCartLinesAsync(string? cartJson)

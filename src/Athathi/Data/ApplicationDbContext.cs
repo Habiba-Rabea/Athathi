@@ -10,7 +10,7 @@ using Athathi.Models.Entities.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-
+using Athathi.Models.Entities.Shipping;
 namespace Athathi.Data;
 
 // The single gateway to SQL Server. Inherits the Identity tables (users, roles...) and adds one DbSet per entity.
@@ -57,6 +57,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
     public DbSet<VendorPayout> VendorPayouts => Set<VendorPayout>();
 
+    // Shipping
+   public DbSet<Governorate> Governorates => Set<Governorate>();
+   public DbSet<VendorShippingRate> VendorShippingRates => Set<VendorShippingRate>();
     // Returns
     public DbSet<ReturnImage> ReturnImages => Set<ReturnImage>();
     public DbSet<ReturnItem> ReturnItems => Set<ReturnItem>();

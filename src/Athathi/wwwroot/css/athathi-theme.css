@@ -90,26 +90,26 @@ body.ath-body {
 .ath-brand {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     text-decoration: none;
     color: var(--ath-ink);
-    font-family: "Playfair Display", "Cairo", serif;
+    font-family: "Cormorant Garamond", Georgia, serif;
     font-weight: 700;
-    font-size: 1.02rem;
+    font-size: 1.35rem;
     letter-spacing: -0.01em;
     flex-shrink: 0;
 }
 
 .ath-brand-mark {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    background: var(--ath-brass);
-    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(184, 137, 74, 0.25);
+    box-shadow: none;
 }
 
 .ath-nav-links {
@@ -681,25 +681,28 @@ footer.footer {
     flex-direction: column;
 }
 
+/* الشريط الجانبي ثابت في أقصى اليسار، بكيرف، وعلى قد المحتوى بين الناف والفوتر */
 .shell {
-    display: block;
-    padding-inline-start: var(--ath-sidebar-w);
-    padding-block: 28px 48px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    width: 100%;
+    padding: 24px 24px 48px 16px;
     flex: 1 0 auto;
 }
 
 .sidebar {
-    position: fixed;
-    top: var(--ath-nav-h);
-    inset-inline-start: 0;
-    bottom: 0;
+    position: sticky;
+    top: calc(var(--ath-nav-h) + 16px);
+    flex: 0 0 var(--ath-sidebar-w);
     width: var(--ath-sidebar-w);
-    z-index: 900;
+    max-height: calc(100vh - var(--ath-nav-h) - 32px);
+    z-index: 20;
     overflow-y: auto;
     background: linear-gradient(180deg, var(--ath-how-bg) 0%, #17120e 100%);
     color: #efe8dc;
-    border-inline-end: 1px solid rgba(184, 137, 74, 0.28);
-    border-radius: 0;
+    border: 1px solid rgba(184, 137, 74, 0.28);
+    border-radius: 18px;
     padding: 20px 12px;
     display: flex;
     flex-direction: column;
@@ -739,11 +742,12 @@ footer.footer {
     }
 
 .content {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 0 28px;
+    flex: 1 1 auto;
     min-width: 0;
+    max-width: 1240px;
     width: 100%;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -1344,23 +1348,20 @@ html[dir="rtl"] .ath-auth-section-title {
     }
 
     .shell {
-        padding-inline-start: 0;
-        padding-block: 18px 36px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 18px 16px 36px;
     }
 
     .sidebar {
         position: static;
         width: 100%;
-        bottom: auto;
-        border-inline-end: 0;
+        max-height: none;
         border: 1px solid rgba(184, 137, 74, 0.28);
         border-radius: 14px;
         padding: 14px 12px;
-        margin-bottom: 16px;
-    }
-
-    .content {
-        padding: 0 16px;
+        margin-bottom: 4px;
     }
 }
 
@@ -1411,15 +1412,33 @@ html[dir="rtl"] .ath-auth-section-title {
         grid-template-columns: 1fr;
     }
 }
-@media (min-width: 981px) {
-    body.ath-body:has(.shell) footer,
-    body.ath-body:has(.shell) .ath-footer,
-    body.ath-body:has(.shell) footer.footer {
-        padding-inline-start: var(--ath-sidebar-w);
+
+/* Color picker swatch fix (overrides generic width/range styles) */
+.ath-color-input,
+input[type="color"].ath-input,
+input[type="color"] {
+    width: 56px !important;
+    min-width: 56px;
+    max-width: 56px;
+    height: 40px;
+    padding: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
     }
 
-    .sidebar {
-        bottom: auto;
-        height: calc(100vh - var(--ath-nav-h));
+    input[type="color"]::-webkit-color-swatch {
+        border: 1px solid var(--ath-border);
+        border-radius: 6px;
     }
-}
+
+    input[type="color"]::-moz-color-swatch {
+        border: 1px solid var(--ath-border);
+        border-radius: 6px;
+    }

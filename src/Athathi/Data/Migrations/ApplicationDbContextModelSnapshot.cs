@@ -854,6 +854,9 @@ namespace Athathi.Data.Migrations
                     b.Property<DateTime?>("DeliveryConfirmedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("GovernorateId")
+                        .HasColumnType("int");
+
                     b.Property<string>("OrderNumber")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -923,6 +926,8 @@ namespace Athathi.Data.Migrations
                     b.HasIndex("CheckoutGroupId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("GovernorateId");
 
                     b.HasIndex("OrderNumber")
                         .IsUnique();
@@ -1170,6 +1175,17 @@ namespace Athathi.Data.Migrations
                     b.Property<DateTime?>("DeliveredAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DriverName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DriverPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("EstimatedDaysSnapshot")
+                        .HasColumnType("int");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -1184,6 +1200,10 @@ namespace Athathi.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("ShippingCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ShippingStatus")
                         .IsRequired()
@@ -1267,6 +1287,10 @@ namespace Athathi.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("ItemsSubtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("NetAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -1280,6 +1304,10 @@ namespace Athathi.Data.Migrations
                     b.Property<string>("PayoutReference")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("ShippingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1620,6 +1648,86 @@ namespace Athathi.Data.Migrations
                     b.HasIndex("ReviewId");
 
                     b.ToTable("ReviewImages", (string)null);
+                });
+
+            modelBuilder.Entity("Athathi.Models.Entities.Shipping.Governorate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NameAr")
+                        .IsUnique();
+
+                    b.HasIndex("SortOrder");
+
+                    b.ToTable("Governorates", (string)null);
+                });
+
+            modelBuilder.Entity("Athathi.Models.Entities.Shipping.VendorShippingRate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("EstimatedDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GovernorateId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsSupported")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal>("ShippingFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("VendorProfileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GovernorateId");
+
+                    b.HasIndex("VendorProfileId", "GovernorateId")
+                        .IsUnique();
+
+                    b.ToTable("VendorShippingRates", (string)null);
                 });
 
             modelBuilder.Entity("Athathi.Models.Entities.System.AuditLog", b =>
@@ -2074,6 +2182,10 @@ namespace Athathi.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Athathi.Models.Entities.Shipping.Governorate", "Governorate")
+                        .WithMany()
+                        .HasForeignKey("GovernorateId");
+
                     b.HasOne("Athathi.Models.Entities.Identity.VendorProfile", "VendorProfile")
                         .WithMany()
                         .HasForeignKey("VendorProfileId")
@@ -2081,6 +2193,8 @@ namespace Athathi.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
+
+                    b.Navigation("Governorate");
 
                     b.Navigation("VendorProfile");
                 });
@@ -2310,6 +2424,25 @@ namespace Athathi.Data.Migrations
                     b.Navigation("Review");
                 });
 
+            modelBuilder.Entity("Athathi.Models.Entities.Shipping.VendorShippingRate", b =>
+                {
+                    b.HasOne("Athathi.Models.Entities.Shipping.Governorate", "Governorate")
+                        .WithMany("VendorShippingRates")
+                        .HasForeignKey("GovernorateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Athathi.Models.Entities.Identity.VendorProfile", "VendorProfile")
+                        .WithMany()
+                        .HasForeignKey("VendorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Governorate");
+
+                    b.Navigation("VendorProfile");
+                });
+
             modelBuilder.Entity("Athathi.Models.Entities.System.AuditLog", b =>
                 {
                     b.HasOne("Athathi.Models.Entities.Identity.ApplicationUser", "User")
@@ -2480,6 +2613,11 @@ namespace Athathi.Data.Migrations
             modelBuilder.Entity("Athathi.Models.Entities.ReviewsReports.Review", b =>
                 {
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("Athathi.Models.Entities.Shipping.Governorate", b =>
+                {
+                    b.Navigation("VendorShippingRates");
                 });
 #pragma warning restore 612, 618
         }

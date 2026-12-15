@@ -1,5 +1,6 @@
 using Athathi.Models.Entities.Identity;
 using Athathi.Models.Entities.Returns;
+using Athathi.Models.Entities.Shipping;
 using Athathi.Models.Enums;
 
 namespace Athathi.Models.Entities.Orders;
@@ -14,6 +15,7 @@ public class Order
     public Guid CheckoutGroupId { get; set; }   // Orders created by the same checkout share this id
     public string RecipientName { get; set; } = string.Empty;
     public string RecipientPhone { get; set; } = string.Empty;
+    public int? GovernorateId { get; set; }
     public string ShippingCity { get; set; } = string.Empty;
     public string ShippingArea { get; set; } = string.Empty;
     public string ShippingStreet { get; set; } = string.Empty;
@@ -40,6 +42,7 @@ public class Order
     public ApplicationUser Customer { get; set; } = null!;
     public Guid VendorProfileId { get; set; }
     public VendorProfile VendorProfile { get; set; } = null!;
+    public Governorate? Governorate { get; set; }
     public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
     public ICollection<OrderStatusHistory> StatusHistory { get; set; } = new List<OrderStatusHistory>();
     public Shipment? Shipment { get; set; }

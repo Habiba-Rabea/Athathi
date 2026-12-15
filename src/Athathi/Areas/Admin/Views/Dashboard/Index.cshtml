@@ -1,3 +1,4 @@
+@model Athathi.Models.ViewModels.Admin.AdminDashboardViewModel
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer Localizer
 @{
@@ -5,64 +6,49 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="admin-dash-wrap">
+    <div class="admin-dash-head">
         <div>
-            <h1 class="h3 mb-1">@Localizer["AdminDashboard"]</h1>
-            <p class="text-muted mb-0">@Localizer["ManageVendorsOrdersSubtitle"]</p>
+            <h1 class="admin-dash-title">@Localizer["AdminDashboard"]</h1>
+            <p class="admin-dash-sub">@Localizer["ManageVendorsOrdersSubtitle"]</p>
         </div>
-        <div class="d-flex gap-2">
-            <a asp-area="Admin" asp-controller="Vendors" asp-action="Index" class="btn btn-outline-primary">
+        <div class="admin-dash-actions">
+            <a asp-area="Admin" asp-controller="Vendors" asp-action="Index" class="btn btn-ghost">
                 @Localizer["VendorRequests"]
             </a>
-            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn btn-primary">
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-filter="Published" class="btn btn-brass">
                 @Localizer["Products"]
             </a>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small">@Localizer["PendingVendors"]</div>
-                    <div class="fs-3 fw-bold mt-1">@(ViewBag.PendingVendorsCount ?? 0)</div>
-                </div>
-            </div>
+    <div class="admin-kpi-grid">
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-label">@Localizer["PendingVendors"]</div>
+            <div class="admin-kpi-value">@Model.PendingVendors</div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small">@Localizer["ActiveProducts"]</div>
-                    <div class="fs-3 fw-bold mt-1">@(ViewBag.ProductsCount ?? 0)</div>
-                </div>
-            </div>
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-label">@Localizer["ActiveProducts"]</div>
+            <div class="admin-kpi-value">@Model.PublishedProducts</div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small">@Localizer["OrdersCount"]</div>
-                    <div class="fs-3 fw-bold mt-1">@(ViewBag.OrdersCount ?? 0)</div>
-                </div>
-            </div>
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-label">@Localizer["OrdersCount"]</div>
+            <div class="admin-kpi-value">@Model.Orders</div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small">@Localizer["PlatformRevenue"]</div>
-                    <div class="fs-3 fw-bold mt-1">@(ViewBag.TotalRevenue ?? 0)</div>
-                </div>
-            </div>
+        <div class="admin-kpi-card">
+            <div class="admin-kpi-label">@Localizer["PlatformRevenue"]</div>
+            <div class="admin-kpi-value">@Model.PaidRevenue.ToString("0.00") EGP</div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-            <h2 class="h6 mb-0">@Localizer["VendorVerificationQueue"]</h2>
-            <span class="badge text-bg-warning">@Localizer["NeedsReview"]</span>
+    <div class="card admin-queue-card">
+        <div class="admin-queue-head">
+            <h2>@Localizer["VendorVerificationQueue"]</h2>
+            <span class="status status-pending">@Localizer["NeedsReview"]</span>
         </div>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
+
+        <div class="table-wrap">
+            <table class="table admin-queue-table">
                 <thead>
                     <tr>
                         <th>@Localizer["StoreName"]</th>
@@ -72,13 +58,143 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td colspan="4" class="text-center text-muted py-4">
-                            @Localizer["ConnectPendingVendorsModel"]
-                        </td>
-                    </tr>
+                    @if (Model.PendingVendorQueue.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="4" class="admin-empty-row">
+                                @Localizer["ConnectPendingVendorsModel"]
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var vendor in Model.PendingVendorQueue)
+                        {
+                            <tr>
+                                <td><strong>@vendor.StoreName</strong></td>
+                                <td>@vendor.OwnerName</td>
+                                <td><span class="status status-pending">@vendor.Status</span></td>
+                                <td class="text-end">
+                                    <a asp-area="Admin"
+                                       asp-controller="Vendors"
+                                       asp-action="Details"
+                                       asp-route-id="@vendor.Id"
+                                       class="btn btn-sm btn-ghost">@Localizer["Actions"]</a>
+                                </td>
+                            </tr>
+                        }
+                    }
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<style>
+    .admin-dash-wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 28px 16px 48px;
+    }
+
+    .admin-dash-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .admin-dash-title {
+        margin: 0 0 4px;
+        font-size: 1.75rem;
+    }
+
+    .admin-dash-sub {
+        margin: 0;
+        color: #6b625a;
+    }
+
+    .admin-dash-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .admin-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .admin-kpi-card {
+        background: #fff;
+        border: 1px solid rgba(24, 19, 14, 0.08);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 28px rgba(24, 19, 14, 0.05);
+    }
+
+    .admin-kpi-label {
+        font-size: 0.9rem;
+        color: #6b625a;
+    }
+
+    .admin-kpi-value {
+        margin-top: 8px;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1f1914;
+    }
+
+    .admin-queue-card {
+        border-radius: 16px;
+        border: 1px solid rgba(24, 19, 14, 0.08);
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .admin-queue-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(24, 19, 14, 0.08);
+    }
+
+        .admin-queue-head h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+    .admin-queue-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .admin-queue-table th,
+        .admin-queue-table td {
+            padding: 12px 16px;
+            vertical-align: middle;
+        }
+
+    .admin-empty-row {
+        text-align: center;
+        color: #6b625a;
+        padding: 28px 16px !important;
+    }
+
+    @@media (max-width: 1024px) {
+        .admin-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .admin-kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

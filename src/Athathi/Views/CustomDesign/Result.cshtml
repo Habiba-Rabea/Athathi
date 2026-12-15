@@ -1,86 +1,242 @@
 @model Athathi.Models.Entities.AI.DesignGeneration
-@using Athathi.Models.Enums
 @{
-    ViewData["Title"] = T["The preview"].Value;
-    var statusCss = Model.Status.ToString().ToLowerInvariant();
+    ViewData["Title"] = "Design Result";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isRtl = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var isDemoSameImage = !string.IsNullOrWhiteSpace(Model.OutputImageUrl)
+        && string.Equals(Model.OutputImageUrl, Model.InputImageUrl, StringComparison.OrdinalIgnoreCase);
 }
 
-<section class="ath-section" style="padding-top:24px;">
-    <div class="ath-section-head">
+<section class="ath-cd-shell" dir="@(isRtl ? "rtl" : "ltr")">
+    <div class="ath-cd-head">
         <div>
-            <div class="ath-eyebrow">• @T["AI Studio"]</div>
-            <h2>@T["The preview"] - @Model.SelectedColorName</h2>
-            <span class="status status-@statusCss">@T[Model.Status.ToString()]</span>
+            <span class="ath-cd-tag">Athathi · Preview Result</span>
+            <h1>Preview Result: @Model.SelectedColorName</h1>
+            <p>
+                Status: <strong>@Model.Status</strong> · Color:
+                <span class="ath-cd-hex-chip"><i style="background:@Model.ColorHex"></i>@Model.ColorHex</span>
+            </p>
         </div>
-        <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-action="Index">← @T["Try another color"]</a>
+        <a asp-action="Index" asp-controller="CustomDesign" class="ath-cd-btn-ghost">Try Another Color</a>
     </div>
 
-    @if (TempData["Error"] is string errorMessage)
+    @if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
     {
-        <div class="ath-alert ath-alert-error" role="alert">@errorMessage</div>
+        <div class="ath-cd-alert is-error">@err</div>
     }
 
-    <div class="ath-cart-layout">
-        <div class="ath-workshop-card">
-            <h3>@T["Before"]</h3>
-            <img class="design-image"
-                 src="@Model.InputImageUrl"
-                 alt="@T["Uploaded photo"]"
-                 onerror="this.style.display='none'" />
+    <div class="ath-cd-compare">
+        <div class="ath-cd-card">
+            <h2>Original Photo</h2>
+            <div class="ath-cd-output-wrap">
+                <img src="@Model.InputImageUrl" alt="Original furniture" class="ath-cd-result-img" />
+            </div>
+        </div>
 
-            <h3 style="margin-top:18px;">@T["After"]</h3>
-            @if (Model.Status == DesignGenerationStatus.Completed && !string.IsNullOrWhiteSpace(Model.OutputImageUrl))
+        <div class="ath-cd-card">
+            <h2>Generated Result</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.OutputImageUrl))
             {
-                <div class="thumb-wrap design-image" style="--tint:@Model.ColorHex">
-                    <img src="@Model.OutputImageUrl"
-                         alt="@Model.SelectedColorName"
-                         onerror="this.style.display='none'" />
-                    <span class="thumb-tint"></span>
+                <div class="ath-cd-output-wrap @(isDemoSameImage ? "is-demo-tint" : null)" style="--tint:@Model.ColorHex;">
+                    <img src="@Model.OutputImageUrl" alt="Generated furniture" class="ath-cd-result-img" />
                 </div>
-            }
-            else if (Model.Status == DesignGenerationStatus.Failed)
-            {
-                <div class="ath-alert ath-alert-error" role="alert">@Model.ErrorMessage</div>
+                @if (isDemoSameImage)
+                {
+                    <small class="ath-cd-demo-note">Demo preview (no API key) — configure an AI provider to generate a separate output file.</small>
+                }
             }
             else
             {
-                <p class="ath-card-meta">@T["The preview is being prepared."]</p>
+                <div class="ath-cd-pending">
+                    @(string.IsNullOrWhiteSpace(Model.ErrorMessage)
+                        ? "The image is still processing or has not completed yet."
+                        : Model.ErrorMessage)
+                </div>
             }
         </div>
-
-        <aside class="ath-workshop-card">
-            <h3>@T["The color"]</h3>
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-                <span class="swatch" style="background:@Model.ColorHex"></span>
-                <strong>@Model.SelectedColorName</strong>
-                <span class="ath-card-meta">(@Model.ColorHex)</span>
-            </div>
-
-            @if (Model.Status == DesignGenerationStatus.Completed)
-            {
-                <h3>@T["Keep it"]</h3>
-                <form method="post" asp-action="Save" asp-route-id="@Model.Id">
-                    @Html.AntiForgeryToken()
-                    <label class="ath-field">
-                        <span>@T["A name for the design"]</span>
-                        <input name="name" maxlength="100" value="@Model.SelectedColorName" class="ath-input" required />
-                    </label>
-                    <div style="margin-top:10px;">
-                        <button class="ath-btn ath-btn-brass" type="submit">@T["Save the design"]</button>
-                    </div>
-                </form>
-            }
-
-            <h3 style="margin-top:18px;">@T["Next step"]</h3>
-            <p class="ath-card-meta">@T["Happy with this color? Ask the vendors to build the piece for you."]</p>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-                <a class="ath-btn ath-btn-ghost"
-                   asp-area="Customer"
-                   asp-controller="CustomRequests"
-                   asp-action="Create"
-                   asp-route-designId="@Model.Id">@T["Request this piece"]</a>
-                <a class="ath-btn ath-btn-ghost" asp-action="Index">@T["Try another color"]</a>
-            </div>
-        </aside>
     </div>
+
+    <form asp-action="Save" asp-controller="CustomDesign" method="post" class="ath-cd-save-bar">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="text" name="name" value="@Model.SelectedColorName" placeholder="Name to save this design" required />
+        <button type="submit" class="ath-cd-btn-main" @(string.IsNullOrWhiteSpace(Model.OutputImageUrl) ? "disabled" : null)>
+            Save Design
+        </button>
+    </form>
 </section>
+
+<style>
+    .ath-cd-shell {
+        --line: rgba(29,23,18,.12);
+        --accent: #9f7238;
+        --accent-dark: #785222;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 18px 56px;
+    }
+
+    .ath-cd-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .ath-cd-tag {
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--accent-dark);
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .ath-cd-head h1 {
+        margin: 4px 0;
+        font-size: 1.8rem;
+    }
+
+    .ath-cd-head p {
+        margin: 0;
+        color: #6c6157;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .ath-cd-compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .ath-cd-card {
+        background: #fffdf9;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+    }
+
+        .ath-cd-card h2 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+        }
+
+    .ath-cd-output-wrap {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .ath-cd-output-wrap.is-demo-tint::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: var(--tint);
+            mix-blend-mode: multiply;
+            opacity: .55;
+            pointer-events: none;
+        }
+
+    .ath-cd-result-img {
+        width: 100%;
+        max-height: 440px;
+        object-fit: cover;
+        border-radius: 12px;
+        display: block;
+    }
+
+    .ath-cd-demo-note {
+        display: block;
+        margin-top: 8px;
+        color: #6c6157;
+    }
+
+    .ath-cd-pending {
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #6c6157;
+        background: #f4efe6;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .ath-cd-save-bar {
+        display: flex;
+        gap: 12px;
+        background: #fffdf9;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+    }
+
+        .ath-cd-save-bar input {
+            flex: 1;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+    .ath-cd-btn-main, .ath-cd-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+
+    .ath-cd-btn-main {
+        background: var(--accent);
+        color: #fff;
+    }
+
+        .ath-cd-btn-main:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+    .ath-cd-btn-ghost {
+        background: #fffdf9;
+        color: #1d1712;
+        border-color: var(--line);
+    }
+
+    .ath-cd-hex-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .ath-cd-hex-chip i {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+    .ath-cd-alert.is-error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+    }
+
+    @@media (max-width: 850px) {
+        .ath-cd-compare, .ath-cd-save-bar {
+            grid-template-columns: 1fr;
+            flex-direction: column;
+        }
+    }
+</style>

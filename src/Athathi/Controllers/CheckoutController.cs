@@ -12,6 +12,7 @@ namespace Athathi.Controllers;
 public class CheckoutController : Controller
 {
     public const string CartCookie = "athathi_cart";
+    private const string PaymobIframeTempKey = "PaymobIframeUrl";
 
     private readonly ICheckoutService _checkout;
     private readonly IPaymentService _payments;
@@ -24,12 +25,20 @@ public class CheckoutController : Controller
 
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    public async Task<IActionResult> Index() =>
-        View(await _checkout.BuildPageAsync(CurrentUserId, Request.Cookies[CartCookie], null));
+    public async Task<IActionResult> Index(int? governorateId = null)
+    {
+        CheckoutViewModel? draft = governorateId.HasValue
+            ? new CheckoutViewModel { GovernorateId = governorateId }
+            : null;
+
+        return View(await _checkout.BuildPageAsync(CurrentUserId, Request.Cookies[CartCookie], draft));
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Index([Bind(Prefix = "Form")] CheckoutViewModel model)
     {
+        var cartJson = string.IsNullOrWhiteSpace(model.CartJson) ? Request.Cookies[CartCookie] : model.CartJson;
+
         if (!ModelState.IsValid)
         {
             var errors = string.Join(" | ", ModelState
@@ -37,7 +46,7 @@ public class CheckoutController : Controller
                 .Select(x => $"{x.Key}: {string.Join(", ", x.Value!.Errors.Select(e => e.ErrorMessage))}"));
 
             TempData["Error"] = $"Validation failed: {errors}";
-            return View(await _checkout.BuildPageAsync(CurrentUserId, model.CartJson, model));
+            return View(await _checkout.BuildPageAsync(CurrentUserId, cartJson, model));
         }
 
         IReadOnlyList<Guid> orderIds;
@@ -50,17 +59,17 @@ public class CheckoutController : Controller
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             TempData["Error"] = ex.Message;
-            return View(await _checkout.BuildPageAsync(CurrentUserId, model.CartJson, model));
+            return View(await _checkout.BuildPageAsync(CurrentUserId, cartJson, model));
         }
 
         try
         {
-            // One card charge for the whole checkout: go straight to the Paymob card page.
+            // Store the Paymob iframe URL so Payments/Index can render it inside the split-view layout.
             var cardPage = await _payments.StartPaymentAsync(orderIds[0], CurrentUserId);
             if (!string.IsNullOrWhiteSpace(cardPage))
-                return Redirect(cardPage);
-
-            TempData["Error"] = "Paymob did not return a payment URL. Check ApiKey, HmacSecret, IframeId, and CardIntegrationId.";
+                TempData[PaymobIframeTempKey] = cardPage;
+            else
+                TempData["Error"] = "Paymob did not return a payment URL. Check ApiKey, HmacSecret, IframeId, and CardIntegrationId.";
         }
         catch (InvalidOperationException ex)
         {

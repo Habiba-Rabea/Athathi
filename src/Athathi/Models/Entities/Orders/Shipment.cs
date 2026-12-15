@@ -10,6 +10,10 @@ public class Shipment
     public Guid Id { get; set; }
     public string ShippingCompany { get; set; } = string.Empty;
     public string? TrackingNumber { get; set; }
+    public string? DriverName { get; set; }
+    public string? DriverPhone { get; set; }
+   public decimal ShippingCost { get; set; }
+    public int? EstimatedDaysSnapshot { get; set; }
     public ShipmentStatus ShippingStatus { get; set; } = ShipmentStatus.Preparing;
     public DateTime? ShippedAt { get; set; }
     public DateTime? DeliveredAt { get; set; }

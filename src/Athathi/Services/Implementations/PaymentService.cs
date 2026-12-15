@@ -71,15 +71,25 @@ public class PaymentService : IPaymentService
             Currency = anchor.Currency,
             CardPaymentAvailable = _paymob.IsConfigured,
             AllowSimulation = SimulationAllowed,
-            PayBeforeUtc = activeHolds.Count > 0 ? activeHolds.Min(r => r.ExpiresAt) : null,
+            PayBeforeUtc = activeHolds.Count > 0
+                ? DateTime.SpecifyKind(activeHolds.Min(r => r.ExpiresAt), DateTimeKind.Utc)
+                : null,
             Orders = orders.Select(o => new PayOrderViewModel
             {
-                OrderId = o.Id, OrderNumber = o.OrderNumber, VendorName = o.VendorProfile.StoreName,
-                OrderStatus = o.OrderStatus, PaymentStatus = o.Payment?.PaymentStatus, FailureReason = o.Payment?.FailureReason,
-                Subtotal = o.Subtotal, ShippingCost = o.ShippingCost,
+                OrderId = o.Id,
+                OrderNumber = o.OrderNumber,
+                VendorName = o.VendorProfile.StoreName,
+                OrderStatus = o.OrderStatus,
+                PaymentStatus = o.Payment?.PaymentStatus,
+                FailureReason = o.Payment?.FailureReason,
+                Subtotal = o.Subtotal,
+                ShippingCost = o.ShippingCost,
                 Items = o.Items.Select(i => new PayItemViewModel
                 {
-                    Name = i.ProductNameSnapshot, Variant = i.VariantSnapshot, Quantity = i.Quantity, LineTotal = i.LineTotal
+                    Name = i.ProductNameSnapshot,
+                    Variant = i.VariantSnapshot,
+                    Quantity = i.Quantity,
+                    LineTotal = i.LineTotal
                 }).ToList()
             }).ToList()
         };
@@ -94,7 +104,10 @@ public class PaymentService : IPaymentService
             ?? throw new InvalidOperationException("Order not found.");
 
         var orders = await _db.Orders
-            .Include(o => o.Payment).Include(o => o.StockReservations).Include(o => o.Customer)
+            .Include(o => o.Items)
+            .Include(o => o.Payment)
+            .Include(o => o.StockReservations)
+            .Include(o => o.Customer)
             .Where(o => o.CheckoutGroupId == anchor.CheckoutGroupId && o.CustomerId == customerId)
             .OrderBy(o => o.CreatedAt).ToListAsync();
 
@@ -108,6 +121,18 @@ public class PaymentService : IPaymentService
                                          && o.StockReservations.Where(r => r.Status == StockReservationStatus.Active).All(r => r.ExpiresAt > now));
         if (!stillHeld)
             throw new InvalidOperationException("The time to pay for this order has ended and the pieces were released. Please place the order again.");
+
+        // Re-verify totals on the server from each order's items snapshot and shipping cost before charging.
+        foreach (var order in payable)
+        {
+            var itemsSubtotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
+            var expectedTotal = itemsSubtotal + Math.Max(0m, order.ShippingCost);
+
+            if (order.Payment!.Amount != expectedTotal)
+            {
+                order.Payment.Amount = expectedTotal;
+            }
+        }
 
         var first = payable[0];
         var (firstName, lastName) = SplitName(first.RecipientName);
@@ -178,10 +203,13 @@ public class PaymentService : IPaymentService
         {
             var ledger = new PaymentWebhookEvent
             {
-                PaymentId = anchor.Id, GatewayEventId = evt.EventId, EventType = evt.EventType,
+                PaymentId = anchor.Id,
+                GatewayEventId = evt.EventId,
+                EventType = evt.EventType,
                 // a reference to the transaction (never the raw payload, never card data)
                 PayloadReference = $"txn:{evt.TransactionId};order:{evt.PaymobOrderId};ref:{evt.Reference}",
-                ReceivedAt = DateTime.UtcNow, ProcessingStatus = "Received"
+                ReceivedAt = DateTime.UtcNow,
+                ProcessingStatus = "Received"
             };
             _db.PaymentWebhookEvents.Add(ledger);
             try { await _db.SaveChangesAsync(); }
@@ -320,7 +348,11 @@ public class PaymentService : IPaymentService
     {
         _db.OrderStatusHistories.Add(new OrderStatusHistory
         {
-            OrderId = order.Id, OldStatus = order.OrderStatus, NewStatus = OrderStatus.Confirmed, Notes = note, ChangedAt = now
+            OrderId = order.Id,
+            OldStatus = order.OrderStatus,
+            NewStatus = OrderStatus.Confirmed,
+            Notes = note,
+            ChangedAt = now
         });
         order.OrderStatus = OrderStatus.Confirmed;
         order.PaidAt = now;
@@ -336,7 +368,11 @@ public class PaymentService : IPaymentService
     {
         _db.OrderStatusHistories.Add(new OrderStatusHistory
         {
-            OrderId = order.Id, OldStatus = order.OrderStatus, NewStatus = OrderStatus.Cancelled, Notes = note ?? reason, ChangedAt = now
+            OrderId = order.Id,
+            OldStatus = order.OrderStatus,
+            NewStatus = OrderStatus.Cancelled,
+            Notes = note ?? reason,
+            ChangedAt = now
         });
         order.OrderStatus = OrderStatus.Cancelled;
         order.CancelledAt = now;

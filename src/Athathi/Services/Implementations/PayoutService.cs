@@ -57,6 +57,8 @@ public class PayoutService : IPayoutService
         {
             OrderId = order.Id,
             VendorProfileId = order.VendorProfileId,
+            ItemsSubtotal = amounts.ItemsSubtotal,
+            ShippingAmount = amounts.ShippingAmount,
             GrossAmount = amounts.Gross,
             CommissionRate = amounts.EffectiveRate,
             CommissionAmount = amounts.Commission,
@@ -77,7 +79,7 @@ public class PayoutService : IPayoutService
         }
 
         await _audit.LogAsync(null, "PayoutCreated", nameof(VendorPayout), payout.Id,
-            $"Order {order.OrderNumber}: gross {payout.GrossAmount:0.00}, commission {payout.CommissionAmount:0.00}, net {payout.NetAmount:0.00}.");
+            $"Order {order.OrderNumber}: items {payout.ItemsSubtotal:0.00}, shipping {payout.ShippingAmount:0.00}, gross {payout.GrossAmount:0.00}, commission {payout.CommissionAmount:0.00}, net {payout.NetAmount:0.00}.");
 
         var vendorUserId = await VendorUserIdAsync(payout.VendorProfileId);
         if (vendorUserId != Guid.Empty)
@@ -136,6 +138,8 @@ public class PayoutService : IPayoutService
         var amounts = await CalculateAsync(order, cancellationToken);
         if (amounts.AllReturned)
         {
+            payout.ItemsSubtotal = 0;
+            payout.ShippingAmount = 0;
             payout.GrossAmount = 0;
             payout.CommissionAmount = 0;
             payout.NetAmount = 0;
@@ -144,6 +148,8 @@ public class PayoutService : IPayoutService
         }
         else
         {
+            payout.ItemsSubtotal = amounts.ItemsSubtotal;
+            payout.ShippingAmount = amounts.ShippingAmount;
             payout.GrossAmount = amounts.Gross;
             payout.CommissionAmount = amounts.Commission;
             payout.NetAmount = amounts.Net;
@@ -153,7 +159,7 @@ public class PayoutService : IPayoutService
         await _db.SaveChangesAsync(cancellationToken);
 
         await _audit.LogAsync(null, "PayoutRecalculated", nameof(VendorPayout), payout.Id,
-            $"Order {order.OrderNumber} after a refund: gross {payout.GrossAmount:0.00}, commission {payout.CommissionAmount:0.00}, net {payout.NetAmount:0.00}, status {payout.Status}.");
+            $"Order {order.OrderNumber} after a refund: items {payout.ItemsSubtotal:0.00}, shipping {payout.ShippingAmount:0.00}, gross {payout.GrossAmount:0.00}, commission {payout.CommissionAmount:0.00}, net {payout.NetAmount:0.00}, status {payout.Status}.");
 
         var vendorUserId = await VendorUserIdAsync(payout.VendorProfileId);
         if (vendorUserId != Guid.Empty)
@@ -247,12 +253,13 @@ public class PayoutService : IPayoutService
             commission += Math.Round(line * rate / 100m, 2, MidpointRounding.AwayFromZero);
         }
 
-        if (allReturned) return new PayoutAmounts(0, 0, 0, 0, true);
+        if (allReturned) return new PayoutAmounts(0, 0, 0, 0, 0, 0, true);
 
-        var gross = netItems + order.ShippingCost;
+        var shippingAmount = Math.Max(0m, order.ShippingCost);
+        var gross = netItems + shippingAmount;
         var net = gross - commission;
         var effectiveRate = netItems == 0 ? 0 : Math.Round(commission / netItems * 100m, 2, MidpointRounding.AwayFromZero);
-        return new PayoutAmounts(gross, commission, net, effectiveRate, false);
+        return new PayoutAmounts(netItems, shippingAmount, gross, commission, net, effectiveRate, false);
     }
 
     private async Task<Guid> VendorUserIdAsync(Guid vendorProfileId) =>
@@ -270,5 +277,12 @@ public class PayoutService : IPayoutService
             await _notifications.NotifyAsync(adminId, NotificationType.PayoutUpdate, title, message);
     }
 
-    private record PayoutAmounts(decimal Gross, decimal Commission, decimal Net, decimal EffectiveRate, bool AllReturned);
+    private record PayoutAmounts(
+        decimal ItemsSubtotal,
+        decimal ShippingAmount,
+        decimal Gross,
+        decimal Commission,
+        decimal Net,
+        decimal EffectiveRate,
+        bool AllReturned);
 }

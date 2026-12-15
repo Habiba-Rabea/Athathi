@@ -1,11 +1,12 @@
 @*
   Layout of the Vendor area: the shared header, a sidebar with the area's pages, and the page content.
-  The active sidebar link is found from the current controller name. Direction (LTR / RTL) follows the language.
+  The active sidebar link is found from the current controller and action names. Direction (LTR / RTL) follows the language.
 *@
 @{
     var culture = CultureInfo.CurrentUICulture;
     var dir = culture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
-    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
 <!DOCTYPE html>
 <html lang="@culture.TwoLetterISOLanguageName" dir="@dir">
@@ -20,23 +21,31 @@
 </head>
 <body class="ath-body">
     <partial name="_Header" />
-    <div class="ath-container shell">
-        <aside class="sidebar">
-            <span class="sidebar-title">@T["Vendor panel"]</span>
-            <a class="@(current == "Dashboard" ? "active" : "")" asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">@T["Dashboard"]</a>
-            <a class="@(current == "Chat" ? "active" : "")" asp-area="" asp-controller="Chat" asp-action="Index">@T["Messages"]</a>
-            <a class="@(current == "Store" ? "active" : "")" asp-area="Vendor" asp-controller="Store" asp-action="Index">@T["My store"]</a>
-            <a class="@(current == "Products" ? "active" : "")" asp-area="Vendor" asp-controller="Products" asp-action="Index">@T["My products"]</a>
-            <a class="@(current == "Variants" ? "active" : "")" asp-area="Vendor" asp-controller="Variants" asp-action="Index">@T["Variants"]</a>
-            <a class="@(current == "Orders" ? "active" : "")" asp-area="Vendor" asp-controller="Orders" asp-action="Index">@T["Orders"]</a>
-            <a class="@(current == "Quotes" ? "active" : "")" asp-area="Vendor" asp-controller="Quotes" asp-action="Index">@T["Quotes"]</a>
-            <a class="@(current == "Returns" ? "active" : "")" asp-area="Vendor" asp-controller="Returns" asp-action="Index">@T["Returns"]</a>
-            <a class="@(current == "Payouts" ? "active" : "")" asp-area="Vendor" asp-controller="Payouts" asp-action="Index">@T["Payouts"]</a>
-            <a class="@(current == "Documents" ? "active" : "")" asp-area="Vendor" asp-controller="Documents" asp-action="Index">@T["Documents"]</a>
-        </aside>
-        <main class="content">
-            @RenderBody()
-        </main>
+    <div class="ath-shell-wrap">
+        <div class="shell">
+            <aside class="sidebar">
+                <span class="sidebar-title">@T["Vendor panel"]</span>
+                <a class="@(currentController == "Dashboard" ? "active" : "")" asp-area="Vendor" asp-controller="Dashboard" asp-action="Index">@T["Dashboard"]</a>
+                <a class="@(currentController == "Chat" ? "active" : "")" asp-area="" asp-controller="Chat" asp-action="Index">@T["Messages"]</a>
+                <a class="@(currentController == "Store" && currentAction == "Index" ? "active" : "")" asp-area="Vendor" asp-controller="Store" asp-action="Index">@T["My store"]</a>
+                <a class="vendor-nav-link @(currentController == "Store" && currentAction == "ShippingRates" ? "active is-active" : "")"
+                   asp-area="Vendor"
+                   asp-controller="Store"
+                   asp-action="ShippingRates">
+                    @T["Shipping"]
+                </a>
+                <a class="@(currentController == "Products" ? "active" : "")" asp-area="Vendor" asp-controller="Products" asp-action="Index">@T["My products"]</a>
+                <a class="@(currentController == "Variants" ? "active" : "")" asp-area="Vendor" asp-controller="Variants" asp-action="Index">@T["Variants"]</a>
+                <a class="@(currentController == "Orders" ? "active" : "")" asp-area="Vendor" asp-controller="Orders" asp-action="Index">@T["Orders"]</a>
+                <a class="@(currentController == "Quotes" ? "active" : "")" asp-area="Vendor" asp-controller="Quotes" asp-action="Index">@T["Quotes"]</a>
+                <a class="@(currentController == "Returns" ? "active" : "")" asp-area="Vendor" asp-controller="Returns" asp-action="Index">@T["Returns"]</a>
+                <a class="@(currentController == "Payouts" ? "active" : "")" asp-area="Vendor" asp-controller="Payouts" asp-action="Index">@T["Payouts"]</a>
+                <a class="@(currentController == "Documents" ? "active" : "")" asp-area="Vendor" asp-controller="Documents" asp-action="Index">@T["Documents"]</a>
+            </aside>
+            <main class="content">
+                @RenderBody()
+            </main>
+        </div>
     </div>
     <partial name="_Footer" />
     <script src="~/js/site.js" asp-append-version="true"></script>

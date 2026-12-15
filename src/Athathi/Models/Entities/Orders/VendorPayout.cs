@@ -14,6 +14,8 @@ public class VendorPayout
     public decimal CommissionRate { get; set; }     // Effective weighted average, for display
     public decimal CommissionAmount { get; set; }   // Source of truth
     public decimal NetAmount { get; set; }          // Gross - commission
+    public decimal ItemsSubtotal { get; set; }
+    public decimal ShippingAmount { get; set; }
     public PayoutStatus Status { get; set; } = PayoutStatus.Pending;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? PaidOutAt { get; set; }

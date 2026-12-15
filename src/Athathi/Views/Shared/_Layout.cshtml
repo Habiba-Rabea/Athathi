@@ -9,7 +9,9 @@
     var dir = culture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
     var description = ViewData["Description"] as string
         ?? T["Handcrafted furniture directly from Damietta's workshops and showrooms."].Value;
-    var pageTitle = ViewData["Title"] is string t && !string.IsNullOrWhiteSpace(t) ? $"{t} - {T["Athathi"].Value}" : T["Athathi"].Value;
+    var pageTitle = ViewData["Title"] is string t && !string.IsNullOrWhiteSpace(t)
+        ? $"{t} - {T["Athathi"].Value}"
+        : T["Athathi"].Value;
 }
 <!DOCTYPE html>
 <html lang="@culture.TwoLetterISOLanguageName" dir="@dir">
@@ -23,7 +25,12 @@
     <meta property="og:description" content="@description" />
     <meta property="og:type" content="website" />
     <partial name="_Fonts" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
     <title>@pageTitle</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg?v=4" />
+    <link rel="shortcut icon" type="image/svg+xml" href="~/images/favicon.svg?v=4" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/athathi-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />

@@ -19,6 +19,8 @@ public class VendorPayoutConfiguration : IEntityTypeConfiguration<VendorPayout>
         builder.Property(e => e.CommissionRate).HasPrecision(5, 2);
         builder.Property(e => e.CommissionAmount).HasPrecision(18, 2);
         builder.Property(e => e.NetAmount).HasPrecision(18, 2);
+        builder.Property(e => e.ItemsSubtotal).HasPrecision(18, 2);
+        builder.Property(e => e.ShippingAmount).HasPrecision(18, 2);
         builder.Property(e => e.Status).HasConversion<string>().HasMaxLength(30);
         builder.Property(e => e.PayoutReference).HasMaxLength(100);
 

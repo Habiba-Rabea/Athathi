@@ -24,14 +24,29 @@ public class DashboardController : Controller
             Vendors = await _db.VendorProfiles.CountAsync(),
             PendingVendors = await _db.VendorProfiles.CountAsync(v => v.VerificationStatus == VendorVerificationStatus.Pending),
             Products = await _db.Products.CountAsync(),
+            PublishedProducts = await _db.Products.CountAsync(p => p.Status == ProductStatus.Published),
             PendingProducts = await _db.Products.CountAsync(p => p.Status == ProductStatus.PendingApproval),
             Orders = await _db.Orders.CountAsync(),
-            PaidRevenue = await _db.Payments.Where(p => p.PaymentStatus == PaymentStatus.Successful || p.PaymentStatus == PaymentStatus.PartiallyRefunded).SumAsync(p => p.Amount),
+            PaidRevenue = await _db.Payments
+                .Where(p => p.PaymentStatus == PaymentStatus.Successful || p.PaymentStatus == PaymentStatus.PartiallyRefunded)
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m,
             OpenReturns = await _db.ReturnRequests.CountAsync(r =>
                 r.Status == ReturnStatus.Pending || r.Status == ReturnStatus.UnderReview),
             OpenComplaints = await _db.Complaints.CountAsync(c => c.Status != ComplaintStatus.Resolved),
             OpenReports = await _db.Reports.CountAsync(r => r.Status == ReportStatus.Pending || r.Status == ReportStatus.UnderReview),
             PendingReviews = await _db.Reviews.CountAsync(r => r.Status == ReviewStatus.Pending),
+            PendingVendorQueue = await _db.VendorProfiles.AsNoTracking()
+                .Include(v => v.User)
+                .Where(v => v.VerificationStatus == VendorVerificationStatus.Pending)
+                .OrderByDescending(v => v.CreatedAt)
+                .Take(8)
+                .Select(v => new PendingVendorQueueItem(
+                    v.Id,
+                    v.StoreName,
+                    v.User != null ? (v.User.FullName ?? v.User.Email ?? "-") : "-",
+                    v.VerificationStatus.ToString()
+                ))
+                .ToListAsync(),
             LatestOrders = await _db.Orders.AsNoTracking()
                 .Include(o => o.Customer)
                 .Include(o => o.Items)

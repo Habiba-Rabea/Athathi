@@ -1,7 +1,8 @@
 @*
   Vendor > Dashboard page.
-  Logic: shows a banner that depends on the verification status (pending / rejected / approved)
-  and the latest 5 notifications, each with a "Mark as read" button. Sales numbers arrive with the order module.
+  Logic: shows a banner that depends on the verification status (pending / rejected / approved),
+  quick actions, summary KPI cards (safe fallbacks when order/sales fields are not yet in the model),
+  and the latest 5 notifications, each with a "Mark as read" button.
 *@
 @using Athathi.Models.Enums
 @using Athathi.Models.ViewModels.Vendor
@@ -9,51 +10,182 @@
 @{
     ViewData["Title"] = T["Dashboard"].Value;
     Layout = "~/Views/Shared/_VendorLayout.cshtml";
-}
-<section class="page-head">
-    <h1>@T["Dashboard"]</h1>
-    <p>@Model.StoreName</p>
-</section>
 
-@if (Model.Status == VendorVerificationStatus.Pending)
-{
-    <div class="card">
-        <h3>@T["Complete your verification"]</h3>
-        <p class="muted">@T["Upload your documents. The admin will review them soon."]</p>
-        <a class="btn btn-brass" asp-controller="Documents" asp-action="Index">@T["Go to documents"]</a>
+    var unreadCount = Model.Notifications?.Count(n => !n.IsRead) ?? 0;
+    var totalNotifications = Model.Notifications?.Count ?? 0;
+}
+
+<section class="ath-dashboard-section">
+    <div class="ath-dashboard-head">
+        <div>
+            <div class="ath-eyebrow">@T["Vendor Panel"]</div>
+            <h1 class="ath-section-title">@T["Dashboard"]</h1>
+            <p class="ath-card-meta ath-m-0">@Model.StoreName</p>
+        </div>
+
+        <div class="ath-dashboard-actions">
+            <a class="ath-btn ath-btn-brass ath-btn-sm"
+               asp-area="Vendor"
+               asp-controller="Products"
+               asp-action="Create">
+                @T["Add product"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm"
+               asp-area="Vendor"
+               asp-controller="Store"
+               asp-action="ShippingRates">
+                @T["Shipping rates"]
+            </a>
+            <a class="ath-btn ath-btn-ghost ath-btn-sm"
+               asp-area="Vendor"
+               asp-controller="Orders"
+               asp-action="Index">
+                @T["Orders"]
+            </a>
+        </div>
     </div>
-}
-else if (Model.Status == VendorVerificationStatus.Rejected)
-{
-    <div class="alert alert-error">@T["Your verification was rejected. Upload new documents to try again."]</div>
-    <a class="btn btn-brass" asp-controller="Documents" asp-action="Index">@T["Go to documents"]</a>
-}
-else
-{
-    <div class="alert alert-success">@T["Your store is verified. You can add products and receive orders."]</div>
-}
 
-<div class="card">
-    <h3>@T["Latest notifications"]</h3>
-    @if (Model.Notifications.Count == 0)
+    @if (Model.Status == VendorVerificationStatus.Pending)
     {
-        <p class="muted">@T["No notifications yet."]</p>
+        <div class="ath-alert ath-alert-error ath-actions ath-actions-between">
+            <div>
+                <strong>@T["Complete your verification"]</strong>
+                <div class="ath-card-meta">@T["Upload your documents. The admin will review them soon."]</div>
+            </div>
+            <a class="ath-btn ath-btn-brass ath-btn-sm"
+               asp-area="Vendor"
+               asp-controller="Documents"
+               asp-action="Index">
+                @T["Go to documents"]
+            </a>
+        </div>
+    }
+    else if (Model.Status == VendorVerificationStatus.Rejected)
+    {
+        <div class="ath-alert ath-alert-error ath-actions ath-actions-between">
+            <div>
+                <strong>@T["Your verification was rejected. Upload new documents to try again."]</strong>
+            </div>
+            <a class="ath-btn ath-btn-brass ath-btn-sm"
+               asp-area="Vendor"
+               asp-controller="Documents"
+               asp-action="Index">
+                @T["Go to documents"]
+            </a>
+        </div>
     }
     else
     {
-        foreach (var n in Model.Notifications)
-        {
-            <div class="note @(n.IsRead ? "" : "note-unread")">
-                <strong>@n.Title</strong>
-                <div>@n.Message</div>
-                <small class="muted">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
-                @if (!n.IsRead)
-                {
-                    <form class="inline-form" asp-action="MarkRead" asp-route-id="@n.Id" method="post">
-                        <button class="btn-link" type="submit">@T["Mark as read"]</button>
-                    </form>
-                }
-            </div>
-        }
+        <div class="ath-alert ath-alert-success">
+            @T["Your store is verified. You can add products and receive orders."]
+        </div>
     }
-</div>
+
+    <div class="ath-kpi-grid">
+        <div class="ath-kpi-card">
+            <span>@T["Verification status"]</span>
+            <div class="ath-kpi-value">@Model.Status</div>
+            <span class="ath-card-meta">@T["Store review state"]</span>
+        </div>
+
+        <div class="ath-kpi-card">
+            <span>@T["Unread notifications"]</span>
+            <div class="ath-kpi-value ath-money">@unreadCount</div>
+            <span class="ath-card-meta">@T["Latest {0} shown", totalNotifications]</span>
+        </div>
+
+        <div class="ath-kpi-card">
+            <span>@T["Orders"]</span>
+            <div class="ath-kpi-value ath-money">—</div>
+            <span class="ath-card-meta">@T["Arrives with order module"]</span>
+        </div>
+
+        <div class="ath-kpi-card">
+            <span>@T["Sales"]</span>
+            <div class="ath-kpi-value ath-money">—</div>
+            <span class="ath-card-meta">@T["Arrives with order module"]</span>
+        </div>
+    </div>
+
+    <div class="ath-dashboard-two-col">
+        <div class="card">
+            <div class="ath-section-head">
+                <h2 class="ath-card-title">@T["Latest notifications"]</h2>
+                <span class="ath-status @(unreadCount > 0 ? "is-pending" : "is-approved")">
+                    @unreadCount @T["unread"]
+                </span>
+            </div>
+
+            @if (Model.Notifications is null || Model.Notifications.Count == 0)
+            {
+                <p class="ath-card-meta ath-m-0">@T["No notifications yet."]</p>
+            }
+            else
+            {
+                <div class="ath-cart-items">
+                    @foreach (var n in Model.Notifications)
+                    {
+                        <div class="ath-cart-row" style="grid-template-columns: 1fr;">
+                            <div class="ath-actions ath-actions-between">
+                                <strong>@n.Title</strong>
+                                <span class="ath-status @(n.IsRead ? "is-approved" : "is-pending")">
+                                    @(n.IsRead ? T["Read"] : T["New"])
+                                </span>
+                            </div>
+
+                            <div class="ath-card-meta">@n.Message</div>
+
+                            <div class="ath-actions ath-actions-between ath-mt-2">
+                                <small class="ath-card-meta">@n.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+
+                                @if (!n.IsRead)
+                                {
+                                    <form class="ath-m-0"
+                                          asp-area="Vendor"
+                                          asp-controller="Dashboard"
+                                          asp-action="MarkRead"
+                                          asp-route-id="@n.Id"
+                                          method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button class="ath-btn ath-btn-ghost ath-btn-sm" type="submit">
+                                            @T["Mark as read"]
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="ath-section-head">
+                <h2 class="ath-card-title">@T["Quick workspace"]</h2>
+            </div>
+
+            <div class="ath-cart-items">
+                <a class="ath-room-pill" asp-area="Vendor" asp-controller="Store" asp-action="Index">
+                    <span class="ath-room-label">@T["My store"]</span>
+                    <span class="ath-card-meta">@T["Edit"]</span>
+                </a>
+                <a class="ath-room-pill" asp-area="Vendor" asp-controller="Store" asp-action="ShippingRates">
+                    <span class="ath-room-label">@T["Shipping rates"]</span>
+                    <span class="ath-card-meta">@T["Configure"]</span>
+                </a>
+                <a class="ath-room-pill" asp-area="Vendor" asp-controller="Products" asp-action="Index">
+                    <span class="ath-room-label">@T["My products"]</span>
+                    <span class="ath-card-meta">@T["Catalog"]</span>
+                </a>
+                <a class="ath-room-pill" asp-area="Vendor" asp-controller="Documents" asp-action="Index">
+                    <span class="ath-room-label">@T["Documents"]</span>
+                    <span class="ath-card-meta">@T["Verification"]</span>
+                </a>
+                <a class="ath-room-pill" asp-area="Vendor" asp-controller="Returns" asp-action="Index">
+                    <span class="ath-room-label">@T["Returns"]</span>
+                    <span class="ath-card-meta">@T["Review"]</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
