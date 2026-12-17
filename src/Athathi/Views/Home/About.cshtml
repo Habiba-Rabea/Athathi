@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = T["About Us"].Value;
+    ViewData["Description"] = T["Learn about Athathi and how we connect Damietta's verified furniture workshops and showrooms with customers."].Value;
+    var isArabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+
+<section class="ab-page" dir="@(isArabic ? "rtl" : "ltr")">
+    <!-- Hero Section -->
+    <div class="ab-hero">
+        <span class="pl-eyebrow">@T["ABOUT ATHATHI"]</span>
+        <h1 class="ab-hero__title">@T["Where Damietta Craftsmanship Meets Modern Living."]</h1>
+        <p class="ab-hero__lead">
+            @T["Athathi is a dedicated furniture marketplace that connects you directly with verified workshops and showrooms in Damietta—bringing authentic woodcraft, custom manufacturing, and transparent ordering into one place."]
+        </p>
+        <div class="ab-actions">
+            <a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="" asp-controller="Catalog" asp-action="Index">
+                @T["Explore the Catalog"]
+            </a>
+            <a class="pl-btn pl-btn--ghost pl-btn--lg" asp-area="" asp-controller="CustomRequests" asp-action="Create">
+                @T["Request a Custom Piece"]
+            </a>
+        </div>
+    </div>
+
+    <!-- Our Story -->
+    <div class="ab-story">
+        <div class="ab-story__card">
+            <span class="pl-eyebrow">@T["OUR STORY"]</span>
+            <h2 class="ab-section-title">@T["Built for Makers. Designed for Homes."]</h2>
+            <p class="ab-text">
+                @T["For generations, Damietta has been the heart of handcrafted furniture. Yet finding the right workshop, comparing real specifications, agreeing on custom measurements, and ordering safely from afar was never simple. We built Athathi to remove that friction—giving customers direct access to original makers, and giving workshops a professional digital storefront to showcase their work and reach buyers everywhere."]
+            </p>
+        </div>
+    </div>
+
+    <!-- What Makes Athathi Different -->
+    <div class="ab-section">
+        <div class="ab-head">
+            <span class="pl-eyebrow">@T["WHY ATHATHI"]</span>
+            <h2 class="ab-section-title">@T["What Makes Athathi Different"]</h2>
+        </div>
+
+        <div class="ab-grid ab-grid--4">
+            <article class="ab-card">
+                <div class="ab-card__icon"><partial name="_SiteIcon" model='"check"' /></div>
+                <h3>@T["Verified Workshops & Showrooms"]</h3>
+                <p>@T["We review every vendor's identity and documents before listing their products—so you shop with confidence from real makers."]</p>
+            </article>
+
+            <article class="ab-card">
+                <div class="ab-card__icon"><partial name="_SiteIcon" model='"ruler"' /></div>
+                <h3>@T["Custom Manufacturing"]</h3>
+                <p>@T["Need specific dimensions, wood type, or finish? Send a custom request and chat directly with the workshop to agree on price and execution."]</p>
+            </article>
+
+            <article class="ab-card">
+                <div class="ab-card__icon"><partial name="_SiteIcon" model='"sparkles"' /></div>
+                <h3>@T["AI Design Exploration"]</h3>
+                <p>@T["Explore inspiring design ideas for your room before production and turn your vision into a real order crafted in Damietta."]</p>
+            </article>
+
+            <article class="ab-card">
+                <div class="ab-card__icon"><partial name="_SiteIcon" model='"lock"' /></div>
+                <h3>@T["Secure Payment & Direct Delivery"]</h3>
+                <p>@T["Pay securely by card and track your order step by step, with delivery handled directly from the workshop to your door."]</p>
+            </article>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="ab-section">
+        <div class="ab-head">
+            <span class="pl-eyebrow">@T["HOW IT WORKS"]</span>
+            <h2 class="ab-section-title">@T["Simple for Customers & Workshops"]</h2>
+        </div>
+
+        <div class="ab-grid ab-grid--2">
+            <article class="ab-panel">
+                <h3 class="ab-panel__title">@T["For Customers"]</h3>
+                <ol class="ab-steps">
+                    <li>
+                        <strong>@T["Discover & Choose"]</strong>
+                        <span>@T["Browse ready-made pieces or compare Damietta workshops by category, finish, and price."]</span>
+                    </li>
+                    <li>
+                        <strong>@T["Customize or Order"]</strong>
+                        <span>@T["Order directly or send a custom manufacturing request and chat with the maker."]</span>
+                    </li>
+                    <li>
+                        <strong>@T["Pay Safely & Receive"]</strong>
+                        <span>@T["Complete your card payment securely and follow your order until it arrives from the workshop to your home."]</span>
+                    </li>
+                </ol>
+            </article>
+
+            <article class="ab-panel">
+                <h3 class="ab-panel__title">@T["For Workshops & Showrooms"]</h3>
+                <ol class="ab-steps">
+                    <li>
+                        <strong>@T["Create & Verify Your Store"]</strong>
+                        <span>@T["Register your workshop details and upload your national ID verification document to join as a verified seller."]</span>
+                    </li>
+                    <li>
+                        <strong>@T["Showcase & Receive Orders"]</strong>
+                        <span>@T["Add your collections with variants and pricing, and receive direct orders and custom inquiries."]</span>
+                    </li>
+                    <li>
+                        <strong>@T["Manage Shipping Directly"]</strong>
+                        <span>@T["Set your own shipping and delivery terms directly from your workshop and manage orders from one dashboard."]</span>
+                    </li>
+                </ol>
+            </article>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="ab-cta">
+        <h2>@T["Ready to furnish your space—or grow your workshop?"]</h2>
+        <div class="ab-actions">
+            <a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="" asp-controller="Catalog" asp-action="Index">
+                @T["Explore the Catalog"]
+            </a>
+            <a class="pl-btn pl-btn--ghost pl-btn--lg" asp-area="" asp-controller="Account" asp-action="RegisterVendor">
+                @T["Open Your Store"]
+            </a>
+        </div>
+    </div>
+</section>

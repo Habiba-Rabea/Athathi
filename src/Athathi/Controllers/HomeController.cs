@@ -111,6 +111,8 @@ public class HomeController : Controller
         return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "~/");
     }
 
+    public IActionResult About() => View();
+
     public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -132,8 +134,6 @@ public class HomeController : Controller
         DefaultVariantId = p.Variants.Where(v => v.StockQuantity > 0).OrderBy(v => v.Price).Select(v => (Guid?)v.Id).FirstOrDefault(),
         InStock = p.Variants.Any(v => v.StockQuantity > 0)
     };
-
-    // "Ahmed Hassan Ali" -> "Ahmed H." (a review shows a first name, never the full name).
     private static string ShortName(string? fullName)
     {
         var parts = (fullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

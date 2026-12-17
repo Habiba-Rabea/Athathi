@@ -9,7 +9,6 @@ using Microsoft.Extensions.Localization;
 
 namespace Athathi.Controllers;
 
-// Thin controller: check the form, call the service, choose the next page.
 public class AccountController : Controller
 {
     private readonly IAccountService _accounts;
@@ -18,10 +17,10 @@ public class AccountController : Controller
     private readonly IStringLocalizer<SharedResource> _t;
 
     public AccountController(
-        IAccountService accounts,
-        IVendorService vendors,
-        UserManager<ApplicationUser> userManager,
-        IStringLocalizer<SharedResource> t)
+    IAccountService accounts,
+    IVendorService vendors,
+    UserManager<ApplicationUser> userManager,
+    IStringLocalizer<SharedResource> t)
     {
         _accounts = accounts;
         _vendors = vendors;
@@ -91,8 +90,6 @@ public class AccountController : Controller
             foreach (var e in errors) ModelState.AddModelError(string.Empty, e);
             return View(model);
         }
-
-        // Next step for a new vendor: upload the verification documents.
         return RedirectToAction("Index", "Documents", new { area = "Vendor" });
     }
 
@@ -100,7 +97,6 @@ public class AccountController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
-        // Only providers that are really configured are accepted.
         var providers = await _accounts.GetExternalProvidersAsync();
         if (!providers.Contains(provider)) return BadRequest();
 
@@ -108,7 +104,6 @@ public class AccountController : Controller
         return Challenge(_accounts.ConfigureExternalLogin(provider, callback!), provider);
     }
 
-    // Step 2: the provider sends the visitor back here, signed in or not.
     [HttpGet]
     public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
     {
@@ -121,7 +116,7 @@ public class AccountController : Controller
         var (ok, error) = await _accounts.ExternalLoginAsync();
         if (!ok)
         {
-            TempData["ExternalError"] = error;   // shown at the top of the login page
+            TempData["ExternalError"] = error;
             return RedirectToAction(nameof(Login), new { returnUrl });
         }
 
@@ -133,12 +128,10 @@ public class AccountController : Controller
     public async Task<IActionResult> Logout()
     {
         await _accounts.LogoutAsync();
+        Response.Cookies.Delete("athathi_cart", new CookieOptions { Path = "/" });
         return RedirectToAction("Index", "Home");
     }
-
     public IActionResult AccessDenied() => View();
-
-    // Only redirect to local URLs, otherwise attackers could send users to other sites.
     private async Task<IActionResult> RedirectAfterLoginAsync(string? email, string? returnUrl)
     {
         if (Url.IsLocalUrl(returnUrl))
@@ -159,7 +152,5 @@ public class AccountController : Controller
 
         return RedirectToAction("Index", "Home");
     }
-
-    // The login and register pages show a button for each configured provider.
     private async Task LoadProvidersAsync() => ViewData["Providers"] = await _accounts.GetExternalProvidersAsync();
 }

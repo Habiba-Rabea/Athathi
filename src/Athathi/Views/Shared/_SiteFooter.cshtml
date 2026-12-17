@@ -10,9 +10,7 @@
             <div>
                 <a class="pl-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <span class="pl-brand__mark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" /><path d="M4 12h16v5H4z" /><path d="M6 17v2M18 17v2" />
-                        </svg>
+                        <img class="ath-brand-icon" src="~/images/favicon.svg" alt="" asp-append-version="true" />
                     </span>
                     <span>@T["Athathi"]</span>
                 </a>
@@ -22,6 +20,7 @@
             <div>
                 <h2>@T["Marketplace"]</h2>
                 <ul>
+                    <li><a asp-area="" asp-controller="Home" asp-action="About">@T["About Us"]</a></li>
                     <li><a asp-area="" asp-controller="Catalog" asp-action="Index">@T["Catalog"]</a></li>
                     <li><a asp-area="" asp-controller="Vendors" asp-action="Index">@T["Workshops & Showrooms"]</a></li>
                     <li><a asp-area="Customer" asp-controller="CustomRequests" asp-action="Create">@T["Custom Manufacturing"]</a></li>

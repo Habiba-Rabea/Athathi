@@ -17,15 +17,13 @@
 <header class="ath-nav">
     <div class="ath-container ath-nav-inner">
         <a class="ath-brand" asp-area="" asp-controller="Home" asp-action="Index">
-            <span class="ath-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M5 12V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" />
-                    <path d="M4 12h16v5H4z" />
-                    <path d="M6 17v2M18 17v2" />
-                </svg>
-            </span>
+            <img class="ath-brand-icon" src="~/images/favicon.svg" alt="@T["Athathi"]" asp-append-version="true" />
             <span>@T["Athathi"]</span>
         </a>
+
+        <nav class="ath-nav-links">
+            <a asp-area="" asp-controller="Home" asp-action="About">@T["About Us"]</a>
+        </nav>
 
         <div class="ath-nav-actions">
             <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Home" asp-action="Index">

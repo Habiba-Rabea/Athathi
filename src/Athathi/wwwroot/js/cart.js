@@ -1,11 +1,10 @@
 (function () {
     var KEY = "athathi_cart";
-
+    var STORAGE_KEY = "athathi_cart_v1";
     function toPositiveInt(val, fallback) {
         var n = Number(val);
         return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
     }
-
     function read() {
         try {
             var items = JSON.parse(Athathi.getCookie(KEY) || "[]");
@@ -42,7 +41,13 @@
     }
 
     function remove(variantId) { write(read().filter(function (i) { return i.v !== variantId; })); }
-    function clear() { write([]); }
+
+    function clear() {
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch (e) { }
+        write([]);
+    }
 
     function render() {
         var n = count();

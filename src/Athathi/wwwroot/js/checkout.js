@@ -85,14 +85,18 @@ document.addEventListener("DOMContentLoaded", function () {
     var clearBtn = document.getElementById("ath-clear-cart");
     if (clearBtn && window.AthathiCart) {
         clearBtn.addEventListener("click", function () {
+            try { localStorage.removeItem("athathi_cart_v1"); } catch (e) { }
             window.AthathiCart.clear();
             location.reload();
         });
     }
 
     var placedMarker = document.querySelector("[data-placed='1']");
-    if ((document.body.getAttribute("data-placed") === "1" || placedMarker) && window.AthathiCart) {
-        window.AthathiCart.clear();
+    if (document.body.getAttribute("data-placed") === "1" || placedMarker) {
+        try { localStorage.removeItem("athathi_cart_v1"); } catch (e) { }
+        if (window.AthathiCart) {
+            window.AthathiCart.clear();
+        }
     }
 
     window.addEventListener("pageshow", resetSubmit);
