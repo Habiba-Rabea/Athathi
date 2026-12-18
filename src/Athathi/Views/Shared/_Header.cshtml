@@ -17,7 +17,9 @@
 <header class="ath-nav">
     <div class="ath-container ath-nav-inner">
         <a class="ath-brand" asp-area="" asp-controller="Home" asp-action="Index">
-            <img class="ath-brand-icon" src="~/images/favicon.svg" alt="@T["Athathi"]" asp-append-version="true" />
+            <span class="ath-brand-mark" style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;overflow:hidden;flex:0 0 32px;" aria-hidden="true">
+                <img class="ath-brand-icon" src="~/images/favicon.svg" alt="@T["Athathi"]" style="width:100%;height:100%;max-width:32px;max-height:32px;object-fit:contain;display:block;" asp-append-version="true" />
+            </span>
             <span>@T["Athathi"]</span>
         </a>
 
