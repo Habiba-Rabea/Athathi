@@ -1,4 +1,4 @@
-@model IReadOnlyList<Athathi.Models.Entities.Orders.Order>
+﻿@model IReadOnlyList<Athathi.Models.Entities.Orders.Order>
 @using Athathi.Models.Enums
 @{
     ViewData["Title"] = T["Orders"].Value;
@@ -55,7 +55,7 @@
                             var paymentCls = order.Payment?.PaymentStatus == PaymentStatus.Successful
                                 ? "is-paid"
                                 : "is-pending";
-                            <tr>
+                            <tr data-month="@order.CreatedAt.ToLocalTime().ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)" data-total="@order.TotalAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-paid="@(order.Payment?.PaymentStatus == PaymentStatus.Successful ? 1 : 0)" data-status="@T[order.OrderStatus.ToString()]">
                                 <td><strong>@order.OrderNumber</strong></td>
                                 <td>@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
                                 <td>@order.RecipientName<br /><span class="ath-card-meta">@order.ShippingCity</span></td>

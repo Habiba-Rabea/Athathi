@@ -1,4 +1,4 @@
-@using System.Globalization
+﻿@using System.Globalization
 @*
   Layout of the Customer area: the shared header, a sidebar with the area's pages, and the page content.
   The active sidebar link is found from the current controller name. Direction (LTR / RTL) follows the language.
@@ -20,9 +20,11 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/athathi-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/public.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ui.css" asp-append-version="true" />
 </head>
 <body class="ath-body ath-customer-body">
-    <partial name="_Header" />
+    <partial name="_SiteHeader" />
     <div class="ath-shell-wrap">
         <div class="shell">
             <aside class="sidebar" aria-label="@T["My space"]">
@@ -47,5 +49,8 @@
     <partial name="_Footer" />
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+    <script src="~/js/public.js" asp-append-version="true"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
 </body>
 </html>

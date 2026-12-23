@@ -1,4 +1,4 @@
-@*
+﻿@*
   Vendor > Dashboard page.
   Logic: shows a banner that depends on the verification status (pending / rejected / approved),
   quick actions, summary KPI cards (safe fallbacks when order/sales fields are not yet in the model),
@@ -96,19 +96,23 @@
 
         <div class="ath-kpi-card">
             <span>@T["Orders"]</span>
-            <div class="ath-kpi-value ath-money">—</div>
-            <span class="ath-card-meta">@T["Arrives with order module"]</span>
+            <div class="ath-kpi-value ath-money" data-kpi="orders">—</div>
+            <span class="ath-card-meta">@T["All orders"]</span>
         </div>
 
         <div class="ath-kpi-card">
             <span>@T["Sales"]</span>
-            <div class="ath-kpi-value ath-money">—</div>
-            <span class="ath-card-meta">@T["Arrives with order module"]</span>
+            <div class="ath-kpi-value ath-money" data-kpi="sales">—</div>
+            <span class="ath-card-meta">@T["Paid orders, EGP"]</span>
         </div>
     </div>
 
-    <div class="ath-dashboard-two-col">
-        <div class="card">
+    <div class="vchart" data-src="@Url.Action("Index", "Orders", new { area = "Vendor" })" data-empty="@T["No order yet."]">
+        <div class="card"><h2>@T["Paid sales, last 6 months (EGP)"]</h2><div class="vchart-cols"></div></div>
+        <div class="card"><h2>@T["Orders by status"]</h2><div class="vchart-status"></div></div>
+    </div>
+<div class="ath-dashboard-two-col">
+        <div class="card vnotes">
             <div class="ath-section-head">
                 <h2 class="ath-card-title">@T["Latest notifications"]</h2>
                 <span class="ath-status @(unreadCount > 0 ? "is-pending" : "is-approved")">
@@ -188,4 +192,8 @@
             </div>
         </div>
     </div>
-</section>
+    </section>
+
+@section Scripts {
+    <script src="~/js/vendor-charts.js" asp-append-version="true"></script>
+}

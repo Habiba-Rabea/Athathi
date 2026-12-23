@@ -1,4 +1,4 @@
-@model Athathi.Models.Entities.Returns.ReturnRequest
+﻿@model Athathi.Models.Entities.Returns.ReturnRequest
 @using Athathi.Models.Enums
 @using System.Globalization
 @{
@@ -30,6 +30,29 @@
     </header>
 
     <partial name="_Flash" />
+
+    @{
+        var rejected = Model.Status == ReturnStatus.Rejected;
+        var refunded = Model.Refunds.Any(r => r.RefundStatus == RefundStatus.Completed);
+        var step = refunded ? 4 : Model.Refunds.Count > 0 || Model.Status == ReturnStatus.Approved ? 2 : Model.Status == ReturnStatus.Closed ? 0 : 1;
+        var steps = new[] { "Request sent", "Under review", "Refund in progress", "Money back to your card" };
+        var next = refunded ? "The amount was refunded to your card."
+            : Model.Refunds.Any(r => r.RefundStatus == RefundStatus.Failed) ? "The refund did not go through. Please contact the admin."
+            : rejected ? "The request was rejected. You can escalate it to the admin."
+            : Model.Status == ReturnStatus.Closed ? "This request is closed."
+            : step == 2 ? "The return is approved. The refund goes to the card you paid with."
+            : "Your request is being reviewed. Coordinate the pickup with the workshop in chat.";
+    }
+    <div class="refund-path @(rejected ? "is-rejected" : "")">
+        <h2>@T["Where is your refund?"]</h2>
+        <ol>
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                <li class="@(i < step ? "done" : i == step ? "now" : "")" aria-current="@(i == step ? "step" : null)"><span>@(i < step ? "✓" : (i + 1).ToString())</span>@T[steps[i]]</li>
+            }
+        </ol>
+        <p>@T[next]</p>
+    </div>
 
     <div class="ath-two-col">
         <section class="ath-workshop-card cx-panel" aria-labelledby="pieces-title">

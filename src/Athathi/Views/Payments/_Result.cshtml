@@ -1,0 +1,17 @@
+﻿@model PayPageViewModel
+@{
+    var (kind, icon, title, text) = Model.State switch
+    {
+        PayPageState.Paid => ("ok", "✓", "Payment received", "Thank you! Each workshop will confirm and prepare its order, and delivers it to your door."),
+        PayPageState.Unpaid => ("wait", "⟳", "Confirming your payment…", "The bank is confirming the payment. Please do not pay again."),
+        PayPageState.Refunded => ("info", "↺", "Your money was returned", "The amount was refunded to your card."),
+        _ => ("fail", "!", "The payment was not completed", "The order was cancelled and the reserved pieces were released. You can place it again from your cart.")
+    };
+}
+<main class="pay-result pay-result-@kind" data-placed="@(Model.State == PayPageState.Paid ? "1" : "0")" role="status">
+    <span class="pay-result-icon" aria-hidden="true">@icon</span>
+    <h1>@T[title]</h1>
+    <p>@T[text]</p>
+    <strong>@Model.GrandTotal.ToString("0.00") @Model.Currency</strong>
+    <a class="btn btn-brass" target="_top" asp-area="Customer" asp-controller="Orders" asp-action="Index">@T["Follow my orders"]</a>
+</main>

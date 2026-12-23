@@ -583,4 +583,333 @@
   <data name="Cancelled" xml:space="preserve"><value>ملغي</value></data>
   <data name="Refunded" xml:space="preserve"><value>مُسترد</value></data>
   <data name="Failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="About Us" xml:space="preserve"><value>من نحن</value></data>
+  <data name="Workshops" xml:space="preserve"><value>الورش</value></data>
+  <data name="Custom Manufacturing" xml:space="preserve"><value>التصنيع حسب الطلب</value></data>
+  <data name="AI Design" xml:space="preserve"><value>التصميم بالذكاء الاصطناعي</value></data>
+  <data name="Main navigation" xml:space="preserve"><value>القائمة الرئيسية</value></data>
+  <data name="Search furniture..." xml:space="preserve"><value>ابحث عن أثاث...</value></data>
+  <data name="Register / Sign up" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Admin" xml:space="preserve"><value>مدير</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>تخطي إلى المحتوى</value></data>
+  <data name="Added to cart" xml:space="preserve"><value>أضيف إلى السلة</value></data>
+  <data name="View cart" xml:space="preserve"><value>عرض السلة</value></data>
+  <data name="View all" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="View all products" xml:space="preserve"><value>عرض كل المنتجات</value></data>
+  <data name="View all workshops" xml:space="preserve"><value>عرض كل الورش</value></data>
+  <data name="View full catalog" xml:space="preserve"><value>عرض كل المنتجات</value></data>
+  <data name="Explore workshops" xml:space="preserve"><value>تصفح الورش</value></data>
+  <data name="Explore the Catalog" xml:space="preserve"><value>تصفح المنتجات</value></data>
+  <data name="Featured furniture" xml:space="preserve"><value>أثاث مميز</value></data>
+  <data name="Why Athathi" xml:space="preserve"><value>لماذا أثاثي</value></data>
+  <data name="How it works" xml:space="preserve"><value>كيف نعمل</value></data>
+  <data name="Join as a Vendor" xml:space="preserve"><value>انضم كتاجر</value></data>
+  <data name="Meet the makers" xml:space="preserve"><value>تعرف على الصنّاع</value></data>
+  <data name="Verified workshops" xml:space="preserve"><value>ورش موثقة</value></data>
+  <data name="Find your style" xml:space="preserve"><value>اختر طرازك</value></data>
+  <data name="What customers say" xml:space="preserve"><value>آراء العملاء</value></data>
+  <data name="Request a custom piece" xml:space="preserve"><value>اطلب قطعة حسب الطلب</value></data>
+  <data name="Try the AI color preview" xml:space="preserve"><value>جرّب معاينة الألوان</value></data>
+  <data name="Made in Damietta" xml:space="preserve"><value>صنع في دمياط</value></data>
+  <data name="Buy now" xml:space="preserve"><value>اشترِ الآن</value></data>
+  <data name="Sign in" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Remember me" xml:space="preserve"><value>تذكرني</value></data>
+  <data name="Governorate" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="Admin Dashboard" xml:space="preserve"><value>لوحة تحكم الإدارة</value></data>
+  <data name="Manage vendors, products and orders." xml:space="preserve"><value>إدارة التجار والمنتجات والطلبات.</value></data>
+  <data name="Vendor requests" xml:space="preserve"><value>طلبات التجار</value></data>
+  <data name="Pending vendors" xml:space="preserve"><value>تجار بانتظار المراجعة</value></data>
+  <data name="Active products" xml:space="preserve"><value>المنتجات النشطة</value></data>
+  <data name="Platform revenue" xml:space="preserve"><value>إيرادات المنصة</value></data>
+  <data name="Vendor verification queue" xml:space="preserve"><value>قائمة توثيق التجار</value></data>
+  <data name="Needs review" xml:space="preserve"><value>تحتاج مراجعة</value></data>
+  <data name="No vendors are waiting for review." xml:space="preserve"><value>لا يوجد تجار بانتظار المراجعة.</value></data>
+  <data name="Marketplace overview" xml:space="preserve"><value>نظرة عامة على المنصة</value></data>
+  <data name="Vendor Dashboard" xml:space="preserve"><value>لوحة تحكم التاجر</value></data>
+  <data name="Customer Dashboard" xml:space="preserve"><value>لوحة تحكم العميل</value></data>
+  <data name="Quick actions" xml:space="preserve"><value>إجراءات سريعة</value></data>
+  <data name="Recent requests" xml:space="preserve"><value>أحدث الطلبات الخاصة</value></data>
+  <data name="View all orders" xml:space="preserve"><value>عرض كل الطلبات</value></data>
+  <data name="Add product" xml:space="preserve"><value>إضافة منتج</value></data>
+  <data name="Shipping rates" xml:space="preserve"><value>أسعار الشحن</value></data>
+  <data name="Sales" xml:space="preserve"><value>المبيعات</value></data>
+  <data name="Order Summary" xml:space="preserve"><value>ملخص الطلب</value></data>
+  <data name="Order Details" xml:space="preserve"><value>تفاصيل الطلب</value></data>
+  <data name="Shipping fee" xml:space="preserve"><value>رسوم الشحن</value></data>
+  <data name="Items subtotal" xml:space="preserve"><value>إجمالي المنتجات</value></data>
+  <data name="Estimated Total" xml:space="preserve"><value>الإجمالي التقديري</value></data>
+  <data name="Confirm &amp; Pay with Card" xml:space="preserve"><value>تأكيد والدفع بالبطاقة</value></data>
+  <data name="Continue shopping" xml:space="preserve"><value>متابعة التسوق</value></data>
+  <data name="Clear cart" xml:space="preserve"><value>إفراغ السلة</value></data>
+  <data name="Select governorate" xml:space="preserve"><value>اختر المحافظة</value></data>
+  <data name="Street name" xml:space="preserve"><value>اسم الشارع</value></data>
+  <data name="Building no." xml:space="preserve"><value>رقم المبنى</value></data>
+  <data name="Apartment" xml:space="preserve"><value>الشقة</value></data>
+  <data name="Delivery Notes" xml:space="preserve"><value>ملاحظات التوصيل</value></data>
+  <data name="Check payment status" xml:space="preserve"><value>التحقق من حالة الدفع</value></data>
+  <data name="The bank is confirming the payment. Please do not pay again." xml:space="preserve"><value>البنك يؤكد العملية، من فضلك لا تدفع مرة أخرى.</value></data>
+  <data name="Furniture with a story." xml:space="preserve"><value>أثاث له حكاية.</value></data>
+  <data name="Taking you to secure payment…" xml:space="preserve"><value>جارٍ تحويلك إلى الدفع الآمن…</value></data>
+  <data name="Please do not close this page." xml:space="preserve"><value>من فضلك لا تغلق الصفحة.</value></data>
+  <data name="ABOUT ATHATHI" xml:space="preserve"><value>عن أثاثي</value></data>
+  <data name="AI Design Exploration" xml:space="preserve"><value>استكشاف التصميم بالذكاء الاصطناعي</value></data>
+  <data name="AI Studio" xml:space="preserve"><value>استوديو الذكاء الاصطناعي</value></data>
+  <data name="AI color preview" xml:space="preserve"><value>معاينة الألوان بالذكاء الاصطناعي</value></data>
+  <data name="AUTHENTIC DAMIETTA CRAFTSMANSHIP" xml:space="preserve"><value>حرفية دمياطية أصيلة</value></data>
+  <data name="Accept this quote? The request will be closed." xml:space="preserve"><value>قبول هذا العرض؟ سيتم إغلاق الطلب.</value></data>
+  <data name="Account Settings" xml:space="preserve"><value>إعدادات الحساب</value></data>
+  <data name="Active filters" xml:space="preserve"><value>الفلاتر المفعّلة</value></data>
+  <data name="Add a governorate and configure your direct workshop shipping fee." xml:space="preserve"><value>أضف محافظة وحدد رسوم الشحن المباشر من ورشتك.</value></data>
+  <data name="Add governorate" xml:space="preserve"><value>إضافة محافظة</value></data>
+  <data name="Add pieces from the catalog before completing checkout." xml:space="preserve"><value>أضف قطعًا من المنتجات قبل إتمام الشراء.</value></data>
+  <data name="Add your collections with variants and pricing, and receive direct orders and custom inquiries." xml:space="preserve"><value>أضف منتجاتك بأنواعها وأسعارها، واستقبل الطلبات المباشرة والخاصة.</value></data>
+  <data name="After receiving quotes, message the workshop in chat to verify shipping costs, dimensions, and return/refund conditions before paying." xml:space="preserve"><value>بعد استلام العروض، راسل الورشة للتأكد من تكلفة الشحن والمقاسات وشروط الإرجاع قبل الدفع.</value></data>
+  <data name="All Pieces" xml:space="preserve"><value>كل القطع</value></data>
+  <data name="All store products" xml:space="preserve"><value>كل منتجات المتجر</value></data>
+  <data name="Already have an account?" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="Arrives with order module" xml:space="preserve"><value>يتوفر مع وحدة الطلبات</value></data>
+  <data name="Ask for a custom piece with your own measurements." xml:space="preserve"><value>اطلب قطعة بمقاساتك الخاصة.</value></data>
+  <data name="Ask the workshop before you buy" xml:space="preserve"><value>اسأل الورشة قبل الشراء</value></data>
+  <data name="At least 8 characters." xml:space="preserve"><value>8 أحرف على الأقل.</value></data>
+  <data name="Athathi Account" xml:space="preserve"><value>حساب أثاثي</value></data>
+  <data name="Athathi is a dedicated furniture marketplace that connects you directly with verified workshops and showrooms in Damietta—bringing authentic woodcraft, custom manufacturing, and transparent ordering into one place." xml:space="preserve"><value>أثاثي سوق متخصص للأثاث يربطك مباشرة بالورش والمعارض الموثقة في دمياط.</value></data>
+  <data name="Available" xml:space="preserve"><value>متاح</value></data>
+  <data name="Avg. fee" xml:space="preserve"><value>متوسط الرسوم</value></data>
+  <data name="Before completing payment or scheduling delivery, message the workshop to confirm shipping costs, assembly/access notes, and return/refund eligibility." xml:space="preserve"><value>قبل الدفع أو تحديد موعد التوصيل، راسل الورشة للتأكد من تكلفة الشحن والتركيب وإمكانية الإرجاع.</value></data>
+  <data name="Best quote received" xml:space="preserve"><value>أفضل عرض مستلم</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>مسار التنقل</value></data>
+  <data name="Browse handcrafted furniture from verified Damietta workshops and showrooms." xml:space="preserve"><value>تصفح أثاثًا يدويًا من ورش ومعارض دمياط الموثقة.</value></data>
+  <data name="Browse or request custom" xml:space="preserve"><value>تصفح أو اطلب تصنيعًا خاصًا</value></data>
+  <data name="Browse ready-made pieces or compare Damietta workshops by category, finish, and price." xml:space="preserve"><value>تصفح القطع الجاهزة أو قارن ورش دمياط حسب القسم والتشطيب والسعر.</value></data>
+  <data name="Building" xml:space="preserve"><value>المبنى</value></data>
+  <data name="Built for Makers. Designed for Homes." xml:space="preserve"><value>صُمم للصنّاع، وللبيوت.</value></data>
+  <data name="Can&#x27;t find the right piece? Have it made." xml:space="preserve"><value>لم تجد القطعة المناسبة؟ اطلب تصنيعها.</value></data>
+  <data name="Changes apply immediately to new orders." xml:space="preserve"><value>تُطبق التغييرات فورًا على الطلبات الجديدة.</value></data>
+  <data name="Chat" xml:space="preserve"><value>محادثة</value></data>
+  <data name="Chat and get quotes" xml:space="preserve"><value>تحدث واحصل على عروض أسعار</value></data>
+  <data name="Chat directly with makers and get custom quotes." xml:space="preserve"><value>تحدث مباشرة مع الصنّاع واحصل على عروض خاصة.</value></data>
+  <data name="Chat with the maker, then accept the best offer." xml:space="preserve"><value>تحدث مع الصانع ثم اقبل أفضل عرض.</value></data>
+  <data name="Chat with vendor" xml:space="preserve"><value>محادثة التاجر</value></data>
+  <data name="Choose a piece from the catalog, or start with your own measurements and ideas." xml:space="preserve"><value>اختر قطعة من المنتجات، أو ابدأ بمقاساتك وأفكارك.</value></data>
+  <data name="Client Area" xml:space="preserve"><value>منطقة العميل</value></data>
+  <data name="Client Dashboard" xml:space="preserve"><value>لوحة تحكم العميل</value></data>
+  <data name="Close this request? Vendors will no longer be able to send quotes." xml:space="preserve"><value>إغلاق هذا الطلب؟ لن يتمكن التجار من إرسال عروض بعد ذلك.</value></data>
+  <data name="Complaint Details" xml:space="preserve"><value>تفاصيل الشكوى</value></data>
+  <data name="Complete your card payment securely and follow your order until it arrives from the workshop to your home." xml:space="preserve"><value>أكمل الدفع بالبطاقة بأمان وتابع طلبك حتى يصل من الورشة إلى منزلك.</value></data>
+  <data name="Configure" xml:space="preserve"><value>إعداد</value></data>
+  <data name="Confirm custom delivery fees, installation details, and return/refund terms directly with the workshop in chat before accepting a quote or paying." xml:space="preserve"><value>أكد رسوم التوصيل والتركيب وشروط الإرجاع مع الورشة قبل قبول العرض أو الدفع.</value></data>
+  <data name="Confirm shipping fees, delivery dates, and return/refund conditions directly with the workshop in chat before completing payment." xml:space="preserve"><value>أكد رسوم الشحن ومواعيد التوصيل وشروط الإرجاع مع الورشة قبل إتمام الدفع.</value></data>
+  <data name="Confirm shipping in chat" xml:space="preserve"><value>تأكيد الشحن في المحادثة</value></data>
+  <data name="Confirm that you received this order?" xml:space="preserve"><value>هل تؤكد استلامك لهذا الطلب؟</value></data>
+  <data name="Continue with" xml:space="preserve"><value>المتابعة باستخدام</value></data>
+  <data name="Coordinate shipping &amp; returns" xml:space="preserve"><value>تنسيق الشحن والإرجاع</value></data>
+  <data name="Create &amp; Verify Your Store" xml:space="preserve"><value>أنشئ متجرك ووثّقه</value></data>
+  <data name="Create a product first to manage variants." xml:space="preserve"><value>أنشئ منتجًا أولًا لإدارة الأنواع.</value></data>
+  <data name="Create customer account" xml:space="preserve"><value>إنشاء حساب عميل</value></data>
+  <data name="Create your account and tell us about your workshop. You will upload verification documents next." xml:space="preserve"><value>أنشئ حسابك وأخبرنا عن ورشتك، ثم ارفع مستندات التوثيق.</value></data>
+  <data name="Custom Pieces" xml:space="preserve"><value>قطع خاصة</value></data>
+  <data name="Custom Request" xml:space="preserve"><value>طلب خاص</value></data>
+  <data name="Customer rating" xml:space="preserve"><value>تقييم العملاء</value></data>
+  <data name="Customer sign up" xml:space="preserve"><value>تسجيل العملاء</value></data>
+  <data name="Customers see these rates during checkout based on your workshop coverage." xml:space="preserve"><value>يرى العملاء هذه الأسعار عند الدفع حسب تغطية ورشتك.</value></data>
+  <data name="Customize or Order" xml:space="preserve"><value>خصّص أو اطلب</value></data>
+  <data name="Damietta" xml:space="preserve"><value>دمياط</value></data>
+  <data name="Damietta Furniture" xml:space="preserve"><value>أثاث دمياط</value></data>
+  <data name="Damietta Workshops &amp; Showrooms" xml:space="preserve"><value>ورش ومعارض دمياط</value></data>
+  <data name="Damietta, Egypt" xml:space="preserve"><value>دمياط، مصر</value></data>
+  <data name="Decrease" xml:space="preserve"><value>تقليل</value></data>
+  <data name="Delete this address?" xml:space="preserve"><value>حذف هذا العنوان؟</value></data>
+  <data name="Delete this saved design?" xml:space="preserve"><value>حذف هذا التصميم المحفوظ؟</value></data>
+  <data name="Delivery &amp; Contact" xml:space="preserve"><value>التوصيل والتواصل</value></data>
+  <data name="Describe what you need and verified workshops send you their prices. You choose the offer you like." xml:space="preserve"><value>صف ما تحتاجه وسترسل لك الورش الموثقة أسعارها، ثم اختر ما يناسبك.</value></data>
+  <data name="Direct shipping breakdown" xml:space="preserve"><value>تفاصيل الشحن المباشر</value></data>
+  <data name="Direct workshop delivery" xml:space="preserve"><value>توصيل مباشر من الورشة</value></data>
+  <data name="Direct workshop shipping" xml:space="preserve"><value>شحن مباشر من الورشة</value></data>
+  <data name="Disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Discover &amp; Choose" xml:space="preserve"><value>اكتشف واختر</value></data>
+  <data name="Discover local makers, custom furniture, and direct workshop delivery." xml:space="preserve"><value>اكتشف الصنّاع المحليين والأثاث الخاص والتوصيل المباشر من الورشة.</value></data>
+  <data name="Discover original pieces from verified workshops and showrooms, or bring your own vision to life." xml:space="preserve"><value>اكتشف قطعًا أصلية من ورش موثقة، أو حقق تصورك الخاص.</value></data>
+  <data name="District or neighborhood" xml:space="preserve"><value>الحي أو المنطقة</value></data>
+  <data name="Enabled" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Enter recipient name" xml:space="preserve"><value>أدخل اسم المستلم</value></data>
+  <data name="Enter your full name" xml:space="preserve"><value>أدخل اسمك الكامل</value></data>
+  <data name="Escalate this request to the admin?" xml:space="preserve"><value>تصعيد هذا الطلب إلى الإدارة؟</value></data>
+  <data name="Estimated days" xml:space="preserve"><value>الأيام المتوقعة</value></data>
+  <data name="Every maker is reviewed by our team before selling." xml:space="preserve"><value>فريقنا يراجع كل صانع قبل أن يبيع.</value></data>
+  <data name="Every workshop is reviewed by our team before it can sell on Athathi." xml:space="preserve"><value>فريقنا يراجع كل ورشة قبل أن تبيع على أثاثي.</value></data>
+  <data name="Example request" xml:space="preserve"><value>مثال لطلب</value></data>
+  <data name="Explore Catalog" xml:space="preserve"><value>تصفح المنتجات</value></data>
+  <data name="Explore inspiring design ideas for your room before production and turn your vision into a real order crafted in Damietta." xml:space="preserve"><value>استكشف أفكار تصميم لغرفتك قبل التصنيع وحوّل تصورك إلى طلب حقيقي يُصنع في دمياط.</value></data>
+  <data name="Explore the collection" xml:space="preserve"><value>تصفح التشكيلة</value></data>
+  <data name="Feedback" xml:space="preserve"><value>الملاحظات</value></data>
+  <data name="Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Finish preferences, floor, delivery window..." xml:space="preserve"><value>التشطيب المفضل، الدور، موعد التوصيل...</value></data>
+  <data name="For Customers" xml:space="preserve"><value>للعملاء</value></data>
+  <data name="For Workshops &amp; Showrooms" xml:space="preserve"><value>للورش والمعارض</value></data>
+  <data name="For delivery coordination or return/refund requests, check with the workshop in chat or open a return request first so your records stay clear." xml:space="preserve"><value>لتنسيق التوصيل أو الإرجاع، تواصل مع الورشة أو افتح طلب إرجاع أولًا للاحتفاظ بسجل واضح.</value></data>
+  <data name="For generations, Damietta has been the heart of handcrafted furniture. Yet finding the right workshop, comparing real specifications, agreeing on custom measurements, and ordering safely from afar was never simple. We built Athathi to remove that friction—giving customers direct access to original makers, and giving workshops a professional digital storefront to showcase their work and reach buyers everywhere." xml:space="preserve"><value>على مدار أجيال ظلت دمياط قلب صناعة الأثاث اليدوي. بنينا أثاثي ليصل العملاء مباشرة إلى الصنّاع، ولتحصل الورش على واجهة رقمية احترافية تعرض أعمالها للمشترين في كل مكان.</value></data>
+  <data name="For workshops" xml:space="preserve"><value>للورش</value></data>
+  <data name="From" xml:space="preserve"><value>من</value></data>
+  <data name="From workshop to home" xml:space="preserve"><value>من الورشة إلى البيت</value></data>
+  <data name="Governorate shipping matrix" xml:space="preserve"><value>جدول الشحن حسب المحافظة</value></data>
+  <data name="Governorate shipping rate saved." xml:space="preserve"><value>تم حفظ سعر الشحن للمحافظة.</value></data>
+  <data name="Governorates" xml:space="preserve"><value>المحافظات</value></data>
+  <data name="Handcrafted furniture directly from Damietta&#x27;s workshops and showrooms." xml:space="preserve"><value>أثاث يدوي مباشرة من ورش ومعارض دمياط.</value></data>
+  <data name="Increase" xml:space="preserve"><value>زيادة</value></data>
+  <data name="Items" xml:space="preserve"><value>القطع</value></data>
+  <data name="Items in your order" xml:space="preserve"><value>قطع طلبك</value></data>
+  <data name="Join Damietta&#x27;s furniture marketplace to order pieces, request custom work, and chat with workshops." xml:space="preserve"><value>انضم إلى سوق أثاث دمياط لطلب القطع والتصنيع الخاص ومحادثة الورش.</value></data>
+  <data name="Latest {0} shown" xml:space="preserve"><value>أحدث {0}</value></data>
+  <data name="Learn about Athathi and how we connect Damietta&#x27;s verified furniture workshops and showrooms with customers." xml:space="preserve"><value>تعرف على أثاثي وكيف نربط ورش دمياط الموثقة بالعملاء.</value></data>
+  <data name="Loved by our customers" xml:space="preserve"><value>يحبها عملاؤنا</value></data>
+  <data name="Lowest price" xml:space="preserve"><value>أقل سعر</value></data>
+  <data name="Made to last." xml:space="preserve"><value>صُنع ليدوم.</value></data>
+  <data name="Made to your size" xml:space="preserve"><value>مصنوع بمقاسك</value></data>
+  <data name="Manage Addresses" xml:space="preserve"><value>إدارة العناوين</value></data>
+  <data name="Manage Shipping Directly" xml:space="preserve"><value>أدر الشحن مباشرة</value></data>
+  <data name="Marketplace" xml:space="preserve"><value>السوق</value></data>
+  <data name="Meet the verified workshops and showrooms behind every piece." xml:space="preserve"><value>تعرف على الورش والمعارض الموثقة وراء كل قطعة.</value></data>
+  <data name="Meet the workshops" xml:space="preserve"><value>تعرف على الورش</value></data>
+  <data name="Member since" xml:space="preserve"><value>عضو منذ</value></data>
+  <data name="Message the workshop before accepting a quote to confirm shipping cost, delivery window, and return/refund guidelines." xml:space="preserve"><value>راسل الورشة قبل قبول العرض لتأكيد تكلفة الشحن وموعد التوصيل وشروط الإرجاع.</value></data>
+  <data name="Name (Arabic)" xml:space="preserve"><value>الاسم (بالعربية)</value></data>
+  <data name="Name (English)" xml:space="preserve"><value>الاسم (بالإنجليزية)</value></data>
+  <data name="Need specific dimensions, wood type, or finish? Send a custom request and chat directly with the workshop to agree on price and execution." xml:space="preserve"><value>تحتاج مقاسات أو خشبًا أو تشطيبًا معينًا؟ أرسل طلبًا خاصًا واتفق مع الورشة على السعر والتنفيذ.</value></data>
+  <data name="New to Athathi?" xml:space="preserve"><value>جديد على أثاثي؟</value></data>
+  <data name="No conversation yet. Open a product and choose &quot;Message the vendor&quot;." xml:space="preserve"><value>لا توجد محادثات بعد. افتح منتجًا واختر &quot;راسل التاجر&quot;.</value></data>
+  <data name="No governorates configured yet. Use the form above to add one." xml:space="preserve"><value>لم يتم إعداد محافظات بعد. استخدم النموذج بالأعلى لإضافة محافظة.</value></data>
+  <data name="No matching furniture pieces found." xml:space="preserve"><value>لا توجد قطع مطابقة.</value></data>
+  <data name="No published products available yet." xml:space="preserve"><value>لا توجد منتجات منشورة بعد.</value></data>
+  <data name="No recent orders yet. Start by browsing workshops or requesting a custom piece." xml:space="preserve"><value>لا توجد طلبات حديثة. ابدأ بتصفح الورش أو اطلب قطعة خاصة.</value></data>
+  <data name="No verified workshops available yet." xml:space="preserve"><value>لا توجد ورش موثقة بعد.</value></data>
+  <data name="OUR STORY" xml:space="preserve"><value>قصتنا</value></data>
+  <data name="Oak bookshelf" xml:space="preserve"><value>مكتبة من خشب البلوط</value></data>
+  <data name="One or more workshops do not currently ship to the selected governorate. Please choose another governorate or contact the workshop." xml:space="preserve"><value>بعض الورش لا تشحن إلى المحافظة المختارة. اختر محافظة أخرى أو تواصل مع الورشة.</value></data>
+  <data name="Only {0} in stock" xml:space="preserve"><value>متبقي {0} فقط</value></data>
+  <data name="Open your store on Athathi, upload your documents once, and start receiving orders and custom requests." xml:space="preserve"><value>افتح متجرك على أثاثي وارفع مستنداتك مرة واحدة وابدأ في استقبال الطلبات.</value></data>
+  <data name="Optional" xml:space="preserve"><value>اختياري</value></data>
+  <data name="Order Activity" xml:space="preserve"><value>نشاط الطلبات</value></data>
+  <data name="Order Review" xml:space="preserve"><value>مراجعة الطلب</value></data>
+  <data name="Order directly or send a custom manufacturing request and chat with the maker." xml:space="preserve"><value>اطلب مباشرة أو أرسل طلب تصنيع خاص وتحدث مع الصانع.</value></data>
+  <data name="Original pieces from verified Damietta workshops." xml:space="preserve"><value>قطع أصلية من ورش دمياط الموثقة.</value></data>
+  <data name="Own a workshop or showroom?" xml:space="preserve"><value>تمتلك ورشة أو معرضًا؟</value></data>
+  <data name="Owner full name" xml:space="preserve"><value>اسم المالك بالكامل</value></data>
+  <data name="Page" xml:space="preserve"><value>صفحة</value></data>
+  <data name="Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Pay Safely &amp; Receive" xml:space="preserve"><value>ادفع بأمان واستلم</value></data>
+  <data name="Pay by card and track delivery directly from the workshop." xml:space="preserve"><value>ادفع بالبطاقة وتابع التوصيل مباشرة من الورشة.</value></data>
+  <data name="Pay online by card, protected from start to finish." xml:space="preserve"><value>ادفع أونلاين بالبطاقة بحماية كاملة.</value></data>
+  <data name="Pay securely and receive" xml:space="preserve"><value>ادفع بأمان واستلم</value></data>
+  <data name="Pay securely by card and track every delivery." xml:space="preserve"><value>ادفع بالبطاقة بأمان وتابع كل توصيلة.</value></data>
+  <data name="Pay securely by card and track your order step by step, with delivery handled directly from the workshop to your door." xml:space="preserve"><value>ادفع بالبطاقة بأمان وتابع طلبك خطوة بخطوة، مع توصيل مباشر من الورشة إلى بابك.</value></data>
+  <data name="Pick the order, then enter how many of each piece you are sending back." xml:space="preserve"><value>اختر الطلب ثم حدد عدد القطع المرتجعة من كل صنف.</value></data>
+  <data name="Picture" xml:space="preserve"><value>الصورة</value></data>
+  <data name="Pieces delivered" xml:space="preserve"><value>قطع تم توصيلها</value></data>
+  <data name="Pieces from this workshop" xml:space="preserve"><value>قطع من هذه الورشة</value></data>
+  <data name="Please enter at least one governorate name." xml:space="preserve"><value>أدخل اسم محافظة واحدة على الأقل.</value></data>
+  <data name="Pre-Checkout Shipping &amp; Return / Refund" xml:space="preserve"><value>الشحن والإرجاع قبل إتمام الشراء</value></data>
+  <data name="Pre-Payment Shipping &amp; Return / Refund Notice" xml:space="preserve"><value>تنبيه الشحن والإرجاع قبل الدفع</value></data>
+  <data name="Preview other colors with the AI studio." xml:space="preserve"><value>عاين ألوانًا أخرى في استوديو الذكاء الاصطناعي.</value></data>
+  <data name="Price on request" xml:space="preserve"><value>السعر عند الطلب</value></data>
+  <data name="Qty" xml:space="preserve"><value>الكمية</value></data>
+  <data name="Quick workspace" xml:space="preserve"><value>مساحة العمل السريعة</value></data>
+  <data name="RETURN DETAILS" xml:space="preserve"><value>تفاصيل الإرجاع</value></data>
+  <data name="Read" xml:space="preserve"><value>مقروء</value></data>
+  <data name="Ready to furnish your space—or grow your workshop?" xml:space="preserve"><value>مستعد لتأثيث بيتك أو تنمية ورشتك؟</value></data>
+  <data name="Receive and compare quotes from several workshops." xml:space="preserve"><value>استقبل عروضًا من عدة ورش وقارن بينها.</value></data>
+  <data name="Register your workshop details and upload your national ID verification document to join as a verified seller." xml:space="preserve"><value>سجل بيانات ورشتك وارفع صورة البطاقة للانضمام كبائع موثق.</value></data>
+  <data name="Remove filter" xml:space="preserve"><value>إزالة الفلتر</value></data>
+  <data name="Request Custom Furniture" xml:space="preserve"><value>اطلب أثاثًا خاصًا</value></data>
+  <data name="Request Return" xml:space="preserve"><value>طلب إرجاع</value></data>
+  <data name="Reset" xml:space="preserve"><value>إعادة ضبط</value></data>
+  <data name="Return &amp; Refund Guidelines" xml:space="preserve"><value>إرشادات الإرجاع والاسترداد</value></data>
+  <data name="Return &amp; Refund policy" xml:space="preserve"><value>سياسة الإرجاع والاسترداد</value></data>
+  <data name="Return requests can be submitted for delivered orders within the active return window. Message the workshop in chat to coordinate pickup shipping or escalate to admin if unresolved." xml:space="preserve"><value>يمكن طلب إرجاع الطلبات المستلمة خلال فترة الإرجاع. راسل الورشة لتنسيق الاستلام أو صعّد للإدارة.</value></data>
+  <data name="Returns &amp; Refunds" xml:space="preserve"><value>الإرجاع والاسترداد</value></data>
+  <data name="Review" xml:space="preserve"><value>مراجعة</value></data>
+  <data name="Review your pieces, direct workshop shipping by governorate, and complete card payment via Paymob." xml:space="preserve"><value>راجع قطعك والشحن حسب المحافظة وأكمل الدفع بالبطاقة عبر Paymob.</value></data>
+  <data name="Save rates" xml:space="preserve"><value>حفظ الأسعار</value></data>
+  <data name="Search furniture, wood, workshop..." xml:space="preserve"><value>ابحث عن أثاث أو خشب أو ورشة...</value></data>
+  <data name="Search workshops..." xml:space="preserve"><value>ابحث عن ورشة...</value></data>
+  <data name="Secure Payment &amp; Direct Delivery" xml:space="preserve"><value>دفع آمن وتوصيل مباشر</value></data>
+  <data name="Secure card payment" xml:space="preserve"><value>دفع آمن بالبطاقة</value></data>
+  <data name="Secure card payment via Paymob" xml:space="preserve"><value>دفع آمن بالبطاقة عبر Paymob</value></data>
+  <data name="Select the exact order and item quantities below, and coordinate return pickup shipping with the workshop via chat." xml:space="preserve"><value>حدد الطلب والكميات بالأسفل، ونسق شحن الإرجاع مع الورشة عبر المحادثة.</value></data>
+  <data name="Selected Pieces" xml:space="preserve"><value>القطع المختارة</value></data>
+  <data name="Set delivery availability, fees, and estimated days per governorate." xml:space="preserve"><value>حدد إتاحة التوصيل والرسوم والأيام لكل محافظة.</value></data>
+  <data name="Set your own shipping and delivery terms directly from your workshop and manage orders from one dashboard." xml:space="preserve"><value>حدد شروط الشحن والتوصيل لورشتك وأدر طلباتك من لوحة واحدة.</value></data>
+  <data name="Share your measurements, materials and budget." xml:space="preserve"><value>شارك مقاساتك وخاماتك وميزانيتك.</value></data>
+  <data name="Shipped from the workshop straight to your door." xml:space="preserve"><value>يُشحن من الورشة مباشرة إلى بابك.</value></data>
+  <data name="Shipping &amp; Return / Refund Check" xml:space="preserve"><value>مراجعة الشحن والإرجاع</value></data>
+  <data name="Shipping &amp; Return / Refund Guidelines" xml:space="preserve"><value>إرشادات الشحن والإرجاع</value></data>
+  <data name="Shipping &amp; Return / Refund Note" xml:space="preserve"><value>ملاحظة الشحن والإرجاع</value></data>
+  <data name="Shipping &amp; Return / Refund Reminder" xml:space="preserve"><value>تذكير بالشحن والإرجاع</value></data>
+  <data name="Shipping &amp; Return / Refund Tip" xml:space="preserve"><value>نصيحة للشحن والإرجاع</value></data>
+  <data name="Shipping &amp; Return Coordination" xml:space="preserve"><value>تنسيق الشحن والإرجاع</value></data>
+  <data name="Shipping costs and delivery schedules are coordinated directly with the workshop. Confirm shipping details with the vendor via chat before payment, and review return eligibility, item condition rules, and refund terms before checkout." xml:space="preserve"><value>تُنسق تكلفة الشحن ومواعيده مع الورشة. أكد التفاصيل في المحادثة وراجع شروط الإرجاع قبل الدفع.</value></data>
+  <data name="Shipping rates saved." xml:space="preserve"><value>تم حفظ أسعار الشحن.</value></data>
+  <data name="Shop by room" xml:space="preserve"><value>تسوق حسب الغرفة</value></data>
+  <data name="Show all pieces" xml:space="preserve"><value>عرض كل القطع</value></data>
+  <data name="Show or hide password" xml:space="preserve"><value>إظهار أو إخفاء كلمة المرور</value></data>
+  <data name="Showcase &amp; Receive Orders" xml:space="preserve"><value>اعرض واستقبل الطلبات</value></data>
+  <data name="Sign in to track orders, manage your Damietta workshop, or chat with sellers." xml:space="preserve"><value>سجل الدخول لمتابعة طلباتك أو إدارة ورشتك أو محادثة البائعين.</value></data>
+  <data name="Sign in to write a review" xml:space="preserve"><value>سجل الدخول لكتابة تقييم</value></data>
+  <data name="Simple for Customers &amp; Workshops" xml:space="preserve"><value>سهل للعملاء والورش</value></data>
+  <data name="Solid oak, walnut finish" xml:space="preserve"><value>خشب صلب بتشطيب الجوز</value></data>
+  <data name="Start selling" xml:space="preserve"><value>ابدأ البيع</value></data>
+  <data name="Steps" xml:space="preserve"><value>الخطوات</value></data>
+  <data name="Store review state" xml:space="preserve"><value>حالة مراجعة المتجر</value></data>
+  <data name="Street, industrial zone, Damietta" xml:space="preserve"><value>الشارع، المنطقة الصناعية، دمياط</value></data>
+  <data name="Support" xml:space="preserve"><value>الدعم</value></data>
+  <data name="Supported" xml:space="preserve"><value>مدعوم</value></data>
+  <data name="Talk directly with verified workshops about finishes, lead times, and custom prices." xml:space="preserve"><value>تحدث مع الورش الموثقة عن التشطيبات ومدة التنفيذ والأسعار.</value></data>
+  <data name="The marketplace edit" xml:space="preserve"><value>مختارات السوق</value></data>
+  <data name="This workshop has not published any piece yet." xml:space="preserve"><value>لم تنشر هذه الورشة أي قطعة بعد.</value></data>
+  <data name="Track your furniture orders, custom requests, and direct workshop messages." xml:space="preserve"><value>تابع طلبات الأثاث والطلبات الخاصة ورسائل الورش.</value></data>
+  <data name="Try a different word, widen the price range, or ask a workshop to build it for you." xml:space="preserve"><value>جرّب كلمة أخرى أو وسّع نطاق السعر أو اطلب من ورشة تصنيعها.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Unread notifications" xml:space="preserve"><value>إشعارات غير مقروءة</value></data>
+  <data name="Updates" xml:space="preserve"><value>التحديثات</value></data>
+  <data name="VENDOR AREA" xml:space="preserve"><value>منطقة التاجر</value></data>
+  <data name="Verification" xml:space="preserve"><value>التوثيق</value></data>
+  <data name="Verification documents" xml:space="preserve"><value>مستندات التوثيق</value></data>
+  <data name="Verified Athathi workshops" xml:space="preserve"><value>ورش أثاثي الموثقة</value></data>
+  <data name="Verified Workshops &amp; Showrooms" xml:space="preserve"><value>ورش ومعارض موثقة</value></data>
+  <data name="Verified local makers" xml:space="preserve"><value>صنّاع محليون موثقون</value></data>
+  <data name="Verified local makers • Direct workshop delivery • Secure card payment" xml:space="preserve"><value>صنّاع محليون موثقون • توصيل مباشر من الورشة • دفع آمن بالبطاقة</value></data>
+  <data name="Verified makers" xml:space="preserve"><value>صنّاع موثقون</value></data>
+  <data name="Verified workshop" xml:space="preserve"><value>ورشة موثقة</value></data>
+  <data name="View designs" xml:space="preserve"><value>عرض التصاميم</value></data>
+  <data name="View requests" xml:space="preserve"><value>عرض الطلبات</value></data>
+  <data name="View store" xml:space="preserve"><value>عرض المتجر</value></data>
+  <data name="We review every vendor&#x27;s identity and documents before listing their products—so you shop with confidence from real makers." xml:space="preserve"><value>نراجع هوية ومستندات كل تاجر قبل عرض منتجاته لتتسوق بثقة من صنّاع حقيقيين.</value></data>
+  <data name="What Makes Athathi Different" xml:space="preserve"><value>ما يميز أثاثي</value></data>
+  <data name="Where Damietta Craftsmanship Meets Modern Living." xml:space="preserve"><value>حيث تلتقي حرفية دمياط بالحياة العصرية.</value></data>
+  <data name="Wood types, specialties, lead times..." xml:space="preserve"><value>أنواع الخشب، التخصصات، مدة التنفيذ...</value></data>
+  <data name="Workshop" xml:space="preserve"><value>ورشة</value></data>
+  <data name="Workshop Coverage" xml:space="preserve"><value>تغطية الورشة</value></data>
+  <data name="Workshop Shipping" xml:space="preserve"><value>شحن الورشة</value></data>
+  <data name="Workshops &amp; Showrooms" xml:space="preserve"><value>الورش والمعارض</value></data>
+  <data name="Your workspace" xml:space="preserve"><value>مساحة عملك</value></data>
+  <data name="e.g. Nile Joinery Studio" xml:space="preserve"><value>مثال: ورشة النيل للنجارة</value></data>
+  <data name="or use your email" xml:space="preserve"><value>أو استخدم بريدك الإلكتروني</value></data>
+  <data name="unit" xml:space="preserve"><value>وحدة</value></data>
+  <data name="unread" xml:space="preserve"><value>غير مقروء</value></data>
+  <data name="Paid sales, last 6 months (EGP)" xml:space="preserve"><value>المبيعات المدفوعة خلال آخر 6 شهور (ج.م)</value></data>
+  <data name="Orders by status" xml:space="preserve"><value>الطلبات حسب الحالة</value></data>
+  <data name="Where is your refund?" xml:space="preserve"><value>أين وصل استرداد أموالك؟</value></data>
+  <data name="Request sent" xml:space="preserve"><value>تم إرسال الطلب</value></data>
+  <data name="Refund in progress" xml:space="preserve"><value>جارٍ رد المبلغ</value></data>
+  <data name="Money back to your card" xml:space="preserve"><value>المبلغ عاد إلى بطاقتك</value></data>
+  <data name="The refund did not go through. Please contact the admin." xml:space="preserve"><value>لم تنجح عملية رد المبلغ. من فضلك تواصل مع الإدارة.</value></data>
+  <data name="The request was rejected. You can escalate it to the admin." xml:space="preserve"><value>تم رفض الطلب. يمكنك تصعيده إلى الإدارة.</value></data>
+  <data name="This request is closed." xml:space="preserve"><value>تم إغلاق هذا الطلب.</value></data>
+  <data name="The return is approved. The refund goes to the card you paid with." xml:space="preserve"><value>تمت الموافقة على الإرجاع. سيُرد المبلغ إلى البطاقة التي دفعت بها.</value></data>
+  <data name="Your request is being reviewed. Coordinate the pickup with the workshop in chat." xml:space="preserve"><value>طلبك قيد المراجعة. نسّق استلام القطع مع الورشة عبر المحادثة.</value></data>
+  <data name="How a refund works: send a return request, it gets reviewed, then the money goes back to your card." xml:space="preserve"><value>خطوات الاسترداد: أرسل طلب إرجاع، تتم مراجعته، ثم يعود المبلغ إلى بطاقتك.</value></data>
+  <data name="Confirmation" xml:space="preserve"><value>التأكيد</value></data>
+  <data name="The payment opens in a small window. This page stays here and shows the result." xml:space="preserve"><value>الدفع هيفتح في نافذة صغيرة، وهذه الصفحة هتفضل مكانها وتعرض النتيجة.</value></data>
+  <data name="Open secure payment window" xml:space="preserve"><value>افتح نافذة الدفع الآمن</value></data>
+  <data name="All orders" xml:space="preserve"><value>كل الطلبات</value></data>
+  <data name="Paid orders, EGP" xml:space="preserve"><value>الطلبات المدفوعة، ج.م</value></data>
 </root>

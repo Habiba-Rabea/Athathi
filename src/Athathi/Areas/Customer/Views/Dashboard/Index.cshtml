@@ -1,4 +1,4 @@
-@model Athathi.Models.ViewModels.Account.CustomerDashboardViewModel
+﻿@model Athathi.Models.ViewModels.Account.CustomerDashboardViewModel
 @using System.Globalization
 @{
     ViewData["Title"] = T["Client Dashboard"].Value;
@@ -175,7 +175,7 @@
                 else
                 {
                     <ul class="cx-rows">
-                        @foreach (var notification in vm.RecentNotifications.Take(4))
+                        @foreach (var notification in vm.RecentNotifications.Take(3))
                         {
                             <li class="cx-row">
                                 <div class="cx-row__main">
@@ -225,3 +225,10 @@
         </section>
     }
 </section>
+
+<style>
+    [aria-labelledby="recent-notifications-title"] .cx-row { padding-block: 8px; }
+    [aria-labelledby="recent-notifications-title"] .cx-row__main { gap: 2px; min-width: 0; }
+    [aria-labelledby="recent-notifications-title"] .cx-row__text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+    .ath-dashboard-two-col { align-items: start; }
+</style>

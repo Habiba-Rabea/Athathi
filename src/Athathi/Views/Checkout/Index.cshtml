@@ -1,4 +1,4 @@
-@*
+﻿@*
   Checkout & Cart review page for Athathi.
   Bound to CheckoutPageViewModel (Form, Lines, Addresses, Governorates, VendorShipping, ShippingCost, Total),
   syncs localStorage with athathi_cart cookie, and posts Form + CartJson to CheckoutController.
@@ -91,9 +91,10 @@
                                 </div>
                             </div>
 
-                            <div class="ath-cart-qty">
-                                <span class="ath-card-meta">@T["Qty"]:</span>
+                            <div class="ath-cart-qty co-qty" data-variant="@line.VariantId" data-qty="@line.Quantity">
+                                <button type="button" data-step="-1" aria-label="@T["Decrease"]" disabled="@(line.Quantity <= 1)">−</button>
                                 <strong>@line.Quantity</strong>
+                                <button type="button" data-step="1" aria-label="@T["Increase"]" disabled="@(line.Quantity >= line.StockQuantity)">+</button>
                             </div>
 
                             <div class="ath-cart-line-price ath-money">
@@ -160,7 +161,7 @@
 
                 @if (Model.Addresses.Count > 0)
                 {
-                    <div class="ath-field" style="margin-bottom:6px;">
+                    <div class="ath-field co-saved">
                         <span>@T["Saved Addresses"]</span>
                         <div class="ath-actions">
                             @foreach (var addr in Model.Addresses)
@@ -498,6 +499,24 @@
         }
     })();
 </script>
+<style>
+    .co-saved { flex: 0 0 auto; margin-bottom: 0; }
+    .co-qty { display: flex; align-items: center; gap: 10px; }
+    .co-qty button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #b8894a; background: #fff; font-size: 1.2rem; cursor: pointer; }
+    .co-qty button:disabled { opacity: .35; cursor: default; }
+</style>
+<script>
+    // Quantity buttons: update the cart cookie, then let the server recalculate prices and shipping.
+    document.addEventListener("click", function (e) {
+        var btn = e.target.closest(".co-qty button[data-step]");
+        if (!btn) return;
+        var box = btn.parentElement;
+        window.AthathiCart.setQuantity(box.dataset.variant, Number(box.dataset.qty) + Number(btn.dataset.step));
+        localStorage.removeItem("athathi_cart_v1");
+        window.location.assign(window.location.href);
+    });
+</script>
+
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

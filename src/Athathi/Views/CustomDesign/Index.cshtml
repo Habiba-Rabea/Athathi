@@ -1,4 +1,4 @@
-@using Athathi.Models.Entities.AI
+﻿@using Athathi.Models.Entities.AI
 @model IEnumerable<DesignGeneration>
 @{
     ViewData["Title"] = "AI Custom Design";
@@ -28,7 +28,7 @@
 
             <div class="ath-cd-field">
                 <label for="cdPhotoInput">Piece Photo</label>
-                <input name="Photo" type="file" accept="image/*" id="cdPhotoInput" required />
+                <input name="image" type="file" accept="image/*" id="cdPhotoInput" required />
             </div>
 
             <div class="ath-cd-preview-box" id="cdPreviewBox">
@@ -38,7 +38,7 @@
             <div class="ath-cd-row">
                 <div class="ath-cd-field">
                     <label for="cdColorName">Color Name</label>
-                    <input name="SelectedColorName" id="cdColorName" type="text" placeholder="e.g. Walnut / Charcoal" required />
+                    <input name="colorName" id="cdColorName" type="text" placeholder="e.g. Walnut / Charcoal" required />
                 </div>
 
                 <div class="ath-cd-field">
@@ -367,3 +367,5 @@
         });
     })();
 </script>
+
+<script src="~/js/fix-image.js" asp-append-version="true"></script>

@@ -1,4 +1,4 @@
-@model Athathi.Models.Entities.Orders.Order
+﻿@model Athathi.Models.Entities.Orders.Order
 @using Athathi.Models.Enums
 @using System.Globalization
 @{
@@ -43,6 +43,7 @@
                 <text> — <strong>@T["Returns until"]: @returnEnd.ToLocalTime().ToString("dd MMM yyyy", culture)</strong></text>
             }
         </p>
+        <p class="ath-card-meta">@T["How a refund works: send a return request, it gets reviewed, then the money goes back to your card."]</p>
         <div class="ath-actions">
             <a class="ath-btn ath-btn-ghost ath-btn-sm" asp-area="" asp-controller="Chat" asp-action="Index">
                 <partial name="_Icon" model='"chat"' /> @T["Coordinate shipping & returns"]

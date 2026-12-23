@@ -12,7 +12,7 @@ namespace Athathi.Services.Implementations;
 // Every move is written to OrderStatusHistory, and the customer (or the vendor) gets a notification.
 public class OrderService : IOrderService
 {
-    public const int DefaultReturnWindowDays = 14;
+    public const int DefaultReturnWindowDays = 1;
 
     private readonly ApplicationDbContext _db;
     private readonly INotificationService _notifications;

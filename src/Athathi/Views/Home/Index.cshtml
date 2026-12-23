@@ -1,4 +1,4 @@
-@model Athathi.Models.ViewModels.Home.HomeIndexViewModel
+﻿@model Athathi.Models.ViewModels.Home.HomeIndexViewModel
 @using System.Globalization
 @{
     ViewData["Title"] = T["Home"].Value;
@@ -154,6 +154,7 @@
             }
         </div>
     }
+    <div class="home-all"><a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="" asp-controller="Catalog" asp-action="Index">@T["View all products"]</a></div>
 </section>
 
 @* ===================== Custom manufacturing ===================== *@
@@ -275,6 +276,7 @@
             }
         </div>
     }
+    <div class="home-all"><a class="pl-btn pl-btn--brass pl-btn--lg" asp-area="" asp-controller="Vendors" asp-action="Index">@T["View all workshops"]</a></div>
 </section>
 
 @* ===================== Customer reviews (only when real approved reviews exist) ===================== *@
